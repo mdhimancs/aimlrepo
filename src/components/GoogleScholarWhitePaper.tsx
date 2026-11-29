@@ -213,9 +213,9 @@ ${citations.bibtex}
   };
 
   return (
-    <article className="bg-white border border-slate-300 rounded-2xl p-6 md:p-12 shadow-sm space-y-8 font-sans">
+    <article className={`bg-white border border-slate-300 rounded-xl shadow-xs font-sans ${isModal ? 'p-6 md:p-8 space-y-5' : 'p-4 md:p-6 space-y-4'}`}>
       {/* 1. Academic Header */}
-      <div className="pb-8 border-b border-slate-200 space-y-4">
+      <div className="pb-4 border-b border-slate-200 space-y-3">
         {/* Top Metadata Bar */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs font-mono text-slate-600">
           <div className="flex flex-wrap items-center gap-2">
@@ -238,7 +238,7 @@ ${citations.bibtex}
         </div>
 
         {/* Paper Title */}
-        <h1 className="text-2xl md:text-3xl font-bold text-slate-900 tracking-tight leading-snug">
+        <h1 className="text-[21px] md:text-[26px] font-bold text-slate-900 tracking-tight leading-snug">
           {project.title}: Production Engineering &amp; Mathematical Specification
         </h1>
 
@@ -310,7 +310,7 @@ ${citations.bibtex}
       </div>
 
       {/* 2. Structured Academic Abstract */}
-      <section className="bg-slate-50 border-l-4 border-blue-900 p-6 rounded-r-xl border-y border-r border-slate-200 space-y-3">
+      <section className="bg-slate-50 border-l-4 border-blue-900 p-4 rounded-r-xl border-y border-r border-slate-200 space-y-2">
         <h3 className="text-xs font-mono font-bold uppercase tracking-wider text-blue-900 flex items-center gap-2">
           <BookOpen className="w-4 h-4 text-blue-900" />
           <span>Abstract</span>
@@ -331,10 +331,10 @@ ${citations.bibtex}
       </section>
 
       {/* 3. Formal 7-Section Academic Specification Standard */}
-      <div className="space-y-8 text-sm text-slate-800 leading-relaxed">
+      <div className="space-y-5 text-sm text-slate-800 leading-relaxed">
         {/* Section 1: Problem Statement */}
         <section className="space-y-3">
-          <h2 className="text-xl font-bold text-slate-900 flex items-center gap-2 pb-2 border-b border-slate-200">
+          <h2 className="text-[17px] font-bold text-slate-900 flex items-center gap-2 pb-2 border-b border-slate-200">
             <span className="text-blue-900 font-mono text-base font-bold">1.</span>
             <span>Problem Statement &amp; Operational Gap</span>
           </h2>
@@ -355,7 +355,7 @@ ${citations.bibtex}
 
         {/* Section 2: Breaking Ground & Innovation */}
         <section className="space-y-3">
-          <h2 className="text-xl font-bold text-slate-900 flex items-center gap-2 pb-2 border-b border-slate-200">
+          <h2 className="text-[17px] font-bold text-slate-900 flex items-center gap-2 pb-2 border-b border-slate-200">
             <span className="text-blue-900 font-mono text-base font-bold">2.</span>
             <span>Breaking Ground &amp; Novel SOTA Contribution</span>
           </h2>
@@ -370,7 +370,7 @@ ${citations.bibtex}
 
         {/* Section 3: Scope & Functional Specifications */}
         <section className="space-y-3">
-          <h2 className="text-xl font-bold text-slate-900 flex items-center gap-2 pb-2 border-b border-slate-200">
+          <h2 className="text-[17px] font-bold text-slate-900 flex items-center gap-2 pb-2 border-b border-slate-200">
             <span className="text-blue-900 font-mono text-base font-bold">3.</span>
             <span>Project Scope &amp; Functional Requirements</span>
           </h2>
@@ -386,7 +386,7 @@ ${citations.bibtex}
 
         {/* Section 4: Mathematical Formulation & Methodology */}
         <section className="space-y-3">
-          <h2 className="text-xl font-bold text-slate-900 flex items-center gap-2 pb-2 border-b border-slate-200">
+          <h2 className="text-[17px] font-bold text-slate-900 flex items-center gap-2 pb-2 border-b border-slate-200">
             <span className="text-blue-900 font-mono text-base font-bold">4.</span>
             <span>Mathematical Formulation &amp; Pipeline Methodology</span>
           </h2>
@@ -412,7 +412,7 @@ ${citations.bibtex}
 
         {/* Section 5: System Architecture & Data Flow */}
         <section className="space-y-3">
-          <h2 className="text-xl font-bold text-slate-900 flex items-center gap-2 pb-2 border-b border-slate-200">
+          <h2 className="text-[17px] font-bold text-slate-900 flex items-center gap-2 pb-2 border-b border-slate-200">
             <span className="text-blue-900 font-mono text-base font-bold">5.</span>
             <span>System Architecture &amp; Execution Topology</span>
           </h2>
@@ -443,7 +443,7 @@ ${citations.bibtex}
 
         {/* Section 6: Empirical Benchmarks & Ablation Study */}
         <section className="space-y-3">
-          <h2 className="text-xl font-bold text-slate-900 flex items-center gap-2 pb-2 border-b border-slate-200">
+          <h2 className="text-[17px] font-bold text-slate-900 flex items-center gap-2 pb-2 border-b border-slate-200">
             <span className="text-blue-900 font-mono text-base font-bold">6.</span>
             <span>Empirical Benchmarks &amp; Ablation Table</span>
           </h2>
@@ -499,7 +499,7 @@ ${citations.bibtex}
 
         {/* Section 7: Production MLOps & Hardware Considerations */}
         <section className="space-y-3">
-          <h2 className="text-xl font-bold text-slate-900 flex items-center gap-2 pb-2 border-b border-slate-200">
+          <h2 className="text-[17px] font-bold text-slate-900 flex items-center gap-2 pb-2 border-b border-slate-200">
             <span className="text-blue-900 font-mono text-base font-bold">7.</span>
             <span>Production MLOps, Hardware Targets &amp; Compliance</span>
           </h2>
@@ -524,7 +524,7 @@ ${citations.bibtex}
 
         {/* Section 8: Synthetic Data Schema (1.50B / 20-Yr), Open-Source HFT Runtimes & LR Optimization */}
         <section className="space-y-3">
-          <h2 className="text-xl font-bold text-slate-900 flex items-center gap-2 pb-2 border-b border-slate-200">
+          <h2 className="text-[17px] font-bold text-slate-900 flex items-center gap-2 pb-2 border-b border-slate-200">
             <span className="text-blue-900 font-mono text-base font-bold">8.</span>
             <span>1.50B Synthetic Cohort, 20-Yr Growth, Open-Source HFT Runtimes &amp; Optimization</span>
           </h2>
@@ -607,7 +607,7 @@ ${citations.bibtex}
 
         {/* Section 9: Open-Source High-Frequency Ingress, API Mesh, IAM & Security Controls */}
         <section className="space-y-3">
-          <h2 className="text-xl font-bold text-slate-900 flex items-center gap-2 pb-2 border-b border-slate-200">
+          <h2 className="text-[17px] font-bold text-slate-900 flex items-center gap-2 pb-2 border-b border-slate-200">
             <span className="text-blue-900 font-mono text-base font-bold">9.</span>
             <span>Zero-Lock-In API Mesh, Kernel-Bypass Ingress, IAM &amp; Security Controls</span>
           </h2>
@@ -666,7 +666,7 @@ ${citations.bibtex}
 
         {/* Section 10: National/International Ecosystem, Commercialization & Global Comparison */}
         <section className="space-y-3">
-          <h2 className="text-xl font-bold text-slate-900 flex items-center gap-2 pb-2 border-b border-slate-200">
+          <h2 className="text-[17px] font-bold text-slate-900 flex items-center gap-2 pb-2 border-b border-slate-200">
             <span className="text-blue-900 font-mono text-base font-bold">10.</span>
             <span>National &amp; International Ecosystem, Commercialization &amp; Global Benchmarks</span>
           </h2>
@@ -785,7 +785,7 @@ ${citations.bibtex}
 
         {/* Section 11: Bibliographic References */}
         <section className="space-y-3 pt-4 border-t border-slate-200">
-          <h2 className="text-base font-bold text-slate-900 uppercase font-mono tracking-wider">
+          <h2 className="text-[13px] font-bold text-slate-900 uppercase font-mono tracking-wider">
             References &amp; Foundational Literature
           </h2>
           <ol className="list-decimal list-inside space-y-2 text-xs text-slate-700 font-sans">
@@ -819,7 +819,7 @@ ${citations.bibtex}
                   <Quote className="w-5 h-5" />
                 </div>
                 <div>
-                  <h3 className="text-lg font-bold text-slate-900">
+                  <h3 className="text-[15px] font-bold text-slate-900">
                     Cite with Google Scholar Specification
                   </h3>
                   <p className="text-xs text-slate-600 font-mono">

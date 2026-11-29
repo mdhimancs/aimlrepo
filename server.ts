@@ -4,6 +4,7 @@ import { createServer as createViteServer } from 'vite';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { ragEngine } from './server/ragEngine';
+import { getGitStatus, pushProjectDirectoryToGitHub } from './server/gitPublisher';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -94,6 +95,27 @@ async function startServer() {
     } catch (err: any) {
       console.error('RAG evaluation error:', err);
       return res.status(500).json({ error: err.message || 'RAG retrieval benchmark failed.' });
+    }
+  });
+
+  // Git Directory Publisher Status & Push Endpoints
+  app.get('/api/git/status', (_req, res) => {
+    res.json(getGitStatus());
+  });
+
+  app.post('/api/git/push-project', async (req, res) => {
+    try {
+      const result = await pushProjectDirectoryToGitHub(req.body || {});
+      return res.json(result);
+    } catch (err: any) {
+      const message = err?.message || 'Failed to push project directory to Git.';
+      const statusCode = message.includes('GITHUB_TOKEN is not configured')
+        ? 503
+        : message.includes('Invalid') || message.includes('cannot be empty') || message.includes('Too many')
+          ? 400
+          : 500;
+      console.error('Git project push error:', message);
+      return res.status(statusCode).json({ error: message });
     }
   });
 

@@ -49,7 +49,8 @@ import {
   Download,
   ArrowUp,
   GitCompareArrows,
-  ArrowLeftRight
+  ArrowLeftRight,
+  UploadCloud
 } from 'lucide-react';
 import { ProjectBlueprint, FlagshipProject, RagCitation, RagStatusResponse, SyntheticDataType, SyntheticVariant } from './types';
 import WhitePaperBlogTab from './components/WhitePaperBlogTab';
@@ -1720,6 +1721,9 @@ export default function App() {
   const [repoSearch, setRepoSearch] = useState('');
   const [selectedRepoProject, setSelectedRepoProject] = useState<FlagshipProject | null>(ALL_REPOSITORY_PROJECTS[0]);
   const [codeRepoTargetProjectId, setCodeRepoTargetProjectId] = useState<string>((starredRepoProjects[0] || ALL_REPOSITORY_PROJECTS[0])?.id || '');
+  const [pushGitTriggerToken, setPushGitTriggerToken] = useState<number>(0);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState<boolean>(false);
+  const [storyboardTab, setStoryboardTab] = useState<'projects' | 'specifications' | 'technical_paper' | 'code'>('projects');
   const [copiedCodeIndex, setCopiedCodeIndex] = useState<number | null>(null);
   const [compareSelectedIds, setCompareSelectedIds] = useState<string[]>([]);
   const [showCompareModal, setShowCompareModal] = useState(false);
@@ -1760,11 +1764,22 @@ export default function App() {
 
   const handleViewStoryboardSpecs = (proj: FlagshipProject) => {
     setSelectedProject(proj);
+    setStoryboardTab('specifications');
     requestAnimationFrame(() => {
       setTimeout(() => {
         storyboardSpecsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
       }, 30);
     });
+  };
+
+  const handleViewStoryboardWhitePaper = (proj: FlagshipProject) => {
+    setSelectedProject(proj);
+    setStoryboardTab('technical_paper');
+  };
+
+  const handleViewStoryboardCode = (proj: FlagshipProject) => {
+    setSelectedProject(proj);
+    setStoryboardTab('code');
   };
 
   const activeStoryboardProject =
@@ -2170,70 +2185,88 @@ export default function App() {
     <div className="min-h-screen bg-slate-50 text-slate-900 flex font-sans selection:bg-indigo-500 selection:text-white">
       
       {/* Left Hand Side Vertical Sidebar Menu */}
-      <aside className="w-64 bg-white border-r border-slate-200 flex flex-col shrink-0 fixed inset-y-0 left-0 z-40 shadow-sm">
+      <aside className={`relative bg-white border-r border-slate-200 flex flex-col shrink-0 fixed inset-y-0 left-0 z-40 shadow-sm transition-all duration-200 ${sidebarCollapsed ? 'w-[64px]' : 'w-[230px]'}`}>
+        {/* Collapse / Expand Toggle Tab (> / <) */}
+        <button
+          type="button"
+          onClick={() => setSidebarCollapsed(prev => !prev)}
+          className="absolute -right-3.5 top-5 w-7 h-7 bg-white border border-slate-300 rounded-full flex items-center justify-center text-slate-700 hover:text-slate-900 shadow-md transition-transform hover:scale-105 cursor-pointer z-50 font-mono text-xs font-bold"
+          title={sidebarCollapsed ? "Expand Navigation Panel (<)" : "Collapse Navigation Panel (>)"}
+        >
+          {sidebarCollapsed ? '›' : '‹'}
+        </button>
+
         {/* Brand Header */}
-        <div className="p-6 border-b border-slate-200 flex items-center gap-3">
-          <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-700 flex items-center justify-center shadow-md shadow-indigo-600/20 shrink-0">
-            <Cpu className="w-5 h-5 text-white" />
+        <div className="p-4 border-b border-slate-200 flex items-center gap-2.5 overflow-hidden">
+          <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-700 flex items-center justify-center shadow-md shadow-indigo-600/20 shrink-0">
+            <Cpu className="w-4 h-4 text-white" />
           </div>
-          <div>
-            <span className="text-sm font-bold tracking-tight text-slate-900 block">ScholarML Studio</span>
-            <span className="text-xs text-indigo-600 font-medium">Enterprise AI &amp; Research</span>
-          </div>
+          {!sidebarCollapsed && (
+            <div className="min-w-0">
+              <span className="text-xs font-bold tracking-tight text-slate-900 block truncate">MLResearch Studio</span>
+              <span className="text-[10px] text-indigo-600 font-medium truncate block">Enterprise AI &amp; Research</span>
+            </div>
+          )}
         </div>
 
         {/* Vertical Navigation Links */}
-        <nav className="flex-1 px-5 py-6 space-y-2 overflow-y-auto">
+        <nav className={`flex-1 py-4 space-y-2 overflow-y-auto ${sidebarCollapsed ? 'px-2 space-y-2.5' : 'px-2.5'}`}>
           <button 
             onClick={() => setActiveTab('showcase')}
-            className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all ${activeTab === 'showcase' ? 'bg-indigo-900 text-white shadow-xs font-semibold' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'}`}
+            className={`w-full flex items-center gap-2.5 py-2 rounded-lg text-[12px] font-medium transition-all ${sidebarCollapsed ? 'justify-center px-1 py-2.5' : 'pl-5 pr-2'} ${activeTab === 'showcase' ? 'bg-indigo-900 text-white shadow-2xs font-semibold' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'}`}
+            title="Storyboard"
           >
             <LayoutDashboard className="w-4 h-4 shrink-0" />
-            <span>Storyboard</span>
+            {!sidebarCollapsed && <span className="truncate">Storyboard</span>}
           </button>
 
           <button 
             onClick={() => setActiveTab('coderepo')}
-            className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all ${activeTab === 'coderepo' ? 'bg-indigo-900 text-white shadow-xs font-semibold' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'}`}
+            className={`w-full flex items-center gap-2.5 py-2 rounded-lg text-[12px] font-medium transition-all ${sidebarCollapsed ? 'justify-center px-1 py-2.5' : 'pl-5 pr-2'} ${activeTab === 'coderepo' ? 'bg-indigo-900 text-white shadow-2xs font-semibold' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'}`}
+            title="Code Repo"
           >
             <FolderGit2 className="w-4 h-4 shrink-0" />
-            <span>Code Repo</span>
+            {!sidebarCollapsed && <span className="truncate">Code Repo</span>}
           </button>
 
           <button 
             onClick={() => setActiveTab('training')}
-            className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all ${activeTab === 'training' ? 'bg-indigo-900 text-white shadow-xs font-semibold' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'}`}
+            className={`w-full flex items-center gap-2.5 py-2 rounded-lg text-[12px] font-medium transition-all ${sidebarCollapsed ? 'justify-center px-1 py-2.5' : 'pl-5 pr-2'} ${activeTab === 'training' ? 'bg-indigo-900 text-white shadow-2xs font-semibold' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'}`}
+            title="ML Simulator"
           >
             <LineChart className="w-4 h-4 shrink-0" />
-            <span>ML Simulator</span>
+            {!sidebarCollapsed && <span className="truncate">ML Simulator</span>}
           </button>
 
           <button 
             onClick={() => setActiveTab('repository')}
-            className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all ${activeTab === 'repository' ? 'bg-indigo-900 text-white shadow-xs font-semibold' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'}`}
+            className={`w-full flex items-center gap-2.5 py-2 rounded-lg text-[12px] font-medium transition-all ${sidebarCollapsed ? 'justify-center px-1 py-2.5' : 'pl-5 pr-2'} ${activeTab === 'repository' ? 'bg-indigo-900 text-white shadow-2xs font-semibold' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'}`}
+            title="ML Case Studies"
           >
             <Database className="w-4 h-4 shrink-0" />
-            <span>ML Case Studies</span>
+            {!sidebarCollapsed && <span className="truncate">ML Case Studies</span>}
           </button>
 
           <button 
             onClick={() => setActiveTab('whitepapers')}
-            className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all ${activeTab === 'whitepapers' ? 'bg-indigo-900 text-white shadow-xs font-semibold' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'}`}
+            className={`w-full flex items-center gap-2.5 py-2 rounded-lg text-[12px] font-medium transition-all ${sidebarCollapsed ? 'justify-center px-1 py-2.5' : 'pl-5 pr-2'} ${activeTab === 'whitepapers' ? 'bg-indigo-900 text-white shadow-2xs font-semibold' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'}`}
+            title="White Papers"
           >
             <Newspaper className="w-4 h-4 shrink-0" />
-            <span>White Papers</span>
+            {!sidebarCollapsed && <span className="truncate">White Papers</span>}
           </button>
 
           <button 
             onClick={() => setActiveTab('learning')}
-            className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all ${activeTab === 'learning' ? 'bg-indigo-900 text-white shadow-xs font-semibold' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'}`}
+            className={`w-full flex items-center gap-2.5 py-2 rounded-lg text-[12px] font-medium transition-all ${sidebarCollapsed ? 'justify-center px-1 py-2.5' : 'pl-5 pr-2'} ${activeTab === 'learning' ? 'bg-indigo-900 text-white shadow-2xs font-semibold' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'}`}
+            title="Learning"
           >
             <GraduationCap className="w-4 h-4 shrink-0" />
-            <span>Learning</span>
+            {!sidebarCollapsed && <span className="truncate">Learning</span>}
           </button>
 
           {/* Archives Section (Project Builder, AI ML Copilot, MLOps Roadmap) */}
-          <div className="pt-4 mt-4 border-t border-slate-200 space-y-2 pb-4">
+          <div className="pt-3 mt-3 border-t border-slate-200 space-y-2 pb-1">
             <button
               onClick={() => {
                 if (activeTab === 'archives') {
@@ -2243,72 +2276,89 @@ export default function App() {
                   setArchivesOpen(true);
                 }
               }}
-              className={`w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-medium transition-all ${
+              className={`w-full flex items-center justify-between py-2 rounded-lg text-[12px] font-medium transition-all ${sidebarCollapsed ? 'justify-center px-1 py-2.5' : 'pl-5 pr-2'} ${
                 activeTab === 'archives'
-                  ? 'bg-indigo-900 text-white shadow-xs font-semibold'
+                  ? 'bg-indigo-900 text-white shadow-2xs font-semibold'
                   : (activeTab === 'builder' || activeTab === 'copilot' || activeTab === 'roadmap')
                     ? 'bg-slate-100 text-slate-900 font-semibold'
                     : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
               }`}
+              title="Archives"
             >
-              <span className="flex items-center gap-3">
+              <span className="flex items-center gap-2.5 truncate">
                 <Archive className="w-4 h-4 shrink-0" />
-                <span>Archives</span>
+                {!sidebarCollapsed && <span className="truncate">Archives</span>}
               </span>
-              <span className="flex items-center gap-1.5">
-                <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded-md ${
-                  activeTab === 'archives' ? 'bg-indigo-800 text-white' : 'bg-slate-200 text-slate-700'
-                }`}>
-                  3
+              {!sidebarCollapsed && (
+                <span className="flex items-center gap-1 shrink-0">
+                  <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded-md ${
+                    activeTab === 'archives' ? 'bg-indigo-800 text-white' : 'bg-slate-200 text-slate-700'
+                  }`}>
+                    3
+                  </span>
+                  <ChevronDown className={`w-3.5 h-3.5 transition-transform duration-200 ${archivesOpen ? 'rotate-180' : ''}`} />
                 </span>
-                <ChevronDown className={`w-3.5 h-3.5 transition-transform duration-200 ${archivesOpen ? 'rotate-180' : ''}`} />
-              </span>
+              )}
             </button>
 
-            {archivesOpen && (
-              <div className="pl-3 pr-1 space-y-1.5 pt-1.5 pb-1">
+            {archivesOpen && !sidebarCollapsed && (
+              <div className="pl-2 pr-1 space-y-1.5 pt-1.5 pb-1">
                 <button 
                   onClick={() => setActiveTab('builder')}
-                  className={`w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs font-medium transition-all ${activeTab === 'builder' ? 'bg-indigo-900 text-white shadow-xs font-semibold' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'}`}
+                  className={`w-full flex items-center gap-2 pl-4 pr-1.5 py-1.5 rounded-md text-[11px] font-medium transition-all ${activeTab === 'builder' ? 'bg-indigo-900 text-white shadow-2xs font-semibold' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'}`}
                 >
                   <Wand2 className="w-3.5 h-3.5 shrink-0" />
-                  <span>Project Builder Wizard</span>
+                  <span className="truncate">Project Builder</span>
                 </button>
 
                 <button 
                   onClick={() => setActiveTab('copilot')}
-                  className={`w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs font-medium transition-all ${activeTab === 'copilot' ? 'bg-indigo-900 text-white shadow-xs font-semibold' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'}`}
+                  className={`w-full flex items-center gap-2 pl-4 pr-1.5 py-1.5 rounded-md text-[11px] font-medium transition-all ${activeTab === 'copilot' ? 'bg-indigo-900 text-white shadow-2xs font-semibold' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'}`}
                 >
-                  <MessageSquareCode className="w-3.5 h-3.5 shrink-0" />
-                  <span>AI ML Copilot</span>
+                  <Bot className="w-3.5 h-3.5 shrink-0" />
+                  <span className="truncate">AI ML Copilot</span>
                 </button>
 
                 <button 
                   onClick={() => setActiveTab('roadmap')}
-                  className={`w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs font-medium transition-all ${activeTab === 'roadmap' ? 'bg-indigo-900 text-white shadow-xs font-semibold' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'}`}
+                  className={`w-full flex items-center gap-2 pl-4 pr-1.5 py-1.5 rounded-md text-[11px] font-medium transition-all ${activeTab === 'roadmap' ? 'bg-indigo-900 text-white shadow-2xs font-semibold' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'}`}
                 >
                   <Workflow className="w-3.5 h-3.5 shrink-0" />
-                  <span>MLOps Roadmap</span>
+                  <span className="truncate">MLOps Roadmap</span>
                 </button>
               </div>
             )}
           </div>
         </nav>
 
+        {/* Bottom Trademark Info & Horizontal Bar */}
+        <div className="mt-auto border-t border-slate-200 bg-slate-50/80">
+          <div className="p-2.5 text-[10px] font-mono text-slate-500 text-center">
+            {!sidebarCollapsed ? (
+              <div className="space-y-0.5">
+                <div className="font-semibold text-slate-700">© 2026 MLResearch™</div>
+                <div className="text-[9px] text-slate-400">All Rights Reserved</div>
+              </div>
+            ) : (
+              <div className="font-bold text-slate-700" title="MLResearch™ Studio © 2026">™</div>
+            )}
+          </div>
+        </div>
+
       </aside>
 
-      {/* Main Content Area (Offset by Sidebar Width pl-64) */}
-      <div className="flex-1 pl-64 flex flex-col min-h-screen">
+      {/* Main Content Area (Offset by Sidebar Width) */}
+      <div className={`flex-1 flex flex-col min-h-screen min-w-0 transition-all duration-200 ${sidebarCollapsed ? 'pl-[64px]' : 'pl-[230px]'}`}>
         
         {/* Top Header Bar */}
-        <header className="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-slate-200 px-8 py-4 flex items-center justify-between shadow-xs">
+        <header className="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-slate-200 -ml-[230px] px-6 py-2.5 flex items-center justify-between shadow-2xs">
           <div className="flex items-center gap-2">
             <span className="text-xs uppercase tracking-wider font-semibold text-slate-500">Workspace /</span>
             {(activeTab === 'builder' || activeTab === 'copilot' || activeTab === 'roadmap') && (
               <>
                 <button
                   onClick={() => setActiveTab('archives')}
-                  className="text-xs uppercase tracking-wider font-semibold text-slate-500 hover:text-slate-900 transition-colors"
+                  className="text-xs uppercase tracking-wider font-semibold text-slate-500 hover:text-slate-900 transition-colors cursor-pointer"
                 >
                   Archives /
                 </button>
@@ -2326,7 +2376,7 @@ export default function App() {
                       : activeTab === 'roadmap'
                         ? 'MLOps Roadmap'
                         : activeTab === 'coderepo'
-                          ? 'Code Repo'
+                          ? 'Code Repository & Colab / Jupyter Notebook Studio'
                           : activeTab === 'training'
                             ? 'ML Simulator'
                             : activeTab === 'whitepapers'
@@ -2343,41 +2393,40 @@ export default function App() {
         </header>
 
         {/* Main Body */}
-        <main className="flex-1 max-w-[1440px] w-full mx-auto px-8 py-10">
+        <main className="flex-1 w-full min-w-0 max-w-none -ml-[170px] px-6 py-3">
           
           {/* HERO BANNER */}
           {activeTab === 'showcase' && (
-            <div className="space-y-6 mb-10">
-              <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-indigo-50 via-white to-slate-50 border border-slate-200 p-6 md:p-8 w-full shadow-sm">
+            <div className="space-y-2 mb-3">
+              <div className="relative overflow-hidden rounded-xl bg-gradient-to-r from-indigo-50/80 via-white to-slate-50 border border-slate-200 p-3.5 md:p-4 w-full shadow-2xs">
                 <div className="absolute top-0 right-0 w-96 h-96 bg-indigo-500/5 rounded-full blur-3xl pointer-events-none" />
-                <div className="relative z-10 flex flex-col gap-4">
-                  <div className="space-y-2 max-w-4xl">
-                    <h1 className="text-2xl md:text-3xl font-bold text-slate-900 tracking-tight">
+                <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-3">
+                  <div className="space-y-1 max-w-3xl">
+                    <h1 className="text-xl md:text-2xl font-bold text-slate-900 tracking-tight">
                       AI/ML Research &amp; Cases Studies
                     </h1>
-                    <p className="text-slate-600 text-base leading-relaxed">
+                    <p className="text-slate-600 text-xs md:text-sm leading-snug">
                       Production-ready reference implementations featuring Training Convergence Charts, Sample Data Distributions, Architecture Topologies, and Rust-accelerated pipelines.
                     </p>
                   </div>
-                  <div className="flex flex-wrap items-center gap-2.5">
+                  <div className="flex flex-wrap items-center gap-1.5 shrink-0 self-start md:self-auto">
                     <button
                       onClick={() => setActiveTab('builder')}
-                      className="px-3.5 py-2 bg-indigo-600 text-white font-semibold rounded-xl hover:bg-indigo-500 transition-colors flex items-center gap-1.5 text-xs shadow-sm shadow-indigo-600/20 cursor-pointer"
+                      className="px-2.5 py-1 bg-indigo-600 text-white font-semibold rounded-lg hover:bg-indigo-500 transition-colors flex items-center gap-1 text-[10.5px] shadow-xs shadow-indigo-600/20 cursor-pointer"
                     >
-                      <span>Start Custom Project</span>
-                      <ArrowRight className="w-3.5 h-3.5" />
+                      <span>Custom Project</span>
+                      <ArrowRight className="w-3 h-3" />
                     </button>
                     <button
                       onClick={() => setActiveTab('training')}
-                      className="px-3.5 py-2 bg-white text-slate-700 font-semibold rounded-xl hover:bg-slate-50 transition-colors flex items-center gap-1.5 text-xs border border-slate-300 shadow-xs cursor-pointer"
+                      className="px-2.5 py-1 bg-white text-slate-700 font-semibold rounded-lg hover:bg-slate-50 transition-colors flex items-center gap-1 text-[10.5px] border border-slate-300 shadow-xs cursor-pointer"
                     >
-                      <Play className="w-3.5 h-3.5 text-indigo-600" />
+                      <Play className="w-3 h-3 text-indigo-600" />
                       <span>Training Sandbox</span>
                     </button>
                   </div>
                 </div>
               </div>
-
             </div>
           )}
 
@@ -2788,10 +2837,11 @@ export default function App() {
                 >
                   <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-slate-300">
                     <div>
-                      <div className="flex flex-wrap items-center gap-2 text-xs text-slate-700 font-medium mb-1">
-                        <span className="font-semibold text-slate-900">{selectedRepoProject.domain}</span>
-                        <span>·</span>
-                        <span className="text-blue-900 font-bold">{selectedRepoProject.metrics}</span>
+                      <div className="text-xs font-semibold text-slate-900 mb-0.5">
+                        {selectedRepoProject.domain}
+                      </div>
+                      <div className="text-xs text-blue-900 font-bold mb-1.5">
+                        {selectedRepoProject.metrics}
                       </div>
                       <h2 className="text-2xl font-bold text-slate-900">{selectedRepoProject.title}</h2>
                     </div>
@@ -2834,7 +2884,7 @@ export default function App() {
                         className="px-2 py-1 bg-slate-200 hover:bg-slate-300 text-slate-900 border border-slate-300 rounded-md text-[10px] font-semibold flex items-center gap-1 transition-colors shadow-xs cursor-pointer"
                       >
                         <FolderGit2 className="w-3 h-3 text-blue-900" />
-                        <span>Code Repo</span>
+                        <span>Code Repository &amp; Colab / Jupyter Studio</span>
                       </button>
                       <button
                         type="button"
@@ -2844,20 +2894,33 @@ export default function App() {
                         <BookOpen className="w-3 h-3" />
                         <span>Download .ipynb (Colab / Jupyter)</span>
                       </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setCodeRepoTargetProjectId(selectedRepoProject.id);
+                          setPushGitTriggerToken((n) => n + 1);
+                          setActiveTab('coderepo');
+                        }}
+                        className="px-2 py-1 bg-indigo-900 hover:bg-indigo-800 text-white rounded-md text-[10px] font-semibold flex items-center gap-1 transition-colors shadow-xs cursor-pointer"
+                        title="Push this project's documentation, code & details as a dedicated directory in Git"
+                      >
+                        <UploadCloud className="w-3 h-3 text-emerald-300" />
+                        <span>Push to Git ({selectedRepoProject.id}/)</span>
+                      </button>
                       <button 
                         onClick={async () => {
                           await downloadProjectGitZip(selectedRepoProject);
                         }}
-                        className="px-4 py-2 bg-emerald-700 hover:bg-emerald-600 text-white rounded-xl text-xs font-semibold flex items-center gap-2 transition-colors shadow-xs cursor-pointer"
+                        className="px-2 py-1 bg-emerald-700 hover:bg-emerald-600 text-white rounded-md text-[10px] font-semibold flex items-center gap-1 transition-colors shadow-xs cursor-pointer"
                       >
-                        <Download className="w-4 h-4" />
-                        <span>Download Git Repo (.zip)</span>
+                        <Download className="w-3 h-3" />
+                        <span>Download Directory (.zip)</span>
                       </button>
                       <button 
                         onClick={() => setWhitePaperModalProject(selectedRepoProject)}
-                        className="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-xs font-semibold flex items-center gap-2 transition-colors shadow-md"
+                        className="px-2 py-1 bg-indigo-600 hover:bg-indigo-500 text-white rounded-md text-[10px] font-semibold flex items-center gap-1 transition-colors shadow-xs cursor-pointer"
                       >
-                        <BookOpen className="w-4 h-4" />
+                        <BookOpen className="w-3 h-3" />
                         <span>Read Full Technical White Paper</span>
                       </button>
                     </div>
@@ -2931,269 +2994,487 @@ export default function App() {
             </div>
           )}
 
-          {/* TAB 1: STORYBOARD (STARRED / PINNED PROJECTS ONLY) */}
+          {/* TAB 1: STORYBOARD (4 DEDICATED TABS) */}
           {activeTab === 'showcase' && (
-            <div>
-              {researchProjects.length === 0 ? (
-                <div className="rounded-2xl bg-slate-100 border border-slate-300 p-12 text-center space-y-4 mb-12 shadow-xs">
-                  <div className="w-12 h-12 rounded-2xl bg-amber-50 border border-amber-200 flex items-center justify-center mx-auto">
-                    <Star className="w-6 h-6 text-amber-500" />
-                  </div>
-                  <div className="space-y-1 max-w-md mx-auto">
-                    <h3 className="text-lg font-bold text-slate-900">No Starred Projects on Storyboard</h3>
-                    <p className="text-sm text-slate-600">
-                      Select the star icon on any project in ML Case Studies to pin it to your Storyboard.
-                    </p>
-                  </div>
+            <div className="space-y-3.5">
+              {/* Storyboard 4 Tabs Navigation Bar */}
+              <div className="flex flex-wrap items-center justify-between gap-2.5 bg-white border border-slate-300 rounded-xl p-1.5 shadow-2xs">
+                <div className="flex flex-wrap items-center gap-1.5">
                   <button
                     type="button"
-                    onClick={() => setActiveTab('repository')}
-                    className="px-4 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white font-semibold rounded-xl text-xs inline-flex items-center gap-2 transition-colors shadow-sm"
+                    onClick={() => setStoryboardTab('projects')}
+                    className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+                      storyboardTab === 'projects'
+                        ? 'bg-indigo-900 text-white shadow-2xs'
+                        : 'text-slate-700 hover:text-slate-900 hover:bg-slate-100'
+                    }`}
                   >
-                    <Database className="w-4 h-4" />
-                    <span>Browse ML Case Studies</span>
+                    <LayoutDashboard className="w-3.5 h-3.5" />
+                    <span>1. Projects (Pinned Only)</span>
+                    <span className={`text-[10px] font-mono px-1.5 py-0.2 rounded-full ${storyboardTab === 'projects' ? 'bg-indigo-800 text-white' : 'bg-slate-200 text-slate-800'}`}>
+                      {researchProjects.length}
+                    </span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setStoryboardTab('specifications')}
+                    className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+                      storyboardTab === 'specifications'
+                        ? 'bg-indigo-900 text-white shadow-2xs'
+                        : 'text-slate-700 hover:text-slate-900 hover:bg-slate-100'
+                    }`}
+                  >
+                    <Sliders className="w-3.5 h-3.5 text-blue-900" />
+                    <span>2. Specification</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setStoryboardTab('technical_paper')}
+                    className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+                      storyboardTab === 'technical_paper'
+                        ? 'bg-indigo-900 text-white shadow-2xs'
+                        : 'text-slate-700 hover:text-slate-900 hover:bg-slate-100'
+                    }`}
+                  >
+                    <FileText className="w-3.5 h-3.5 text-indigo-700" />
+                    <span>3. Technical Paper</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setStoryboardTab('code')}
+                    className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+                      storyboardTab === 'code'
+                        ? 'bg-indigo-900 text-white shadow-2xs'
+                        : 'text-slate-700 hover:text-slate-900 hover:bg-slate-100'
+                    }`}
+                  >
+                    <Code2 className="w-3.5 h-3.5 text-emerald-700" />
+                    <span>4. Code</span>
                   </button>
                 </div>
-              ) : (
-                <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-12">
-                  {researchProjects.map(proj => (
-                    <div 
-                      key={proj.id}
-                      onClick={() => handleViewStoryboardSpecs(proj)}
-                      className={`cursor-pointer rounded-2xl bg-slate-100 border border-slate-300 p-6 transition-all duration-200 hover:bg-slate-200 hover:shadow-lg flex flex-col justify-between ${activeStoryboardProject?.id === proj.id ? 'ring-2 ring-indigo-600/30 bg-slate-200 border-indigo-600' : ''}`}
-                    >
-                      <div>
-                        <div className="flex items-start justify-between gap-2 mb-3">
-                          <span className="text-xs font-semibold text-blue-900 uppercase tracking-wider leading-snug">{proj.domain}</span>
-                          <div className="flex items-center gap-1.5 shrink-0">
-                            <span className="text-xs px-2.5 py-0.5 rounded-md font-medium bg-emerald-100 text-emerald-900 border border-emerald-300">
-                              {proj.difficulty}
-                            </span>
-                            <button
-                              type="button"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                toggleStarRepoProject(proj.id);
-                              }}
-                              title="Unstar to remove from Storyboard"
-                              className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 text-[11px] font-sans font-semibold transition-colors"
-                            >
-                              <Star className="w-3 h-3 fill-amber-400 text-amber-500" />
-                              <span>Pinned</span>
-                            </button>
-                          </div>
-                        </div>
-                        <h3 className="text-lg font-bold text-slate-900 mb-2 leading-snug">{proj.title}</h3>
-                        <p className="text-slate-700 text-sm mb-4 line-clamp-3 leading-relaxed">{proj.description}</p>
-                      </div>
-                      
-                      <div className="space-y-4">
-                        {/* Training Loss & Accuracy Preview in Silver Grey Box */}
-                        <div className="grid grid-cols-2 gap-2 bg-slate-200/80 hover:bg-slate-300 p-2.5 rounded-xl border border-slate-300 text-xs font-mono transition-all duration-200">
-                          <div>
-                            <span className="text-slate-600 block text-[10px]">Train Loss</span>
-                            <span className="text-blue-900 font-semibold">{proj.trainingLoss.split(' ')[0]}</span>
-                          </div>
-                          <div>
-                            <span className="text-slate-600 block text-[10px]">Train Accuracy</span>
-                            <span className="text-emerald-900 font-semibold">{proj.trainingAccuracy.split(' ')[0]}</span>
-                          </div>
-                        </div>
 
-                        {/* CapEx & 20-Yr YoY OpEx Financial Preview */}
-                        {(() => {
-                          const econ = computeProjectEconomics(proj);
-                          return (
-                            <div className="grid grid-cols-3 gap-1.5 bg-white p-2 rounded-xl border border-slate-300 text-[11px] font-mono tabular-nums">
-                              <div>
-                                <span className="text-slate-500 block text-[9.5px]">Total CapEx</span>
-                                <span className="text-blue-950 font-bold block">{formatUsdOnly(econ.totalCapExUsd)}</span>
-                                <span className="text-slate-500 text-[9px] block">{formatRsOnly(econ.totalCapExUsd)}</span>
+                {/* Active Pinned Project Switcher (When on Tabs 2, 3, or 4) */}
+                {activeStoryboardProject && (
+                  <div className="flex items-center gap-1.5 pr-1">
+                    <span className="text-[10.5px] font-semibold text-slate-500 uppercase tracking-wider">Active:</span>
+                    <select
+                      value={activeStoryboardProject.id}
+                      onChange={(e) => {
+                        const found = researchProjects.find(p => p.id === e.target.value);
+                        if (found) setSelectedProject(found);
+                      }}
+                      className="text-xs font-bold text-slate-900 bg-slate-100 hover:bg-slate-200 border border-slate-300 rounded-lg px-2 py-1 focus:outline-none cursor-pointer max-w-[280px] truncate shadow-2xs"
+                    >
+                      {researchProjects.map(p => (
+                        <option key={p.id} value={p.id}>{p.title}</option>
+                      ))}
+                    </select>
+                  </div>
+                )}
+              </div>
+
+              {/* TAB 1: PROJECTS (PINNED ONLY) */}
+              {storyboardTab === 'projects' && (
+                <div>
+                  {researchProjects.length === 0 ? (
+                    <div className="rounded-xl bg-slate-100 border border-slate-300 p-8 text-center space-y-3 mb-6 shadow-xs">
+                      <div className="w-10 h-10 rounded-xl bg-amber-50 border border-amber-200 flex items-center justify-center mx-auto">
+                        <Star className="w-5 h-5 text-amber-500" />
+                      </div>
+                      <div className="space-y-1 max-w-md mx-auto">
+                        <h3 className="text-base font-bold text-slate-900">No Starred Projects on Storyboard</h3>
+                        <p className="text-xs text-slate-600">
+                          Select the star icon on any project in ML Case Studies to pin it to your Storyboard.
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => setActiveTab('repository')}
+                        className="px-3.5 py-2 bg-indigo-600 hover:bg-indigo-500 text-white font-semibold rounded-lg text-xs inline-flex items-center gap-1.5 transition-colors shadow-2xs cursor-pointer"
+                      >
+                        <Database className="w-3.5 h-3.5" />
+                        <span>Browse ML Case Studies</span>
+                      </button>
+                    </div>
+                  ) : (
+                    <div>
+                      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3.5 mb-4">
+                        {researchProjects.map(proj => (
+                          <div 
+                            key={proj.id}
+                            onClick={() => handleViewStoryboardSpecs(proj)}
+                            className={`cursor-pointer rounded-xl bg-slate-100 border border-slate-300 p-4 transition-all duration-200 hover:bg-slate-200 hover:shadow-md flex flex-col justify-between ${activeStoryboardProject?.id === proj.id ? 'ring-2 ring-indigo-600/30 bg-slate-200 border-indigo-600' : ''}`}
+                          >
+                            <div>
+                              <div className="flex items-start justify-between gap-2 mb-2">
+                                <span className="text-[11px] font-semibold text-blue-900 uppercase tracking-wider leading-snug">{proj.domain}</span>
+                                <div className="flex items-center gap-1 shrink-0">
+                                  <span className="text-[11px] px-2 py-0.2 rounded font-medium bg-emerald-100 text-emerald-900 border border-emerald-300">
+                                    {proj.difficulty}
+                                  </span>
+                                  <button
+                                    type="button"
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      toggleStarRepoProject(proj.id);
+                                    }}
+                                    title="Unstar to remove from Storyboard"
+                                    className="inline-flex items-center gap-1 px-1.5 py-0.2 rounded bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 text-[10.5px] font-sans font-semibold transition-colors cursor-pointer"
+                                  >
+                                    <Star className="w-3 h-3 fill-amber-400 text-amber-500" />
+                                    <span>Pinned</span>
+                                  </button>
+                                </div>
                               </div>
-                              <div>
-                                <span className="text-slate-500 block text-[9.5px]">OpEx YoY (Y1)</span>
-                                <span className="text-emerald-900 font-bold block">{formatUsdOnly(econ.opExYear1Usd)}</span>
-                                <span className="text-slate-500 text-[9px] block">{formatRsOnly(econ.opExYear1Usd)}</span>
+                              <h3 className="text-base font-bold text-slate-900 mb-1 leading-snug">{proj.title}</h3>
+                              <p className="text-slate-700 text-xs mb-3 line-clamp-2 leading-relaxed">{proj.description}</p>
+                            </div>
+                            
+                            <div className="space-y-2.5">
+                              {/* Training Loss & Accuracy Preview in Silver Grey Box */}
+                              <div className="grid grid-cols-2 gap-2 bg-slate-200/80 hover:bg-slate-300 p-2 rounded-lg border border-slate-300 text-xs font-mono transition-all duration-200">
+                                <div>
+                                  <span className="text-slate-600 block text-[9.5px]">Train Loss</span>
+                                  <span className="text-blue-900 font-semibold">{proj.trainingLoss.split(' ')[0]}</span>
+                                </div>
+                                <div>
+                                  <span className="text-slate-600 block text-[9.5px]">Train Accuracy</span>
+                                  <span className="text-emerald-900 font-semibold">{proj.trainingAccuracy.split(' ')[0]}</span>
+                                </div>
                               </div>
-                              <div>
-                                <span className="text-slate-500 block text-[9.5px]">20-Yr OpEx</span>
-                                <span className="text-indigo-950 font-bold block">{formatUsdOnly(econ.totalOpEx20YrUsd)}</span>
-                                <span className="text-slate-500 text-[9px] block">{formatRsOnly(econ.totalOpEx20YrUsd)}</span>
+
+                              {/* CapEx & 20-Yr YoY OpEx Financial Preview */}
+                              {(() => {
+                                const econ = computeProjectEconomics(proj);
+                                return (
+                                  <div className="grid grid-cols-3 gap-1 bg-white p-1.5 rounded-lg border border-slate-300 text-[10.5px] font-mono tabular-nums">
+                                    <div>
+                                      <span className="text-slate-500 block text-[9px]">Total CapEx</span>
+                                      <span className="text-blue-950 font-bold block">{formatUsdOnly(econ.totalCapExUsd)}</span>
+                                      <span className="text-slate-500 text-[8.5px] block">{formatRsOnly(econ.totalCapExUsd)}</span>
+                                    </div>
+                                    <div>
+                                      <span className="text-slate-500 block text-[9px]">OpEx YoY (Y1)</span>
+                                      <span className="text-emerald-900 font-bold block">{formatUsdOnly(econ.opExYear1Usd)}</span>
+                                      <span className="text-slate-500 text-[8.5px] block">{formatRsOnly(econ.opExYear1Usd)}</span>
+                                    </div>
+                                    <div>
+                                      <span className="text-slate-500 block text-[9px]">20-Yr OpEx</span>
+                                      <span className="text-indigo-950 font-bold block">{formatUsdOnly(econ.totalOpEx20YrUsd)}</span>
+                                      <span className="text-slate-500 text-[8.5px] block">{formatRsOnly(econ.totalOpEx20YrUsd)}</span>
+                                    </div>
+                                  </div>
+                                );
+                              })()}
+
+                              <div className="flex flex-wrap gap-1">
+                                {proj.techStack.slice(0, 3).map((tech, i) => (
+                                  <span key={i} className={`text-[11px] px-1.5 py-0.2 rounded font-mono ${tech === 'Rust' ? 'bg-amber-100 text-amber-900 border border-amber-300 font-semibold' : 'bg-slate-200 text-slate-800 border border-slate-300'}`}>
+                                    {tech}
+                                  </span>
+                                ))}
+                              </div>
+                              
+                              <div className="pt-2 border-t border-slate-300 flex items-center justify-between gap-1 flex-wrap">
+                                <button 
+                                  type="button"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    handleViewStoryboardWhitePaper(proj);
+                                  }}
+                                  className="px-2 py-1 bg-indigo-100 hover:bg-indigo-200 text-indigo-900 rounded-md text-[11px] font-semibold flex items-center gap-1 transition-colors border border-indigo-300 cursor-pointer"
+                                >
+                                  <BookOpen className="w-3 h-3" />
+                                  <span>Technical Paper</span>
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    handleViewStoryboardCode(proj);
+                                  }}
+                                  className="px-2 py-1 bg-slate-200 hover:bg-slate-300 text-slate-800 rounded-md text-[11px] font-semibold flex items-center gap-1 transition-colors border border-slate-300 cursor-pointer"
+                                >
+                                  <Code2 className="w-3 h-3 text-blue-900" />
+                                  <span>Code</span>
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    handleViewStoryboardSpecs(proj);
+                                  }}
+                                  className="px-2.5 py-1 bg-blue-900 hover:bg-blue-800 text-white rounded-md text-[11px] font-semibold flex items-center gap-1 transition-colors cursor-pointer shadow-2xs"
+                                >
+                                  <span>View Specs</span>
+                                  <ArrowRight className="w-3 h-3" />
+                                </button>
                               </div>
                             </div>
-                          );
-                        })()}
-
-                        <div className="flex flex-wrap gap-1.5">
-                          {proj.techStack.slice(0, 3).map((tech, i) => (
-                            <span key={i} className={`text-xs px-2 py-0.5 rounded font-mono ${tech === 'Rust' ? 'bg-amber-100 text-amber-900 border border-amber-300 font-semibold' : 'bg-slate-200 text-slate-800 border border-slate-300'}`}>
-                              {tech}
-                            </span>
-                          ))}
-                        </div>
-                        
-                        <div className="pt-3 border-t border-slate-300 flex items-center justify-between">
-                          <button 
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              setWhitePaperModalProject(proj);
-                            }}
-                            className="px-3 py-1.5 bg-indigo-100 hover:bg-indigo-200 text-indigo-900 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-colors border border-indigo-300"
-                          >
-                            <BookOpen className="w-3.5 h-3.5" />
-                            <span>Technical White Paper</span>
-                          </button>
-                          <button
-                            type="button"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              handleViewStoryboardSpecs(proj);
-                            }}
-                            className="px-3 py-1.5 bg-blue-900 hover:bg-blue-800 text-white rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer shadow-2xs"
-                          >
-                            <span>View Specs</span>
-                            <ArrowRight className="w-3.5 h-3.5" />
-                          </button>
-                        </div>
+                          </div>
+                        ))}
                       </div>
                     </div>
-                  ))}
+                  )}
                 </div>
               )}
 
-              {/* Selected Project Detailed View: Training Convergence Chart, Sample Distribution, Problem, Breaking Ground, Architecture, & Code */}
-              {activeStoryboardProject && (
-                <div
-                  id="storyboard-specs-panel"
-                  ref={storyboardSpecsRef}
-                  className="scroll-mt-24 rounded-2xl bg-slate-100 border border-slate-300 p-8 space-y-10 shadow-md"
-                >
-                  <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-slate-300">
-                    <div>
-                      <div className="flex flex-wrap items-center gap-2 text-xs text-slate-700 font-medium mb-1">
-                        <span className="font-semibold text-slate-900">{activeStoryboardProject.domain}</span>
-                        <span>·</span>
-                        <span className="text-blue-900 font-bold">{activeStoryboardProject.metrics}</span>
+              {/* TAB 2: SPECIFICATION */}
+              {storyboardTab === 'specifications' && (
+                <div>
+                  {!activeStoryboardProject ? (
+                    <div className="rounded-2xl bg-slate-100 border border-slate-300 p-12 text-center space-y-4 mb-12 shadow-xs">
+                      <div className="w-12 h-12 rounded-2xl bg-amber-50 border border-amber-200 flex items-center justify-center mx-auto">
+                        <AlertCircle className="w-6 h-6 text-amber-500" />
                       </div>
-                      <h2 className="text-2xl font-bold text-slate-900">{activeStoryboardProject.title}</h2>
+                      <div className="space-y-1 max-w-md mx-auto">
+                        <h3 className="text-lg font-bold text-slate-900">No Project Selected</h3>
+                        <p className="text-sm text-slate-600">
+                          Please select or pin a project to view its full specification.
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => setStoryboardTab('projects')}
+                        className="px-4 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white font-semibold rounded-xl text-xs inline-flex items-center gap-2 transition-colors shadow-sm cursor-pointer"
+                      >
+                        <LayoutDashboard className="w-4 h-4" />
+                        <span>Go to Projects Tab</span>
+                      </button>
                     </div>
-                    <div className="flex flex-wrap items-center gap-2">
+                  ) : (
+                    <div
+                      id="storyboard-specs-panel"
+                      ref={storyboardSpecsRef}
+                      className="rounded-xl bg-slate-100 border border-slate-300 p-4 md:p-5 space-y-4 shadow-sm"
+                    >
+                      {/* Top Bar with Project Switcher & Quick Navigation */}
+                      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-3 border-b border-slate-300">
+                        <div className="space-y-0.5">
+                          <div className="flex items-center gap-2">
+                            <span className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Active Specification:</span>
+                            <span className="text-xs font-bold text-blue-900">{activeStoryboardProject.domain}</span>
+                          </div>
+                          <h2 className="text-xl font-bold text-slate-900">{activeStoryboardProject.title}</h2>
+                          <div className="text-xs text-blue-900 font-bold">{activeStoryboardProject.metrics}</div>
+                        </div>
+
+                        {/* Tab Quick Actions */}
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setCodeRepoTargetProjectId(activeStoryboardProject.id);
+                              setPushGitTriggerToken((n) => n + 1);
+                              setActiveTab('coderepo');
+                            }}
+                            className="px-2.5 py-1 bg-indigo-900 hover:bg-indigo-800 text-white rounded-md text-xs font-semibold flex items-center gap-1 transition-colors shadow-2xs cursor-pointer"
+                            title="Push this project's documentation, code & details as a dedicated directory in Git"
+                          >
+                            <UploadCloud className="w-3.5 h-3.5 text-emerald-300" />
+                            <span>Push to Git</span>
+                          </button>
+                          <button 
+                            type="button"
+                            onClick={async () => {
+                              await downloadProjectGitZip(activeStoryboardProject);
+                            }}
+                            className="px-2.5 py-1 bg-emerald-700 hover:bg-emerald-600 text-white rounded-md text-xs font-semibold flex items-center gap-1 transition-colors shadow-2xs cursor-pointer"
+                          >
+                            <Download className="w-3.5 h-3.5" />
+                            <span>Download (.zip)</span>
+                          </button>
+                        </div>
+                      </div>
+
+                      {/* PROBLEM STATEMENT & BREAKING GROUND INNOVATION */}
+                      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <div className="bg-white p-6 rounded-xl border border-slate-300 space-y-3 shadow-xs">
+                          <div className="flex items-center gap-2 text-rose-900 font-bold text-sm">
+                            <AlertCircle className="w-4 h-4" />
+                            <span>Problem Statement (Google Scholar Spec)</span>
+                          </div>
+                          <p className="text-slate-800 text-sm leading-relaxed">{activeStoryboardProject.problem}</p>
+                        </div>
+
+                        <div className="bg-white p-6 rounded-xl border border-slate-300 space-y-3 shadow-xs">
+                          <div className="flex items-center gap-2 text-blue-900 font-bold text-sm">
+                            <Lightbulb className="w-4 h-4" />
+                            <span>Breaking Ground & Innovation</span>
+                          </div>
+                          <p className="text-slate-800 text-sm leading-relaxed">{activeStoryboardProject.breakingGround}</p>
+                        </div>
+                      </div>
+
+                      {/* TRAINING LOSS, ACCURACY, DEVIATION, EFFICIENCY & MODEL COMPARISON GRAPHS */}
+                      <ProjectTelemetryCharts project={activeStoryboardProject} />
+
+                      {/* TOTAL CAPEX, 20-YEAR YOY OPEX & OPERATIONAL COST ARCHITECTURE */}
+                      <ProjectEconomicsPanel project={activeStoryboardProject} />
+
+                      {/* SYNTHETIC DATASET & SELECTED DATA TYPE TRAINING LAUNCHER */}
+                      <ProjectSyntheticDatasetPanel
+                        project={activeStoryboardProject}
+                        onRunTrainingWithDataType={handleLaunchTrainingFromProject}
+                      />
+
+                      {/* Architecture Flow Diagram Section */}
+                      <div className="bg-white p-6 rounded-xl border border-slate-300 shadow-xs">
+                        <h3 className="text-sm font-bold text-slate-900 mb-4 flex items-center gap-2">
+                          <Network className="w-4 h-4 text-blue-900" />
+                          <span>System Architecture & Data Flow Topology (Google Scholar Spec)</span>
+                        </h3>
+                        <div className="flex flex-wrap items-center gap-3">
+                          {activeStoryboardProject.architectureFlow.map((node, i) => (
+                            <React.Fragment key={i}>
+                              <div className="px-3.5 py-2 rounded-lg bg-slate-50 border border-slate-300 text-blue-950 text-xs font-mono font-semibold shadow-xs">
+                                <span className="text-blue-900 font-bold mr-1.5">0{i+1}.</span>
+                                {node}
+                              </div>
+                              {i < activeStoryboardProject.architectureFlow.length - 1 && (
+                                <ArrowRight className="w-4 h-4 text-slate-400 shrink-0" />
+                              )}
+                            </React.Fragment>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* TAB 3: TECHNICAL PAPER */}
+              {storyboardTab === 'technical_paper' && (
+                <div>
+                  {!activeStoryboardProject ? (
+                    <div className="rounded-xl bg-slate-100 border border-slate-300 p-8 text-center space-y-3 mb-6 shadow-xs">
+                      <div className="w-10 h-10 rounded-xl bg-amber-50 border border-amber-200 flex items-center justify-center mx-auto">
+                        <FileText className="w-5 h-5 text-amber-500" />
+                      </div>
+                      <div className="space-y-1 max-w-md mx-auto">
+                        <h3 className="text-base font-bold text-slate-900">No Project Selected</h3>
+                        <p className="text-xs text-slate-600">
+                          Please select or pin a project to view its full technical paper.
+                        </p>
+                      </div>
                       <button
                         type="button"
-                        onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-                        className="px-2 py-1 bg-white hover:bg-slate-200 text-slate-700 border border-slate-300 rounded-md text-[10px] font-semibold flex items-center gap-1 transition-colors cursor-pointer"
+                        onClick={() => setStoryboardTab('projects')}
+                        className="px-3.5 py-2 bg-indigo-600 hover:bg-indigo-500 text-white font-semibold rounded-lg text-xs inline-flex items-center gap-1.5 transition-colors shadow-2xs cursor-pointer"
                       >
-                        <ArrowUp className="w-3 h-3" />
-                        <span>Back to Projects</span>
+                        <LayoutDashboard className="w-3.5 h-3.5" />
+                        <span>Go to Projects Tab</span>
                       </button>
-                      <button
-                        type="button"
-                        onClick={() => toggleStarRepoProject(activeStoryboardProject.id)}
-                        className="px-2 py-1 bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 rounded-md text-[10px] font-semibold flex items-center gap-1 transition-colors shadow-xs cursor-pointer"
-                      >
-                        <Star className="w-3 h-3 fill-amber-400 text-amber-500" />
-                        <span>Unpin / Remove Star</span>
-                      </button>
-                      <button 
-                        onClick={() => {
-                          setCodeRepoTargetProjectId(activeStoryboardProject.id);
+                    </div>
+                  ) : (
+                    <div>
+                      <GoogleScholarWhitePaper
+                        project={activeStoryboardProject}
+                        isModal={false}
+                        onOpenProjectInRepo={(p) => {
+                          setCodeRepoTargetProjectId(p.id);
                           setActiveTab('coderepo');
                         }}
-                        className="px-2 py-1 bg-slate-200 hover:bg-slate-300 text-slate-900 border border-slate-300 rounded-md text-[10px] font-semibold flex items-center gap-1 transition-colors shadow-xs cursor-pointer"
-                      >
-                        <FolderGit2 className="w-3 h-3 text-blue-900" />
-                        <span>Code Repo</span>
-                      </button>
+                      />
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* TAB 4: CODE */}
+              {storyboardTab === 'code' && (
+                <div>
+                  {!activeStoryboardProject ? (
+                    <div className="rounded-xl bg-slate-100 border border-slate-300 p-8 text-center space-y-3 mb-6 shadow-xs">
+                      <div className="w-10 h-10 rounded-xl bg-amber-50 border border-amber-200 flex items-center justify-center mx-auto">
+                        <Code2 className="w-5 h-5 text-amber-500" />
+                      </div>
+                      <div className="space-y-1 max-w-md mx-auto">
+                        <h3 className="text-base font-bold text-slate-900">No Project Selected</h3>
+                        <p className="text-xs text-slate-600">
+                          Please select or pin a project to view its executable code.
+                        </p>
+                      </div>
                       <button
                         type="button"
-                        onClick={() => downloadProjectNotebook(activeStoryboardProject)}
-                        className="px-2 py-1 bg-amber-600 hover:bg-amber-500 text-white rounded-md text-[10px] font-semibold flex items-center gap-1 transition-colors shadow-xs cursor-pointer"
+                        onClick={() => setStoryboardTab('projects')}
+                        className="px-3.5 py-2 bg-indigo-600 hover:bg-indigo-500 text-white font-semibold rounded-lg text-xs inline-flex items-center gap-1.5 transition-colors shadow-2xs cursor-pointer"
                       >
-                        <BookOpen className="w-3 h-3" />
-                        <span>Download .ipynb (Colab / Jupyter)</span>
-                      </button>
-                      <button 
-                        onClick={async () => {
-                          await downloadProjectGitZip(activeStoryboardProject);
-                        }}
-                        className="px-4 py-2 bg-emerald-700 hover:bg-emerald-600 text-white rounded-xl text-xs font-semibold flex items-center gap-2 transition-colors shadow-xs cursor-pointer"
-                      >
-                        <Download className="w-4 h-4" />
-                        <span>Download Git Repo (.zip)</span>
-                      </button>
-                      <button 
-                        onClick={() => setWhitePaperModalProject(activeStoryboardProject)}
-                        className="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-xs font-semibold flex items-center gap-2 transition-colors shadow-md"
-                      >
-                        <BookOpen className="w-4 h-4" />
-                        <span>Read Full Technical White Paper</span>
+                        <LayoutDashboard className="w-3.5 h-3.5" />
+                        <span>Go to Projects Tab</span>
                       </button>
                     </div>
-                  </div>
+                  ) : (
+                    <div className="space-y-3.5">
+                      {/* Top Bar with Project Switcher & Code Actions */}
+                      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 bg-white border border-slate-300 rounded-xl px-4 py-2 shadow-2xs">
+                        <div className="flex items-center gap-2">
+                          <span className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Pipeline:</span>
+                          <span className="text-xs font-bold text-slate-900">{activeStoryboardProject.title}</span>
+                        </div>
 
-                  {/* PROBLEM STATEMENT & BREAKING GROUND INNOVATION */}
-                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                    <div className="bg-slate-100 hover:bg-slate-200 p-6 rounded-xl border border-slate-300 space-y-3 transition-all duration-200 shadow-xs">
-                      <div className="flex items-center gap-2 text-rose-900 font-bold text-sm">
-                        <AlertCircle className="w-4 h-4" />
-                        <span>Problem Statement (Google Scholar Spec)</span>
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setCodeRepoTargetProjectId(activeStoryboardProject.id);
+                              setActiveTab('coderepo');
+                            }}
+                            className="px-2.5 py-1 bg-indigo-900 hover:bg-indigo-800 text-white rounded-md text-[11px] font-semibold flex items-center gap-1 transition-colors cursor-pointer shadow-2xs"
+                          >
+                            <FolderGit2 className="w-3 h-3 text-blue-300" />
+                            <span>Live Code Editor (RO/RW)</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setCodeRepoTargetProjectId(activeStoryboardProject.id);
+                              setPushGitTriggerToken((n) => n + 1);
+                              setActiveTab('coderepo');
+                            }}
+                            className="px-2.5 py-1 bg-emerald-800 hover:bg-emerald-700 text-white rounded-md text-[11px] font-semibold flex items-center gap-1 transition-colors cursor-pointer shadow-2xs"
+                            title="Push this project's code & documentation as a separate Git directory"
+                          >
+                            <UploadCloud className="w-3 h-3 text-emerald-300" />
+                            <span>Push to Git ({activeStoryboardProject.id}/)</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => downloadProjectNotebook(activeStoryboardProject)}
+                            className="px-2.5 py-1 bg-amber-600 hover:bg-amber-500 text-white rounded-md text-[11px] font-semibold flex items-center gap-1 transition-colors cursor-pointer shadow-2xs"
+                          >
+                            <BookOpen className="w-3 h-3" />
+                            <span>Download .ipynb</span>
+                          </button>
+                          <button 
+                            type="button"
+                            onClick={async () => {
+                              await downloadProjectGitZip(activeStoryboardProject);
+                            }}
+                            className="px-2.5 py-1 bg-slate-200 hover:bg-slate-300 text-slate-800 rounded-md text-[11px] font-semibold flex items-center gap-1 transition-colors cursor-pointer border border-slate-300 shadow-2xs"
+                          >
+                            <Download className="w-3 h-3 text-slate-700" />
+                            <span>Download (.zip)</span>
+                          </button>
+                        </div>
                       </div>
-                      <p className="text-slate-800 text-sm leading-relaxed">{activeStoryboardProject.problem}</p>
+
+                      {/* Annotated Pipeline Steps & Code */}
+                      <AnnotatedCodePipeline
+                        project={activeStoryboardProject}
+                        bannerTitle="Starred Research & Production Pipeline (Annotated)"
+                        bannerSubtitle="Annotated production scripts with header documentation, line-block descriptions, distributed training convergence loops, and Rust-accelerated kernels."
+                        copiedCodeIndex={copiedCodeIndex}
+                        copiedAllId={copiedAllId}
+                        indexOffset={0}
+                        onCopyCode={handleCopyCode}
+                        onCopyAll={handleCopyAllPipeline}
+                      />
                     </div>
-
-                    <div className="bg-slate-100 hover:bg-slate-200 p-6 rounded-xl border border-slate-300 space-y-3 transition-all duration-200 shadow-xs">
-                      <div className="flex items-center gap-2 text-blue-900 font-bold text-sm">
-                        <Lightbulb className="w-4 h-4" />
-                        <span>Breaking Ground & Innovation</span>
-                      </div>
-                      <p className="text-slate-800 text-sm leading-relaxed">{activeStoryboardProject.breakingGround}</p>
-                    </div>
-                  </div>
-
-                  {/* TRAINING LOSS, ACCURACY, DEVIATION, EFFICIENCY & MODEL COMPARISON GRAPHS */}
-                  <ProjectTelemetryCharts project={activeStoryboardProject} />
-
-                  {/* TOTAL CAPEX, 20-YEAR YOY OPEX & OPERATIONAL COST ARCHITECTURE */}
-                  <ProjectEconomicsPanel project={activeStoryboardProject} />
-
-                  {/* SYNTHETIC DATASET & SELECTED DATA TYPE TRAINING LAUNCHER */}
-                  <ProjectSyntheticDatasetPanel
-                    project={activeStoryboardProject}
-                    onRunTrainingWithDataType={handleLaunchTrainingFromProject}
-                  />
-
-                  {/* Architecture Flow Diagram Section */}
-                  <div className="bg-slate-100 hover:bg-slate-200 p-6 rounded-xl border border-slate-300 transition-all duration-200 shadow-xs">
-                    <h3 className="text-sm font-bold text-slate-900 mb-4 flex items-center gap-2">
-                      <Network className="w-4 h-4 text-blue-900" />
-                      <span>System Architecture & Data Flow Topology (Google Scholar Spec)</span>
-                    </h3>
-                    <div className="flex flex-wrap items-center gap-3">
-                      {activeStoryboardProject.architectureFlow.map((node, i) => (
-                        <React.Fragment key={i}>
-                          <div className="px-3.5 py-2 rounded-lg bg-white border border-slate-300 text-blue-950 text-xs font-mono font-semibold shadow-xs">
-                            <span className="text-blue-900 font-bold mr-1.5">0{i+1}.</span>
-                            {node}
-                          </div>
-                          {i < activeStoryboardProject.architectureFlow.length - 1 && (
-                            <ArrowRight className="w-4 h-4 text-slate-400 shrink-0" />
-                          )}
-                        </React.Fragment>
-                      ))}
-                    </div>
-                  </div>
-
-                  {/* Annotated Pipeline Steps & Code */}
-                  <AnnotatedCodePipeline
-                    project={activeStoryboardProject}
-                    bannerTitle="Starred Research & Production Pipeline (Annotated)"
-                    bannerSubtitle="Annotated production scripts with header documentation, line-block descriptions, distributed training convergence loops, and Rust-accelerated kernels."
-                    copiedCodeIndex={copiedCodeIndex}
-                    copiedAllId={copiedAllId}
-                    indexOffset={0}
-                    onCopyCode={handleCopyCode}
-                    onCopyAll={handleCopyAllPipeline}
-                  />
+                  )}
                 </div>
               )}
             </div>
@@ -3365,8 +3646,17 @@ export default function App() {
                                   <span>{copiedCodeIndex === 100 + idx ? 'Copied' : 'Copy'}</span>
                                 </button>
                               </div>
-                              <pre className="p-4 text-xs font-mono bg-slate-300/80 text-slate-950 overflow-x-auto leading-relaxed">
-                                <code>{phase.pythonSnippet}</code>
+                              <pre className="p-4 text-[10px] font-mono bg-slate-300/80 text-slate-950 overflow-x-auto leading-relaxed">
+                                <code>
+                                  {phase.pythonSnippet.split('\n').map((codeLine: string, lineIdx: number) => (
+                                    <div key={lineIdx} className="flex items-start hover:bg-slate-400/20">
+                                      <span className="select-none text-right pr-3 text-slate-500 text-[9px] w-7 shrink-0 opacity-70">
+                                        {lineIdx + 1}
+                                      </span>
+                                      <span className="flex-1 min-w-0">{codeLine || ' '}</span>
+                                    </div>
+                                  ))}
+                                </code>
                               </pre>
                             </div>
                           </div>
@@ -3819,6 +4109,165 @@ export default function App() {
                   </div>
                 </div>
               </div>
+
+              {/* Senior MLOps Interview Keynotes — Pinned Storyboard Projects */}
+              <div className="mt-10 bg-white border border-slate-300 rounded-2xl p-6 md:p-8 shadow-sm space-y-6">
+                <div className="flex items-center justify-between border-b border-slate-200 pb-4">
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-xl bg-indigo-50 border border-indigo-200 flex items-center justify-center text-indigo-900">
+                      <GraduationCap className="w-6 h-6 text-indigo-900" />
+                    </div>
+                    <div>
+                      <div className="text-xs font-mono font-bold text-indigo-900 uppercase">Senior MLOps Interview Masterclass</div>
+                      <h3 className="text-xl font-bold text-slate-900">Keynotes &amp; Architecture Talking Points for Pinned Storyboard Projects</h3>
+                    </div>
+                  </div>
+                  <span className="px-3 py-1 bg-indigo-50 text-indigo-900 border border-indigo-200 rounded-lg text-xs font-mono font-semibold">
+                    5 Flagship Reference Projects
+                  </span>
+                </div>
+
+                <p className="text-sm text-slate-700 leading-relaxed">
+                  Rigorous engineering breakdowns, scale considerations, failure modes, and interview talking points for the five core projects pinned in your active storyboard:
+                </p>
+
+                <div className="space-y-6">
+                  {/* Project 1 */}
+                  <div className="bg-slate-50 border border-slate-300 rounded-xl p-5 space-y-3">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-200 pb-3">
+                      <div className="flex items-center gap-2">
+                        <span className="px-2 py-0.5 rounded bg-indigo-900 text-white text-xs font-mono font-bold">01</span>
+                        <h4 className="font-bold text-slate-900 text-base">UIDAI Multimodal Biometric Recognition &amp; Spoof Liveness Detection</h4>
+                      </div>
+                      <span className="text-xs font-mono text-emerald-900 bg-emerald-50 px-2.5 py-1 rounded border border-emerald-200 font-bold">
+                        1.50B → 2.41B Population · P99 2.9ms
+                      </span>
+                    </div>
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs text-slate-700">
+                      <div className="bg-white p-3 rounded-lg border border-slate-200 space-y-1">
+                        <span className="font-bold text-indigo-900 block font-mono">Architecture Stack:</span>
+                        <p>PyTorch ArcFace, Rust Rayon parallel Hamming matcher, 3DMM aging simulation, ZK-SNARKs, ML-KEM-1024 PQC.</p>
+                      </div>
+                      <div className="bg-white p-3 rounded-lg border border-slate-200 space-y-1">
+                        <span className="font-bold text-rose-900 block font-mono">Production Bottleneck:</span>
+                        <p>20-year biological aging drift &amp; 1.50B gallery search latency without memory leaks or GIL locks.</p>
+                      </div>
+                      <div className="bg-white p-3 rounded-lg border border-slate-200 space-y-1">
+                        <span className="font-bold text-emerald-900 block font-mono">Interview Talking Point:</span>
+                        <p>&quot;Decouple embedding generation from fractional Hamming distance search using SIMD-accelerated Rust sharding over 1.50B galleries with sub-3ms P99 latency.&quot;</p>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Project 2 */}
+                  <div className="bg-slate-50 border border-slate-300 rounded-xl p-5 space-y-3">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-200 pb-3">
+                      <div className="flex items-center gap-2">
+                        <span className="px-2 py-0.5 rounded bg-indigo-900 text-white text-xs font-mono font-bold">02</span>
+                        <h4 className="font-bold text-slate-900 text-base">UIDAI AEPS &amp; e-KYC Real-Time Fraud Ring Detection</h4>
+                      </div>
+                      <span className="text-xs font-mono text-emerald-900 bg-emerald-50 px-2.5 py-1 rounded border border-emerald-200 font-bold">
+                        GraphSAGE · 3.1ms Latency
+                      </span>
+                    </div>
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs text-slate-700">
+                      <div className="bg-white p-3 rounded-lg border border-slate-200 space-y-1">
+                        <span className="font-bold text-indigo-900 block font-mono">Architecture Stack:</span>
+                        <p>GraphSAGE GNN, PyTorch Geometric, temporal contrastive loss, Redis/Kafka real-time feature store.</p>
+                      </div>
+                      <div className="bg-white p-3 rounded-lg border border-slate-200 space-y-1">
+                        <span className="font-bold text-rose-900 block font-mono">Production Bottleneck:</span>
+                        <p>Real-time graph hop computation at 120,000 transactions/sec under 5ms SLAs.</p>
+                      </div>
+                      <div className="bg-white p-3 rounded-lg border border-slate-200 space-y-1">
+                        <span className="font-bold text-emerald-900 block font-mono">Interview Talking Point:</span>
+                        <p>&quot;Perform incremental 2-hop neighborhood updates via pre-aggregated feature caches to score micro-ATM transactions in real time under 5ms.&quot;</p>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Project 3 */}
+                  <div className="bg-slate-50 border border-slate-300 rounded-xl p-5 space-y-3">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-200 pb-3">
+                      <div className="flex items-center gap-2">
+                        <span className="px-2 py-0.5 rounded bg-indigo-900 text-white text-xs font-mono font-bold">03</span>
+                        <h4 className="font-bold text-slate-900 text-base">Context-Aware Graph Attention Network (GAT) for Intrusion Detection</h4>
+                      </div>
+                      <span className="text-xs font-mono text-emerald-900 bg-emerald-50 px-2.5 py-1 rounded border border-emerald-200 font-bold">
+                        eBPF · ClickHouse · GAT
+                      </span>
+                    </div>
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs text-slate-700">
+                      <div className="bg-white p-3 rounded-lg border border-slate-200 space-y-1">
+                        <span className="font-bold text-indigo-900 block font-mono">Architecture Stack:</span>
+                        <p>Graph Attention Networks (GAT), eBPF kernel probes, Kafka telemetry stream, ClickHouse.</p>
+                      </div>
+                      <div className="bg-white p-3 rounded-lg border border-slate-200 space-y-1">
+                        <span className="font-bold text-rose-900 block font-mono">Production Bottleneck:</span>
+                        <p>100,000:1 class imbalance between normal system telemetry and malicious zero-day exploits.</p>
+                      </div>
+                      <div className="bg-white p-3 rounded-lg border border-slate-200 space-y-1">
+                        <span className="font-bold text-emerald-900 block font-mono">Interview Talking Point:</span>
+                        <p>&quot;Combine unsupervised autoencoders with supervised GAT and Focal Loss to suppress benign noise while capturing multi-hop lateral movement.&quot;</p>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Project 4 */}
+                  <div className="bg-slate-50 border border-slate-300 rounded-xl p-5 space-y-3">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-200 pb-3">
+                      <div className="flex items-center gap-2">
+                        <span className="px-2 py-0.5 rounded bg-indigo-900 text-white text-xs font-mono font-bold">04</span>
+                        <h4 className="font-bold text-slate-900 text-base">Zero-Day PE Malware Detection via Rust Emulation &amp; XGBoost</h4>
+                      </div>
+                      <span className="text-xs font-mono text-emerald-900 bg-emerald-50 px-2.5 py-1 rounded border border-emerald-200 font-bold">
+                        WASM Sandbox · XGBoost · PE Parser
+                      </span>
+                    </div>
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs text-slate-700">
+                      <div className="bg-white p-3 rounded-lg border border-slate-200 space-y-1">
+                        <span className="font-bold text-indigo-900 block font-mono">Architecture Stack:</span>
+                        <p>Rust sandboxed PE parser, opcode histogram entropy, XGBoost gradient booster, FastAPI.</p>
+                      </div>
+                      <div className="bg-white p-3 rounded-lg border border-slate-200 space-y-1">
+                        <span className="font-bold text-rose-900 block font-mono">Production Bottleneck:</span>
+                        <p>Safe execution of untrusted executable binaries without host contamination.</p>
+                      </div>
+                      <div className="bg-white p-3 rounded-lg border border-slate-200 space-y-1">
+                        <span className="font-bold text-emerald-900 block font-mono">Interview Talking Point:</span>
+                        <p>&quot;Run deterministic Rust bytecode emulation in an isolated sandbox to extract API call dependency graphs safely before classification.&quot;</p>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Project 5 */}
+                  <div className="bg-slate-50 border border-slate-300 rounded-xl p-5 space-y-3">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-200 pb-3">
+                      <div className="flex items-center gap-2">
+                        <span className="px-2 py-0.5 rounded bg-indigo-900 text-white text-xs font-mono font-bold">05</span>
+                        <h4 className="font-bold text-slate-900 text-base">Diffusion Transformer for Medical Knowledge Graph Completion</h4>
+                      </div>
+                      <span className="text-xs font-mono text-emerald-900 bg-emerald-50 px-2.5 py-1 rounded border border-emerald-200 font-bold">
+                        DiT · Neo4j · UMLS Ontologies
+                      </span>
+                    </div>
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs text-slate-700">
+                      <div className="bg-white p-3 rounded-lg border border-slate-200 space-y-1">
+                        <span className="font-bold text-indigo-900 block font-mono">Architecture Stack:</span>
+                        <p>Diffusion Transformers (DiT), PyTorch, Neo4j knowledge graph, UMLS/MeSH ontological filters.</p>
+                      </div>
+                      <div className="bg-white p-3 rounded-lg border border-slate-200 space-y-1">
+                        <span className="font-bold text-rose-900 block font-mono">Production Bottleneck:</span>
+                        <p>Generative graph hallucination of biologically invalid drug-target links.</p>
+                      </div>
+                      <div className="bg-white p-3 rounded-lg border border-slate-200 space-y-1">
+                        <span className="font-bold text-emerald-900 block font-mono">Interview Talking Point:</span>
+                        <p>&quot;Enforce ontological semantic constraint layers on generative diffusion predictions to eliminate graph completion hallucinations before commit.&quot;</p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
             </div>
           )}
 
@@ -3828,6 +4277,7 @@ export default function App() {
               flagshipProjects={researchProjects}
               datacampProjects={nonStarredRepoProjects}
               initialProjectId={codeRepoTargetProjectId}
+              initialOpenPushToken={pushGitTriggerToken}
             />
           )}
 
@@ -3836,7 +4286,7 @@ export default function App() {
         </main>
         {/* Footer */}
         <footer className="border-t border-slate-200 py-6 px-8 text-center text-xs text-slate-600 bg-white shadow-inner">
-          AI/ML Project Architect & Studio
+          MLResearch Studio — Enterprise AI &amp; Research
         </footer>
       </div>
 

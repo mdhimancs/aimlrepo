@@ -246,7 +246,7 @@ export default function ProjectTelemetryCharts({
   const showPerformance = sectionFilter === 'all' || sectionFilter === 'performance';
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       {/* Interactive Three.js WebGL 3D Research Manifold */}
       {showConvergence && (
         <ThreeDResearchManifold

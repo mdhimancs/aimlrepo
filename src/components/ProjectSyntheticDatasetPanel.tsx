@@ -168,9 +168,9 @@ export default function ProjectSyntheticDatasetPanel({
   };
 
   return (
-    <div className="bg-slate-100 hover:bg-slate-200/70 p-6 rounded-xl border border-slate-300 space-y-6 transition-all duration-200 shadow-xs">
+    <div className="bg-slate-100 hover:bg-slate-200/70 p-4 md:p-5 rounded-xl border border-slate-300 space-y-4 transition-all duration-200 shadow-xs">
       {/* 1. Header Row */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-slate-300">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-3 border-b border-slate-300">
         <div>
           <div className="flex flex-wrap items-center gap-2 text-[11px] font-mono text-rose-900 mb-1">
             <span className="bg-rose-100 px-2 py-0.5 rounded font-bold border border-rose-200">

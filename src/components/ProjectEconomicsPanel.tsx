@@ -135,9 +135,9 @@ export default function ProjectEconomicsPanel({ project }: ProjectEconomicsPanel
   ];
 
   return (
-    <section className="bg-slate-100 rounded-2xl border border-slate-300 p-6 space-y-6 shadow-xs">
+    <section className="bg-slate-100 rounded-xl border border-slate-300 p-4 md:p-5 space-y-4 shadow-xs">
       {/* Header Row */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-4 border-b border-slate-300">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-3 border-b border-slate-300">
         <div>
           <div className="flex flex-wrap items-center gap-2 text-xs font-mono text-slate-600 mb-1">
             <span className="font-bold text-blue-900">CapEx &amp; 20-Year YoY OpEx Financial Architecture</span>

@@ -47,7 +47,8 @@ function project3D(
   pitchDeg: number,
   cx: number,
   cy: number,
-  scale: number
+  scale: number,
+  xStretch = 1
 ) {
   const yaw = (yawDeg * Math.PI) / 180;
   const pitch = (pitchDeg * Math.PI) / 180;
@@ -57,7 +58,7 @@ function project3D(
   const z2 = y * Math.sin(pitch) + z1 * Math.cos(pitch);
   const persp = 18 / (18 + z2 * 0.65);
   return {
-    px: cx + x1 * scale * persp,
+    px: cx + x1 * scale * xStretch * persp,
     py: cy - y2 * scale * persp,
     depth: z2,
     persp
@@ -78,6 +79,7 @@ function Bar3D({
   label,
   labelColor = '#065f46',
   labelOffsetY = 0,
+  labelFontSize = 11.5,
   xLabel,
   subY = 224
 }: {
@@ -93,13 +95,14 @@ function Bar3D({
   label?: string;
   labelColor?: string;
   labelOffsetY?: number;
+  labelFontSize?: number;
   xLabel?: string;
   subY?: number;
 }) {
   const topPts = `${x},${y} ${x + dx},${y + dy} ${x + w + dx},${y + dy} ${x + w},${y}`;
   const sidePts = `${x + w},${y} ${x + w + dx},${y + dy} ${x + w + dx},${y + h + dy} ${x + w},${y + h}`;
   const labelX = x + w / 2 + dx * 0.45;
-  const labelY = Math.max(18, y + dy - 6 + labelOffsetY);
+  const labelY = Math.max(14, y + dy - 6 + labelOffsetY);
   return (
     <g>
       <polygon points={topPts} fill={topColor} />
@@ -122,7 +125,7 @@ function Bar3D({
             x={labelX}
             y={labelY}
             textAnchor="middle"
-            fontSize="11.5"
+            fontSize={labelFontSize}
             fontFamily={CHART_FONTS.mono}
             fontWeight="700"
             fill={labelColor}
@@ -261,7 +264,7 @@ export default function SimulatorMultiModalCharts({
     for (let gy = 0; gy < 4; gy++) {
       for (let gz = 0; gz < 3; gz++) {
         const act = Math.min(1, Math.abs(Math.sin(gx * 0.9 + gy * 0.7 + gz * 1.1)) * 0.75 + rand() * 0.25);
-        const p = project3D((gx - 1.5) * 1.25, (gy - 1.5) * 1.1, (gz - 1) * 1.25, yawDeg, pitchDeg, 232, 132, 26);
+        const p = project3D((gx - 1.5) * 1.25, (gy - 1.5) * 1.1, (gz - 1) * 1.25, yawDeg, pitchDeg, 325, 132, 26, 1.4);
         voxels3D.push({ x: gx, y: gy, z: gz, act, depth: p.depth, px: p.px, py: p.py, size: 9.5 + act * 8 });
       }
     }
@@ -383,7 +386,9 @@ export default function SimulatorMultiModalCharts({
                 return { front: '#f43f5e', top: '#fda4af', side: '#be123c', text: '#9f1239' };
               };
               const c = getBarColors(b.valPct);
-              const staggerY = epochBars.length > 7 && idx % 2 === 1 ? -15 : 0;
+              const isDense = epochBars.length > 12;
+              const staggerStep = isDense ? idx % 3 : idx % 2;
+              const staggerY = staggerStep === 1 ? -14 : staggerStep === 2 ? -27 : 0;
               return (
                 <Bar3D
                   key={b.epoch}
@@ -396,9 +401,10 @@ export default function SimulatorMultiModalCharts({
                   frontColor={c.front}
                   topColor={c.top}
                   sideColor={c.side}
-                  label={epochBars.length <= 14 ? `${b.valPct}` : undefined}
+                  label={`${isDense ? b.valPct.toFixed(0) : b.valPct}%`}
                   labelColor={c.text}
                   labelOffsetY={staggerY}
+                  labelFontSize={isDense ? 9.5 : 11.5}
                   xLabel={`E${b.epoch}`}
                   subY={220}
                 />
@@ -508,24 +514,25 @@ export default function SimulatorMultiModalCharts({
             </span>
           </div>
 
-          <svg viewBox="0 0 460 265" className="w-full h-72 bg-slate-50 rounded-xl border border-slate-200 overflow-visible">
+          <svg viewBox="0 0 644 265" className="w-full h-72 bg-slate-50 rounded-xl border border-slate-200 overflow-visible">
             {(() => {
-              const cx = 232;
+              const cx = 325;
               const cy = 142;
               const sc = 27;
-              const origin = project3D(-3.8, -1.3, -1.6, yawDeg, pitchDeg, cx, cy, sc);
-              const xEnd = project3D(4.2, -1.3, -1.6, yawDeg, pitchDeg, cx, cy, sc);
-              const yEnd = project3D(-3.8, 2.5, -1.6, yawDeg, pitchDeg, cx, cy, sc);
-              const zEnd = project3D(-3.8, -1.3, 2.2, yawDeg, pitchDeg, cx, cy, sc);
+              const xStretch = 1.4;
+              const origin = project3D(-3.8, -1.3, -1.6, yawDeg, pitchDeg, cx, cy, sc, xStretch);
+              const xEnd = project3D(4.2, -1.3, -1.6, yawDeg, pitchDeg, cx, cy, sc, xStretch);
+              const yEnd = project3D(-3.8, 2.5, -1.6, yawDeg, pitchDeg, cx, cy, sc, xStretch);
+              const zEnd = project3D(-3.8, -1.3, 2.2, yawDeg, pitchDeg, cx, cy, sc, xStretch);
 
               const upperBack = tsPoints.map((p) =>
-                project3D(p.x, p.upper - 0.9, -1.4, yawDeg, pitchDeg, cx, cy, sc)
+                project3D(p.x, p.upper - 0.9, -1.4, yawDeg, pitchDeg, cx, cy, sc, xStretch)
               );
               const lowerFront = tsPoints.map((p) =>
-                project3D(p.x, p.lower - 0.9, 1.4, yawDeg, pitchDeg, cx, cy, sc)
+                project3D(p.x, p.lower - 0.9, 1.4, yawDeg, pitchDeg, cx, cy, sc, xStretch)
               );
               const midCurve = tsPoints.map((p) =>
-                project3D(p.x, p.val - 0.9, 0, yawDeg, pitchDeg, cx, cy, sc)
+                project3D(p.x, p.val - 0.9, 0, yawDeg, pitchDeg, cx, cy, sc, xStretch)
               );
 
               return (
@@ -627,24 +634,25 @@ export default function SimulatorMultiModalCharts({
             </span>
           </div>
 
-          <svg viewBox="0 0 460 265" className="w-full h-72 bg-slate-50 rounded-xl border border-slate-200 overflow-visible">
+          <svg viewBox="0 0 644 265" className="w-full h-72 bg-slate-50 rounded-xl border border-slate-200 overflow-visible">
             {(() => {
-              const cx = 230;
+              const cx = 322;
               const cy = 136;
               const sc = 26;
-              const origin = project3D(0, 0, 0, yawDeg, pitchDeg, cx, cy, sc);
-              const axX = project3D(3.8, 0, 0, yawDeg, pitchDeg, cx, cy, sc);
-              const axXNeg = project3D(-3.8, 0, 0, yawDeg, pitchDeg, cx, cy, sc);
-              const axY = project3D(0, 3.4, 0, yawDeg, pitchDeg, cx, cy, sc);
-              const axYNeg = project3D(0, -3.0, 0, yawDeg, pitchDeg, cx, cy, sc);
-              const axZ = project3D(0, 0, 3.8, yawDeg, pitchDeg, cx, cy, sc);
-              const axZNeg = project3D(0, 0, -3.8, yawDeg, pitchDeg, cx, cy, sc);
-              const qProj = project3D(query3D.x, query3D.y, query3D.z, yawDeg, pitchDeg, cx, cy, sc);
+              const xStretch = 1.4;
+              const origin = project3D(0, 0, 0, yawDeg, pitchDeg, cx, cy, sc, xStretch);
+              const axX = project3D(3.8, 0, 0, yawDeg, pitchDeg, cx, cy, sc, xStretch);
+              const axXNeg = project3D(-3.8, 0, 0, yawDeg, pitchDeg, cx, cy, sc, xStretch);
+              const axY = project3D(0, 3.4, 0, yawDeg, pitchDeg, cx, cy, sc, xStretch);
+              const axYNeg = project3D(0, -3.0, 0, yawDeg, pitchDeg, cx, cy, sc, xStretch);
+              const axZ = project3D(0, 0, 3.8, yawDeg, pitchDeg, cx, cy, sc, xStretch);
+              const axZNeg = project3D(0, 0, -3.8, yawDeg, pitchDeg, cx, cy, sc, xStretch);
+              const qProj = project3D(query3D.x, query3D.y, query3D.z, yawDeg, pitchDeg, cx, cy, sc, xStretch);
 
               const projectedAll = pts3D
                 .map((p) => ({
                   ...p,
-                  ...project3D(p.x, p.y, p.z, yawDeg, pitchDeg, cx, cy, sc)
+                  ...project3D(p.x, p.y, p.z, yawDeg, pitchDeg, cx, cy, sc, xStretch)
                 }))
                 .sort((a, b) => a.depth - b.depth);
 
@@ -665,7 +673,7 @@ export default function SimulatorMultiModalCharts({
 
                   {/* k=9 Nearest Neighbor Colored Rays */}
                   {k9Neighbors3D.map((n) => {
-                    const np = project3D(n.x, n.y, n.z, yawDeg, pitchDeg, cx, cy, sc);
+                    const np = project3D(n.x, n.y, n.z, yawDeg, pitchDeg, cx, cy, sc, xStretch);
                     return (
                       <line
                         key={`k9-${n.id}`}
@@ -694,7 +702,7 @@ export default function SimulatorMultiModalCharts({
 
                   {/* Centroid Rings + Radially Pushed Non-Overlapping Labels */}
                   {centroids3D.map((c) => {
-                    const cp = project3D(c.x, c.y, c.z, yawDeg, pitchDeg, cx, cy, sc);
+                    const cp = project3D(c.x, c.y, c.z, yawDeg, pitchDeg, cx, cy, sc, xStretch);
                     const dxOut = cp.px >= cx ? 12 : -12;
                     const dyOut = cp.py >= cy ? 16 : -14;
                     return (
@@ -757,27 +765,28 @@ export default function SimulatorMultiModalCharts({
             </span>
           </div>
 
-          <svg viewBox="0 0 460 265" className="w-full h-72 bg-slate-50 rounded-xl border border-slate-200 overflow-visible">
+          <svg viewBox="0 0 644 265" className="w-full h-72 bg-slate-50 rounded-xl border border-slate-200 overflow-visible">
             {(() => {
-              const cx = 230;
+              const cx = 322;
               const cy = 136;
               const sc = 25;
-              const orig = project3D(0, 0, 0, yawDeg, pitchDeg, cx, cy, sc);
-              const xAxis = project3D(3.6, 0, 0, yawDeg, pitchDeg, cx, cy, sc);
-              const yAxis = project3D(0, 3.4, 0, yawDeg, pitchDeg, cx, cy, sc);
-              const zAxis = project3D(0, 0, 3.6, yawDeg, pitchDeg, cx, cy, sc);
+              const xStretch = 1.4;
+              const orig = project3D(0, 0, 0, yawDeg, pitchDeg, cx, cy, sc, xStretch);
+              const xAxis = project3D(3.6, 0, 0, yawDeg, pitchDeg, cx, cy, sc, xStretch);
+              const yAxis = project3D(0, 3.4, 0, yawDeg, pitchDeg, cx, cy, sc, xStretch);
+              const zAxis = project3D(0, 0, 3.6, yawDeg, pitchDeg, cx, cy, sc, xStretch);
 
               const projectedRays = vectorRays3D
                 .map((v) => ({
                   ...v,
-                  ...project3D(v.x, v.y, v.z, yawDeg, pitchDeg, cx, cy, sc)
+                  ...project3D(v.x, v.y, v.z, yawDeg, pitchDeg, cx, cy, sc, xStretch)
                 }))
                 .sort((a, b) => a.depth - b.depth);
 
               return (
                 <>
                   {/* Equator Reference Ring + Orthogonal XYZ Frame */}
-                  <ellipse cx={orig.px} cy={orig.py} rx="108" ry="34" fill="none" stroke="#cbd5e1" strokeDasharray="4 3" />
+                  <ellipse cx={orig.px} cy={orig.py} rx="151" ry="34" fill="none" stroke="#cbd5e1" strokeDasharray="4 3" />
                   <line x1={orig.px} y1={orig.py} x2={xAxis.px} y2={xAxis.py} stroke="#94a3b8" strokeDasharray="3 3" strokeWidth="1.2" />
                   <line x1={orig.px} y1={orig.py} x2={yAxis.px} y2={yAxis.py} stroke="#94a3b8" strokeDasharray="3 3" strokeWidth="1.2" />
                   <line x1={orig.px} y1={orig.py} x2={zAxis.px} y2={zAxis.py} stroke="#94a3b8" strokeDasharray="3 3" strokeWidth="1.2" />
@@ -841,16 +850,17 @@ export default function SimulatorMultiModalCharts({
             </span>
           </div>
 
-          <svg viewBox="0 0 460 265" className="w-full h-72 bg-slate-50 rounded-xl border border-slate-200 overflow-visible">
+          <svg viewBox="0 0 644 265" className="w-full h-72 bg-slate-50 rounded-xl border border-slate-200 overflow-visible">
             {(() => {
-              const cx = 232;
+              const cx = 325;
               const cy = 132;
               const sc = 26;
-              const p000 = project3D(-2.3, -2.1, -1.7, yawDeg, pitchDeg, cx, cy, sc);
-              const pX = project3D(2.6, -2.1, -1.7, yawDeg, pitchDeg, cx, cy, sc);
-              const pY = project3D(-2.3, 2.3, -1.7, yawDeg, pitchDeg, cx, cy, sc);
-              const pZ = project3D(-2.3, -2.1, 2.1, yawDeg, pitchDeg, cx, cy, sc);
-              const pMax = project3D(2.1, 2.0, 1.6, yawDeg, pitchDeg, cx, cy, sc);
+              const xStretch = 1.4;
+              const p000 = project3D(-2.3, -2.1, -1.7, yawDeg, pitchDeg, cx, cy, sc, xStretch);
+              const pX = project3D(2.6, -2.1, -1.7, yawDeg, pitchDeg, cx, cy, sc, xStretch);
+              const pY = project3D(-2.3, 2.3, -1.7, yawDeg, pitchDeg, cx, cy, sc, xStretch);
+              const pZ = project3D(-2.3, -2.1, 2.1, yawDeg, pitchDeg, cx, cy, sc, xStretch);
+              const pMax = project3D(2.1, 2.0, 1.6, yawDeg, pitchDeg, cx, cy, sc, xStretch);
 
               return (
                 <>

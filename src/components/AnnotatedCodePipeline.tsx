@@ -151,9 +151,9 @@ export default function AnnotatedCodePipeline({
   const [colabCellMode, setColabCellMode] = useState(true);
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-4">
       {/* Top Pipeline Banner */}
-      <div className="bg-slate-200/90 hover:bg-slate-300/80 p-5 rounded-2xl border border-slate-300 flex flex-col lg:flex-row lg:items-center justify-between gap-4 transition-all duration-200 shadow-xs">
+      <div className="bg-slate-200/90 hover:bg-slate-300/80 p-3.5 rounded-xl border border-slate-300 flex flex-col lg:flex-row lg:items-center justify-between gap-3 transition-all duration-200 shadow-xs">
         <div>
           <div className="flex flex-wrap items-center gap-2 text-rose-900 font-bold text-xs uppercase tracking-wider mb-1 font-mono">
             <Code2 className="w-4 h-4 text-rose-900" />
@@ -224,10 +224,10 @@ export default function AnnotatedCodePipeline({
         const copyIdx = indexOffset + idx;
 
         return (
-          <div key={idx} className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <div key={idx} className="grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-start">
             {/* Left Description & Code Annotations */}
-            <div className="lg:col-span-5 bg-slate-100 hover:bg-slate-200/90 border border-slate-300 rounded-2xl p-5 space-y-4 transition-all duration-200 shadow-xs">
-              <div className="space-y-2">
+            <div className="lg:col-span-5 bg-slate-100 hover:bg-slate-200/90 border border-slate-300 rounded-xl p-3.5 space-y-2.5 transition-all duration-200 shadow-xs">
+              <div className="space-y-1.5">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="text-[11px] font-mono font-bold px-2 py-0.5 rounded bg-blue-100 text-blue-900 border border-blue-300">
                     CELL 0{idx + 1}
@@ -312,8 +312,17 @@ export default function AnnotatedCodePipeline({
                   )}
                 </button>
               </div>
-              <pre className="p-4 text-xs font-mono bg-slate-300/80 text-slate-950 overflow-x-auto whitespace-pre-wrap break-words leading-relaxed max-h-[460px]">
-                <code>{annotatedCode}</code>
+              <pre className="p-4 text-[10px] font-mono bg-slate-300/80 text-slate-950 overflow-x-auto whitespace-pre-wrap break-words leading-relaxed max-h-[460px]">
+                <code>
+                  {annotatedCode.split('\n').map((codeLine, lineIdx) => (
+                    <div key={lineIdx} className="flex items-start hover:bg-slate-400/20">
+                      <span className="select-none text-right pr-3 text-slate-500 text-[9px] w-7 shrink-0 opacity-70">
+                        {lineIdx + 1}
+                      </span>
+                      <span className="flex-1 min-w-0">{codeLine || ' '}</span>
+                    </div>
+                  ))}
+                </code>
               </pre>
             </div>
           </div>

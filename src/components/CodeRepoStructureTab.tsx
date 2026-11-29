@@ -18,7 +18,12 @@ import {
   Plus,
   Minus,
   BookOpen,
-  Play
+  Play,
+  UploadCloud,
+  ExternalLink,
+  AlertCircle,
+  Loader2,
+  FolderGit2
 } from 'lucide-react';
 import { FlagshipProject } from '../types';
 import {
@@ -36,6 +41,7 @@ interface CodeRepoStructureTabProps {
   flagshipProjects: FlagshipProject[];
   datacampProjects: FlagshipProject[];
   initialProjectId?: string;
+  initialOpenPushToken?: number;
 }
 
 // VS Code style syntax highlighter helper
@@ -44,8 +50,13 @@ function highlightCodeToJSX(code: string) {
   return lines.map((line, lineIdx) => {
     if (line.trim().startsWith('#') || line.trim().startsWith('//')) {
       return (
-        <div key={lineIdx} className="whitespace-pre text-slate-600 italic">
-          {line}
+        <div key={lineIdx} className="flex items-start hover:bg-slate-400/20">
+          <span className="select-none text-right pr-4 text-slate-500 font-mono text-[10px] w-8 shrink-0 opacity-70">
+            {lineIdx + 1}
+          </span>
+          <div className="whitespace-pre text-slate-600 italic flex-1 min-w-0">
+            {line || ' '}
+          </div>
         </div>
       );
     }
@@ -83,8 +94,13 @@ function highlightCodeToJSX(code: string) {
     }
 
     return (
-      <div key={lineIdx} className="whitespace-pre">
-        {parts.length > 0 ? parts : line}
+      <div key={lineIdx} className="flex items-start hover:bg-slate-400/20">
+        <span className="select-none text-right pr-4 text-slate-500 font-mono text-[10px] w-8 shrink-0 opacity-70">
+          {lineIdx + 1}
+        </span>
+        <div className="whitespace-pre flex-1 min-w-0">
+          {parts.length > 0 ? parts : (line || ' ')}
+        </div>
       </div>
     );
   });
@@ -93,7 +109,8 @@ function highlightCodeToJSX(code: string) {
 export default function CodeRepoStructureTab({
   flagshipProjects,
   datacampProjects,
-  initialProjectId
+  initialProjectId,
+  initialOpenPushToken
 }: CodeRepoStructureTabProps) {
   const allProjects = useMemo(
     () => [...flagshipProjects, ...datacampProjects],
@@ -105,8 +122,12 @@ export default function CodeRepoStructureTab({
   );
   const [searchTerm, setSearchTerm] = useState('');
   const [expandedFolders, setExpandedFolders] = useState<Record<string, boolean>>({
+    docs: true,
+    metadata: true,
     notebooks: true,
     github: true,
+    vscode: true,
+    devcontainer: true,
     configs: true,
     src: true,
     tests: true,
@@ -123,8 +144,46 @@ export default function CodeRepoStructureTab({
   const [copiedGitScript, setCopiedGitScript] = useState(false);
   const [isDownloadingZip, setIsDownloadingZip] = useState(false);
   const [showGitModal, setShowGitModal] = useState(false);
-  // Default font size 2 sizes bigger (default 16px) with +/- adjusters
-  const [codeFontSize, setCodeFontSize] = useState<number>(16);
+  const [showPushGitModal, setShowPushGitModal] = useState(false);
+  const [gitStatus, setGitStatus] = useState<{
+    githubConfigured: boolean;
+    defaultOwner: string;
+    defaultRepo: string;
+    defaultBranch: string;
+  } | null>(null);
+  const [pushMode, setPushMode] = useState<'directory_in_repo' | 'separate_project_repo'>('directory_in_repo');
+  const [gitOwner, setGitOwner] = useState('');
+  const [gitRepo, setGitRepo] = useState('ai-ml-research-portfolio');
+  const [gitBranch, setGitBranch] = useState('main');
+  const [gitPrivate, setGitPrivate] = useState(false);
+  const [gitCommitMsg, setGitCommitMsg] = useState('');
+  const [isPushingGit, setIsPushingGit] = useState(false);
+  const [pushError, setPushError] = useState<string | null>(null);
+  const [pushResult, setPushResult] = useState<{
+    owner: string;
+    repo: string;
+    branch: string;
+    directoryName: string;
+    directoryUrl: string;
+    repoUrl: string;
+    commitSha: string;
+    commitUrl: string;
+    filesCommitted: number;
+    createdRepository: boolean;
+  } | null>(null);
+  const [pushedHistory, setPushedHistory] = useState<
+    Array<{
+      projectId: string;
+      repo: string;
+      directoryUrl: string;
+      filesCommitted: number;
+      timestamp: string;
+    }>
+  >([]);
+  // Default font size reduced by 3 points (12px) with +/- adjusters
+  const [codeFontSize, setCodeFontSize] = useState<number>(12);
+  const [editorMode, setEditorMode] = useState<'RO' | 'RW'>('RO');
+  const [fileEdits, setFileEdits] = useState<Record<string, string>>({});
 
   useEffect(() => {
     if (initialProjectId) {
@@ -132,6 +191,16 @@ export default function CodeRepoStructureTab({
       setSelectedFilePath(`notebooks/${initialProjectId}_colab.ipynb`);
     }
   }, [initialProjectId]);
+
+  useEffect(() => {
+    if (initialOpenPushToken && initialOpenPushToken > 0) {
+      const targetProj = initialProjectId
+        ? allProjects.find((p) => p.id === initialProjectId) || activeProject
+        : activeProject;
+      handleOpenPushModal(targetProj);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [initialOpenPushToken, initialProjectId]);
 
   const filteredProjects = useMemo(() => {
     if (!searchTerm.trim()) return allProjects;
@@ -149,12 +218,23 @@ export default function CodeRepoStructureTab({
   }, [allProjects, selectedProjectId]);
 
   const repoFiles = useMemo(() => {
-    return activeProject ? buildRepoFiles(activeProject) : [];
-  }, [activeProject]);
+    if (!activeProject) return [];
+    const base = buildRepoFiles(activeProject);
+    return base.map((file) => {
+      const key = `${activeProject.id}:${file.path}`;
+      return fileEdits[key] !== undefined
+        ? { ...file, content: fileEdits[key] }
+        : file;
+    });
+  }, [activeProject, fileEdits]);
 
   const activeFile = useMemo(() => {
     return repoFiles.find((f) => f.path === selectedFilePath) || repoFiles[0];
   }, [repoFiles, selectedFilePath]);
+
+  const activeFileKey = activeProject && activeFile ? `${activeProject.id}:${activeFile.path}` : '';
+  const currentFileContent = activeFile ? (fileEdits[activeFileKey] ?? activeFile.content) : '';
+  const isFileModified = activeFileKey ? fileEdits[activeFileKey] !== undefined : false;
 
   const notebookCells = useMemo(() => {
     return activeProject ? buildColabNotebookCells(activeProject) : [];
@@ -162,8 +242,12 @@ export default function CodeRepoStructureTab({
 
   const folders = useMemo(() => {
     return {
+      docs: repoFiles.filter((f) => f.folder === 'docs'),
+      metadata: repoFiles.filter((f) => f.folder === 'metadata'),
       notebooks: repoFiles.filter((f) => f.folder === 'notebooks'),
       github: repoFiles.filter((f) => f.folder === '.github' || f.path.startsWith('.github/')),
+      vscode: repoFiles.filter((f) => f.folder === '.vscode' || f.path.startsWith('.vscode/')),
+      devcontainer: repoFiles.filter((f) => f.folder === '.devcontainer' || f.path.startsWith('.devcontainer/')),
       configs: repoFiles.filter((f) => f.folder === 'configs'),
       src: repoFiles.filter((f) => f.folder === 'src'),
       tests: repoFiles.filter((f) => f.folder === 'tests'),
@@ -219,15 +303,108 @@ export default function CodeRepoStructureTab({
     }
   };
 
+  const handleOpenPushModal = async (targetOverride?: FlagshipProject) => {
+    const target = targetOverride || activeProject;
+    if (!target) return;
+    setPushError(null);
+    setPushResult(null);
+    setGitCommitMsg(
+      `feat(${target.id}): push ${target.title} directory (docs, code & details)`
+    );
+    setShowPushGitModal(true);
+
+    try {
+      const res = await fetch('/api/git/status');
+      if (res.ok) {
+        const status = await res.json();
+        setGitStatus(status);
+        if (status.defaultOwner && !gitOwner) setGitOwner(status.defaultOwner);
+        if (status.defaultBranch) setGitBranch(status.defaultBranch);
+        if (pushMode === 'directory_in_repo' && status.defaultRepo) {
+          setGitRepo(status.defaultRepo);
+        } else if (pushMode === 'separate_project_repo') {
+          setGitRepo(target.id);
+        }
+      }
+    } catch {
+      // Status check optional; UI remains usable with directory ZIP fallback
+    }
+  };
+
+  const handleModeChange = (nextMode: 'directory_in_repo' | 'separate_project_repo') => {
+    setPushMode(nextMode);
+    if (!activeProject) return;
+    if (nextMode === 'separate_project_repo') {
+      setGitRepo(activeProject.id);
+    } else {
+      setGitRepo(gitStatus?.defaultRepo || 'ai-ml-research-portfolio');
+    }
+  };
+
+  const handlePushToGit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!activeProject) return;
+    setIsPushingGit(true);
+    setPushError(null);
+    setPushResult(null);
+
+    try {
+      const res = await fetch('/api/git/push-project', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          projectId: activeProject.id,
+          projectTitle: activeProject.title,
+          mode: pushMode,
+          owner: gitOwner.trim() || undefined,
+          repo: gitRepo.trim() || (pushMode === 'separate_project_repo' ? activeProject.id : 'ai-ml-research-portfolio'),
+          branch: gitBranch.trim() || 'main',
+          commitMessage: gitCommitMsg.trim() || undefined,
+          isPrivate: gitPrivate,
+          createRepoIfMissing: true,
+          files: repoFiles.map((f) => ({ path: f.path, content: f.content })),
+        }),
+      });
+
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.error || 'Failed to push project directory to Git.');
+      }
+
+      setPushResult(data);
+      setPushedHistory((prev) => [
+        {
+          projectId: data.directoryName,
+          repo: `${data.owner}/${data.repo}`,
+          directoryUrl: data.directoryUrl,
+          filesCommitted: data.filesCommitted,
+          timestamp: new Date().toLocaleTimeString(),
+        },
+        ...prev.filter((item) => !(item.projectId === data.directoryName && item.repo === `${data.owner}/${data.repo}`)),
+      ]);
+    } catch (err: any) {
+      setPushError(err?.message || 'Unable to push project directory to Git.');
+    } finally {
+      setIsPushingGit(false);
+    }
+  };
+
   const asciiTree = useMemo(() => {
     if (!activeProject) return '';
     return [
       `${activeProject.id}/`,
+      `├── docs/`,
+      ...folders.docs.map((f, i) => `│   ${i === folders.docs.length - 1 ? '└──' : '├──'} ${f.name}`),
+      `├── metadata/`,
+      ...folders.metadata.map((f, i) => `│   ${i === folders.metadata.length - 1 ? '└──' : '├──'} ${f.name}`),
       `├── notebooks/`,
       ...folders.notebooks.map((f, i) => `│   ${i === folders.notebooks.length - 1 ? '└──' : '├──'} ${f.name}`),
-      `├── .github/`,
-      `│   └── workflows/`,
-      ...folders.github.map((f, i) => `│       ${i === folders.github.length - 1 ? '└──' : '├──'} ${f.name}`),
+      `├── .github/workflows/`,
+      ...folders.github.map((f, i) => `│   ${i === folders.github.length - 1 ? '└──' : '├──'} ${f.name}`),
+      `├── .vscode/`,
+      ...folders.vscode.map((f, i) => `│   ${i === folders.vscode.length - 1 ? '└──' : '├──'} ${f.name}`),
+      `├── .devcontainer/`,
+      ...folders.devcontainer.map((f, i) => `│   ${i === folders.devcontainer.length - 1 ? '└──' : '├──'} ${f.name}`),
       `├── configs/`,
       ...folders.configs.map((f, i) => `│   ${i === folders.configs.length - 1 ? '└──' : '├──'} ${f.name}`),
       `├── src/`,
@@ -241,21 +418,30 @@ export default function CodeRepoStructureTab({
   if (!activeProject) return null;
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-4">
       {/* Header Banner */}
-      <div className="bg-slate-100 hover:bg-slate-200/80 p-6 rounded-2xl border border-slate-300 shadow-xs transition-all duration-200">
+      <div className="bg-slate-100 hover:bg-slate-200/80 p-4 rounded-xl border border-slate-300 shadow-2xs transition-all duration-200">
         <div className="flex flex-col gap-4">
           <div className="space-y-1.5">
             <h2 className="text-2xl font-bold text-slate-900 tracking-tight">
-              Interactive Code Repository &amp; Colab / Jupyter Notebook Studio
+              Code Repository &amp; Colab / Jupyter Notebook Studio
             </h2>
             <p className="text-slate-700 text-sm max-w-4xl leading-relaxed">
-              Every project includes a runnable <code className="font-mono text-blue-900 font-semibold">.ipynb</code> notebook formatted for Google Colab &amp; Jupyter alongside a full Git-ready repository (.zip). Download the notebook directly or push the whole repo to GitHub.
+              Every project is <strong>GitHub Executable</strong> with automated CI (<code className="font-mono text-blue-900 font-semibold">workflow_dispatch</code> for 1-click cloud execution), pre-configured for <strong>VS Code &amp; Codespaces</strong> (F5 launch configs, tasks, Dev Containers), and includes an executable <code className="font-mono text-amber-900 font-semibold">.ipynb</code> notebook for Google Colab &amp; Jupyter.
             </p>
           </div>
 
           {/* Action Toolbar (Last Line - Compact Size) */}
           <div className="flex flex-wrap items-center gap-1.5">
+            <button
+              onClick={() => handleOpenPushModal()}
+              className="px-2.5 py-1 bg-indigo-900 hover:bg-indigo-800 text-white rounded-md text-[10px] font-semibold flex items-center gap-1 transition-colors shadow-xs cursor-pointer"
+              title="Push this project's documentation, code, and details as a dedicated directory in Git"
+            >
+              <UploadCloud className="w-3 h-3 text-emerald-300" />
+              <span>Push to Git ({activeProject.id}/)</span>
+            </button>
+
             <button
               onClick={() => downloadProjectNotebook(activeProject)}
               className="px-2 py-1 bg-amber-600 hover:bg-amber-500 text-white rounded-md text-[10px] font-semibold flex items-center gap-1 transition-colors shadow-xs cursor-pointer"
@@ -271,7 +457,16 @@ export default function CodeRepoStructureTab({
               className="px-2 py-1 bg-emerald-700 hover:bg-emerald-600 disabled:opacity-60 text-white rounded-md text-[10px] font-semibold flex items-center gap-1 transition-colors shadow-xs cursor-pointer"
             >
               <Download className="w-3 h-3" />
-              <span>{isDownloadingZip ? 'Packaging ZIP...' : 'Download Git Repo (.zip)'}</span>
+              <span>{isDownloadingZip ? 'Packaging ZIP...' : 'Download Directory (.zip)'}</span>
+            </button>
+
+            <button
+              onClick={() => setSelectedFilePath('.vscode/launch.json')}
+              className="px-2 py-1 bg-sky-800 hover:bg-sky-700 text-white rounded-md text-[10px] font-semibold flex items-center gap-1 transition-colors shadow-xs cursor-pointer"
+              title="View VS Code F5 debugger and launch configurations"
+            >
+              <Terminal className="w-3 h-3 text-sky-200" />
+              <span>VS Code (F5 Launch &amp; Tasks)</span>
             </button>
 
             <button
@@ -279,7 +474,7 @@ export default function CodeRepoStructureTab({
               className="px-2 py-1 bg-blue-900 hover:bg-blue-800 text-white rounded-md text-[10px] font-semibold flex items-center gap-1 transition-colors shadow-xs cursor-pointer"
             >
               <GitBranch className="w-3 h-3 text-emerald-300" />
-              <span>Git &amp; Colab Guide</span>
+              <span>VS Code &amp; GitHub Guide</span>
             </button>
 
             <button
@@ -345,7 +540,7 @@ export default function CodeRepoStructureTab({
                   .filter((p) => filteredProjects.includes(p))
                   .map((p) => (
                     <option key={p.id} value={p.id}>
-                      [{p.sourceName || 'Case Study'} · {p.difficulty}] {p.title}
+                      [{p.difficulty}] {p.title}
                     </option>
                   ))}
               </optgroup>
@@ -411,8 +606,15 @@ export default function CodeRepoStructureTab({
                 </div>
 
                 <div className="space-y-0.5 text-xs font-mono">
-                  {(['notebooks', 'github', 'configs', 'src', 'tests'] as const).map((folderKey) => {
-                    const displayName = folderKey === 'github' ? '.github/workflows/' : `${folderKey}/`;
+                  {(['docs', 'metadata', 'notebooks', 'github', 'vscode', 'devcontainer', 'configs', 'src', 'tests'] as const).map((folderKey) => {
+                    const displayName =
+                      folderKey === 'github'
+                        ? '.github/workflows/'
+                        : folderKey === 'vscode'
+                          ? '.vscode/'
+                          : folderKey === 'devcontainer'
+                            ? '.devcontainer/'
+                            : `${folderKey}/`;
                     const folderFiles = folders[folderKey];
                     if (!folderFiles || folderFiles.length === 0) return null;
 
@@ -583,6 +785,51 @@ export default function CodeRepoStructureTab({
                   </div>
 
                   <div className="flex items-center gap-1.5 ml-auto">
+                    {/* RO / RW Live Editor Mode Toggle */}
+                    <div className="inline-flex rounded-md bg-slate-200 p-0.5 border border-slate-300 text-[10px] font-semibold shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => setEditorMode('RO')}
+                        className={`px-2 py-0.5 rounded transition-colors cursor-pointer ${
+                          editorMode === 'RO'
+                            ? 'bg-blue-900 text-white shadow-2xs font-bold'
+                            : 'text-slate-700 hover:text-slate-900'
+                        }`}
+                        title="Read-Only Mode (Syntax Highlighted)"
+                      >
+                        RO
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setEditorMode('RW')}
+                        className={`px-2 py-0.5 rounded transition-colors cursor-pointer ${
+                          editorMode === 'RW'
+                            ? 'bg-emerald-700 text-white shadow-2xs font-bold'
+                            : 'text-slate-700 hover:text-slate-900'
+                        }`}
+                        title="Read-Write Live Editor Mode"
+                      >
+                        RW (Live Edit)
+                      </button>
+                    </div>
+
+                    {isFileModified && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setFileEdits((prev) => {
+                            const next = { ...prev };
+                            delete next[activeFileKey];
+                            return next;
+                          });
+                        }}
+                        className="px-2 py-0.5 bg-rose-100 hover:bg-rose-200 text-rose-900 rounded border border-rose-300 text-[10px] font-semibold transition-colors cursor-pointer"
+                        title="Discard changes and reset to original file content"
+                      >
+                        Reset
+                      </button>
+                    )}
+
                     {/* Font Size Adjusters (+ / -) */}
                     <div className="flex items-center bg-slate-200 border border-slate-300 rounded-md overflow-hidden shadow-xs">
                       <button
@@ -716,19 +963,47 @@ export default function CodeRepoStructureTab({
                     <span className="ml-2 text-xs font-mono text-slate-900 font-semibold">
                       {activeFile.path}
                     </span>
+                    {isFileModified && (
+                      <span className="px-1.5 py-0.5 rounded bg-amber-200 text-amber-950 font-mono text-[9px] font-bold border border-amber-300">
+                        Modified (RW)
+                      </span>
+                    )}
                   </div>
                   <div className="flex items-center gap-3">
                     <span className="text-[11px] font-mono text-slate-700 font-medium">
-                      {activeFile.content.split('\n').length} lines
+                      {currentFileContent.split('\n').length} lines
+                    </span>
+                    <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-200 text-slate-800 border border-slate-300 font-bold uppercase">
+                      {editorMode} Mode
                     </span>
                   </div>
                 </div>
-                <div
-                  className="p-5 font-mono overflow-x-auto whitespace-pre-wrap break-words leading-relaxed max-h-[680px] bg-slate-300/80 text-slate-950"
-                  style={{ fontSize: `${codeFontSize}px` }}
-                >
-                  <code>{highlightCodeToJSX(activeFile.content)}</code>
-                </div>
+
+                {editorMode === 'RW' ? (
+                  <div className="relative bg-slate-900 text-slate-100 overflow-hidden shadow-inner">
+                    <div className="bg-slate-800 px-4 py-1.5 text-[10px] font-mono text-emerald-400 border-b border-slate-700 flex items-center justify-between">
+                      <span>LIVE CODE EDITOR (Read-Write Mode Active — Edits update ZIP bundle &amp; Git push instantly)</span>
+                      <span>{currentFileContent.length} characters</span>
+                    </div>
+                    <textarea
+                      value={currentFileContent}
+                      onChange={(e) => {
+                        if (!activeFileKey) return;
+                        setFileEdits((prev) => ({ ...prev, [activeFileKey]: e.target.value }));
+                      }}
+                      className="w-full h-[620px] p-4 bg-slate-950 text-emerald-300 font-mono text-xs leading-relaxed resize-none focus:outline-none focus:ring-1 focus:ring-emerald-500 selection:bg-emerald-500 selection:text-slate-900"
+                      style={{ fontSize: `${codeFontSize}px` }}
+                      spellCheck={false}
+                    />
+                  </div>
+                ) : (
+                  <div
+                    className="p-5 font-mono overflow-x-auto whitespace-pre-wrap break-words leading-relaxed max-h-[680px] bg-slate-300/80 text-slate-950"
+                    style={{ fontSize: `${codeFontSize}px` }}
+                  >
+                    <code>{highlightCodeToJSX(currentFileContent)}</code>
+                  </div>
+                )}
               </div>
             )
           )}
@@ -747,10 +1022,10 @@ export default function CodeRepoStructureTab({
                 </div>
                 <div>
                   <h3 className="text-lg font-bold text-slate-900">
-                    Upload &ldquo;{activeProject.title}&rdquo; to Git, Colab &amp; Jupyter
+                    Run &ldquo;{activeProject.title}&rdquo; in VS Code, GitHub &amp; Colab
                   </h3>
                   <p className="text-xs text-slate-600">
-                    Includes notebooks/{activeProject.id}_colab.ipynb (nbformat v4.5), .gitignore, Docker, and CI/CD
+                    GitHub Actions executable (with workflow_dispatch), VS Code launch configs, Codespaces devcontainer, and Colab .ipynb
                   </p>
                 </div>
               </div>
@@ -764,12 +1039,63 @@ export default function CodeRepoStructureTab({
 
             {/* Modal Body */}
             <div className="p-6 space-y-5 max-h-[75vh] overflow-y-auto">
+              {/* VS Code & GitHub Codespaces 1-Click Execution */}
+              <div className="bg-sky-50 border border-sky-300 rounded-xl p-4 space-y-2.5">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-bold text-sky-950 flex items-center gap-1.5">
+                    <Terminal className="w-4 h-4 text-sky-700" />
+                    <span>VS Code Desktop &amp; GitHub Codespaces (1-Click Run &amp; Debug)</span>
+                  </span>
+                  <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-sky-100 text-sky-950 font-bold border border-sky-300">
+                    .vscode + .devcontainer
+                  </span>
+                </div>
+                <ul className="text-xs text-sky-950 space-y-1.5 list-disc list-inside leading-relaxed">
+                  <li>
+                    <strong>VS Code Desktop:</strong> Unzip the repo and run <code className="font-mono bg-sky-100 px-1 py-0.5 rounded">code .</code>. Pre-configured <code className="font-mono">.vscode/launch.json</code> allows hitting <kbd className="px-1 py-0.5 bg-white border border-sky-300 rounded font-mono font-bold text-[10px]">F5</kbd> immediately to launch the pipeline CLI, run tests, or start the FastAPI server.
+                  </li>
+                  <li>
+                    <strong>GitHub Codespaces (Instant Cloud IDE):</strong> Push to GitHub and click <em>Create codespace on main</em>. The bundled <code className="font-mono">.devcontainer/devcontainer.json</code> automatically boots Python 3.11, installs requirements, sets up debuggers, and forwards port 8000.
+                  </li>
+                  <li>
+                    <strong>VS Code Tasks:</strong> Run <kbd className="px-1 py-0.5 bg-white border border-sky-300 rounded font-mono font-bold text-[10px]">Ctrl+Shift+B</kbd> to execute pipeline build &amp; test automation defined in <code className="font-mono">.vscode/tasks.json</code>.
+                  </li>
+                </ul>
+              </div>
+
+              {/* GitHub Executable Actions CI (workflow_dispatch) */}
+              <div className="bg-emerald-50 border border-emerald-300 rounded-xl p-4 space-y-2.5">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-bold text-emerald-950 flex items-center gap-1.5">
+                    <Zap className="w-4 h-4 text-emerald-700" />
+                    <span>GitHub Actions CI &amp; 1-Click Execution (workflow_dispatch)</span>
+                  </span>
+                  <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-100 text-emerald-950 font-bold border border-emerald-300">
+                    GitHub Executable
+                  </span>
+                </div>
+                <p className="text-xs text-emerald-950 leading-relaxed">
+                  The repository at <code className="font-mono font-semibold">.github/workflows/ci.yml</code> is fully configured for automated execution on GitHub:
+                </p>
+                <ol className="text-xs text-emerald-950 space-y-1 list-decimal list-inside leading-relaxed">
+                  <li>
+                    <strong>Continuous Integration:</strong> Runs automatically on every push or pull request to <code className="font-mono">main</code>.
+                  </li>
+                  <li>
+                    <strong>Manual 1-Click Trigger:</strong> In your GitHub repo, go to the <strong>Actions</strong> tab → select <strong>CI Pipeline</strong> → click <strong>Run workflow</strong> to execute the full pipeline CLI and pytest suite on GitHub's cloud runners.
+                  </li>
+                  <li>
+                    <strong>GitHub CLI:</strong> Run <code className="font-mono bg-emerald-100 px-1 py-0.5 rounded">gh workflow run "CI Pipeline" --ref main</code> directly from your terminal.
+                  </li>
+                </ol>
+              </div>
+
               {/* Google Colab & Jupyter Direct Upload */}
               <div className="bg-amber-50 border border-amber-300 rounded-xl p-4 space-y-2.5">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-bold text-amber-950 flex items-center gap-1.5">
                     <BookOpen className="w-4 h-4 text-amber-700" />
-                    <span>Direct Google Colab &amp; Jupyter Upload (.ipynb)</span>
+                    <span>Google Colab &amp; Jupyter Notebook (.ipynb)</span>
                   </span>
                   <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-amber-100 text-amber-950 font-bold border border-amber-300">
                     nbformat v4.5
@@ -780,41 +1106,20 @@ export default function CodeRepoStructureTab({
                     Click <strong>Download .ipynb (Colab / Jupyter)</strong> to save <code className="font-mono font-semibold">{activeProject.id}_colab.ipynb</code>.
                   </li>
                   <li>
-                    <strong>Google Colab:</strong> Open <code className="font-mono">colab.research.google.com</code> → <strong>File → Upload notebook</strong> → select the downloaded <code className="font-mono">.ipynb</code> file (or open directly after pushing to GitHub via <code className="font-mono">colab.research.google.com/github/&lt;user&gt;/{activeProject.id}/blob/main/notebooks/{activeProject.id}_colab.ipynb</code>).
+                    <strong>Google Colab:</strong> Open <code className="font-mono">colab.research.google.com</code> → <strong>File → Upload notebook</strong> → select the downloaded file.
                   </li>
                   <li>
-                    <strong>Jupyter / JupyterLab:</strong> Upload <code className="font-mono">{activeProject.id}_colab.ipynb</code> in the Jupyter file browser or run <code className="font-mono">jupyter notebook notebooks/{activeProject.id}_colab.ipynb</code>.
+                    <strong>Jupyter / JupyterLab:</strong> Run <code className="font-mono">jupyter notebook notebooks/{activeProject.id}_colab.ipynb</code>.
                   </li>
                 </ol>
               </div>
 
-              {/* Option 1: Quick 1-Click Setup with setup_git.sh */}
+              {/* Option 3: Quick 1-Click Setup with setup_git.sh */}
               <div className="bg-slate-50 border border-slate-300 rounded-xl p-4 space-y-2.5">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-bold text-slate-900 flex items-center gap-1.5">
-                    <Zap className="w-4 h-4 text-amber-600" />
-                    <span>Option 1: Automated 1-Step Git Setup (Fastest)</span>
-                  </span>
-                  <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-100 text-emerald-900 font-bold border border-emerald-300">
-                    Included in Zip
-                  </span>
-                </div>
-                <p className="text-xs text-slate-600">
-                  Unpack the downloaded zip (which also bundles <code className="font-mono">notebooks/{activeProject.id}_colab.ipynb</code>) and run the initializer script:
-                </p>
-                <div className="relative bg-slate-300/85 border border-slate-400/70 rounded-lg p-3 font-mono text-xs text-emerald-900 font-semibold overflow-x-auto">
-                  <code>
-                    unzip {activeProject.id}-git-repo.zip && cd {activeProject.id} && bash setup_git.sh
-                  </code>
-                </div>
-              </div>
-
-              {/* Option 2: Manual Git CLI Commands */}
-              <div className="bg-slate-50 border border-slate-300 rounded-xl p-4 space-y-3">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-slate-900 flex items-center gap-1.5">
                     <Terminal className="w-4 h-4 text-blue-900" />
-                    <span>Option 2: Direct Terminal Commands</span>
+                    <span>Automated Git Setup &amp; Push CLI</span>
                   </span>
                   <button
                     onClick={handleCopyGitScript}
@@ -824,7 +1129,7 @@ export default function CodeRepoStructureTab({
                     <span>{copiedGitScript ? 'Copied' : 'Copy Commands'}</span>
                   </button>
                 </div>
-                <div className="bg-slate-300/85 border border-slate-400/70 rounded-lg p-3.5 font-mono text-xs text-slate-900 overflow-x-auto whitespace-pre leading-relaxed">
+                <div className="bg-slate-300/85 border border-slate-400/70 rounded-lg p-3.5 font-mono text-[11px] text-slate-900 overflow-x-auto whitespace-pre leading-relaxed">
                   {generateGitPushCommands(activeProject)}
                 </div>
               </div>
@@ -832,32 +1137,32 @@ export default function CodeRepoStructureTab({
               {/* Readiness Checklist */}
               <div className="space-y-2">
                 <span className="text-xs font-bold text-slate-900 uppercase tracking-wider block">
-                  Git, Colab &amp; Jupyter Readiness Checklist
+                  VS Code &amp; GitHub Executable Readiness Checklist
                 </span>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+                  <div className="p-2.5 rounded-lg bg-sky-50 border border-sky-200 text-sky-950 flex items-center gap-2">
+                    <Check className="w-4 h-4 text-sky-600 shrink-0" />
+                    <span>.vscode/launch.json (F5 Debuggers)</span>
+                  </div>
+                  <div className="p-2.5 rounded-lg bg-sky-50 border border-sky-200 text-sky-950 flex items-center gap-2">
+                    <Check className="w-4 h-4 text-sky-600 shrink-0" />
+                    <span>.devcontainer/devcontainer.json (Codespaces)</span>
+                  </div>
+                  <div className="p-2.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-900 flex items-center gap-2">
+                    <Check className="w-4 h-4 text-emerald-600 shrink-0" />
+                    <span>GitHub Actions CI (workflow_dispatch)</span>
+                  </div>
                   <div className="p-2.5 rounded-lg bg-amber-50 border border-amber-200 text-amber-950 flex items-center gap-2">
                     <Check className="w-4 h-4 text-amber-600 shrink-0" />
                     <span>notebooks/{activeProject.id}_colab.ipynb</span>
                   </div>
-                  <div className="p-2.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-900 flex items-center gap-2">
-                    <Check className="w-4 h-4 text-emerald-600 shrink-0" />
-                    <span>.gitignore (tracks .ipynb, skips caches)</span>
-                  </div>
-                  <div className="p-2.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-900 flex items-center gap-2">
-                    <Check className="w-4 h-4 text-emerald-600 shrink-0" />
-                    <span>GitHub Actions CI (.github/workflows)</span>
-                  </div>
-                  <div className="p-2.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-900 flex items-center gap-2">
-                    <Check className="w-4 h-4 text-emerald-600 shrink-0" />
+                  <div className="p-2.5 rounded-lg bg-slate-100 border border-slate-300 text-slate-900 flex items-center gap-2">
+                    <Check className="w-4 h-4 text-indigo-700 shrink-0" />
                     <span>requirements.txt &amp; pyproject.toml</span>
                   </div>
-                  <div className="p-2.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-900 flex items-center gap-2">
-                    <Check className="w-4 h-4 text-emerald-600 shrink-0" />
-                    <span>Dockerfile &amp; tests/test_pipeline.py</span>
-                  </div>
-                  <div className="p-2.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-900 flex items-center gap-2">
-                    <Check className="w-4 h-4 text-emerald-600 shrink-0" />
-                    <span>src/main.py Orchestrator CLI</span>
+                  <div className="p-2.5 rounded-lg bg-slate-100 border border-slate-300 text-slate-900 flex items-center gap-2">
+                    <Check className="w-4 h-4 text-indigo-700 shrink-0" />
+                    <span>src/main.py &amp; src/serve_api.py</span>
                   </div>
                 </div>
               </div>
@@ -889,6 +1194,308 @@ export default function CodeRepoStructureTab({
                 </button>
               </div>
             </div>
+          </div>
+        </div>
+      )}
+
+      {/* Push Individual Project Directory to Git Modal */}
+      {showPushGitModal && (
+        <div className="fixed inset-0 z-50 bg-slate-900/65 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl max-w-2xl w-full border border-slate-300 shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+            {/* Modal Header */}
+            <div className="p-5 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-xl bg-indigo-100 border border-indigo-200 flex items-center justify-center text-indigo-900">
+                  <FolderGit2 className="w-5 h-5" />
+                </div>
+                <div>
+                  <h3 className="text-base font-bold text-slate-900">
+                    Push Project Directory to Git
+                  </h3>
+                  <p className="text-xs text-slate-600">
+                    Commits <code className="font-mono font-semibold text-indigo-900">{activeProject.id}/</code> ({repoFiles.length} files: docs, specs, code &amp; notebooks) as its own directory in Git
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowPushGitModal(false)}
+                className="w-8 h-8 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200/70 flex items-center justify-center transition-colors cursor-pointer"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <form onSubmit={handlePushToGit} className="p-5 space-y-4 max-h-[78vh] overflow-y-auto">
+              {/* What's Inside the Project Directory */}
+              <div className="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-2">
+                <div className="flex items-center justify-between">
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-slate-800">
+                    Directory Layout in Git: <code className="font-mono text-indigo-900">{activeProject.id}/</code>
+                  </span>
+                  <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-100 text-emerald-900 border border-emerald-300 font-bold">
+                    {repoFiles.length} Files Ready
+                  </span>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-[11px]">
+                  <div className="bg-white border border-slate-200 rounded-lg p-2">
+                    <div className="font-bold text-slate-900 mb-0.5">Documentation</div>
+                    <div className="text-slate-600 font-mono text-[10px]">
+                      README.md, docs/DOCUMENTATION.md, docs/WHITEPAPER.md
+                    </div>
+                  </div>
+                  <div className="bg-white border border-slate-200 rounded-lg p-2">
+                    <div className="font-bold text-slate-900 mb-0.5">Details &amp; Financials</div>
+                    <div className="text-slate-600 font-mono text-[10px]">
+                      metadata/project_details.json, docs/ECONOMICS_20YR_TCO.md, configs/
+                    </div>
+                  </div>
+                  <div className="bg-white border border-slate-200 rounded-lg p-2">
+                    <div className="font-bold text-slate-900 mb-0.5">Code &amp; CI</div>
+                    <div className="text-slate-600 font-mono text-[10px]">
+                      src/, tests/, notebooks/*.ipynb, .vscode/, .github/workflows/
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Git Directory Layout Mode */}
+              <div className="space-y-1.5">
+                <label className="text-xs font-bold text-slate-900 block">
+                  Git Target Mode
+                </label>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <button
+                    type="button"
+                    onClick={() => handleModeChange('directory_in_repo')}
+                    className={`p-3 rounded-xl border text-left transition-all cursor-pointer ${
+                      pushMode === 'directory_in_repo'
+                        ? 'bg-indigo-50 border-indigo-600 ring-1 ring-indigo-600'
+                        : 'bg-white border-slate-300 hover:bg-slate-50'
+                    }`}
+                  >
+                    <div className="text-xs font-bold text-slate-900">
+                      One Directory Per Project (Shared Repo)
+                    </div>
+                    <div className="text-[11px] text-slate-600 mt-0.5">
+                      Pushes to <code className="font-mono text-indigo-900">{gitRepo || 'repo'}/{activeProject.id}/</code> alongside your other projects.
+                    </div>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => handleModeChange('separate_project_repo')}
+                    className={`p-3 rounded-xl border text-left transition-all cursor-pointer ${
+                      pushMode === 'separate_project_repo'
+                        ? 'bg-indigo-50 border-indigo-600 ring-1 ring-indigo-600'
+                        : 'bg-white border-slate-300 hover:bg-slate-50'
+                    }`}
+                  >
+                    <div className="text-xs font-bold text-slate-900">
+                      Separate Project Repository
+                    </div>
+                    <div className="text-[11px] text-slate-600 mt-0.5">
+                      Creates/updates repo <code className="font-mono text-indigo-900">{activeProject.id}</code> with folder <code className="font-mono">{activeProject.id}/</code>.
+                    </div>
+                  </button>
+                </div>
+              </div>
+
+              {/* GitHub Secrets Status Notice */}
+              {gitStatus && !gitStatus.githubConfigured && (
+                <div className="bg-amber-50 border border-amber-300 rounded-xl p-3 text-xs text-amber-950 flex items-start gap-2.5">
+                  <AlertCircle className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
+                  <div className="space-y-1">
+                    <div className="font-bold">Direct GitHub Push Requires Server Secret</div>
+                    <p className="text-[11px] leading-relaxed">
+                      Add <code className="font-mono bg-amber-100 px-1 rounded">GITHUB_TOKEN</code> (with <code className="font-mono">repo</code> scope) in the environment Secrets panel for 1-click GitHub commits, or use <strong>Download Directory (.zip)</strong> below to push with Git CLI right away.
+                    </p>
+                  </div>
+                </div>
+              )}
+
+              {/* Repository Coordinates */}
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div>
+                  <label className="text-[11px] font-semibold text-slate-700 block mb-1">
+                    GitHub Owner / Org
+                  </label>
+                  <input
+                    type="text"
+                    value={gitOwner}
+                    onChange={(e) => setGitOwner(e.target.value)}
+                    placeholder="Auto (token user)"
+                    className="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:border-indigo-700 font-mono"
+                  />
+                </div>
+                <div>
+                  <label className="text-[11px] font-semibold text-slate-700 block mb-1">
+                    Target Repository Name
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={gitRepo}
+                    onChange={(e) => setGitRepo(e.target.value)}
+                    placeholder={activeProject.id}
+                    className="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:border-indigo-700 font-mono"
+                  />
+                </div>
+                <div>
+                  <label className="text-[11px] font-semibold text-slate-700 block mb-1">
+                    Target Branch
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={gitBranch}
+                    onChange={(e) => setGitBranch(e.target.value)}
+                    placeholder="main"
+                    className="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:border-indigo-700 font-mono"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
+                <div className="sm:col-span-9">
+                  <label className="text-[11px] font-semibold text-slate-700 block mb-1">
+                    Commit Message
+                  </label>
+                  <input
+                    type="text"
+                    value={gitCommitMsg}
+                    onChange={(e) => setGitCommitMsg(e.target.value)}
+                    className="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:border-indigo-700 font-mono"
+                  />
+                </div>
+                <div className="sm:col-span-3">
+                  <label className="flex items-center gap-2 px-3 py-2 rounded-lg border border-slate-300 bg-slate-50 text-xs font-semibold text-slate-800 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={gitPrivate}
+                      onChange={(e) => setGitPrivate(e.target.checked)}
+                      className="rounded border-slate-400"
+                    />
+                    <span>Private Repo</span>
+                  </label>
+                </div>
+              </div>
+
+              {pushError && (
+                <div className="p-3 rounded-xl bg-rose-50 border border-rose-300 text-rose-900 text-xs flex items-start gap-2">
+                  <AlertCircle className="w-4 h-4 text-rose-700 shrink-0 mt-0.5" />
+                  <span>{pushError}</span>
+                </div>
+              )}
+
+              {pushResult && (
+                <div className="p-3.5 rounded-xl bg-emerald-50 border border-emerald-300 text-emerald-950 text-xs space-y-2">
+                  <div className="flex items-center justify-between">
+                    <span className="font-bold flex items-center gap-1.5">
+                      <Check className="w-4 h-4 text-emerald-700" />
+                      <span>
+                        Pushed <code className="font-mono">{pushResult.directoryName}/</code> ({pushResult.filesCommitted} files) to {pushResult.owner}/{pushResult.repo}
+                      </span>
+                    </span>
+                    {pushResult.createdRepository && (
+                      <span className="px-2 py-0.5 rounded bg-emerald-200 text-emerald-950 text-[10px] font-bold">
+                        New Repo Created
+                      </span>
+                    )}
+                  </div>
+                  <div className="flex flex-wrap items-center gap-3 pt-1">
+                    <a
+                      href={pushResult.directoryUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 font-semibold text-indigo-900 hover:underline"
+                    >
+                      <span>Open Directory in Git</span>
+                      <ExternalLink className="w-3.5 h-3.5" />
+                    </a>
+                    <a
+                      href={pushResult.commitUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 font-semibold text-emerald-900 hover:underline"
+                    >
+                      <span>View Commit ({pushResult.commitSha.slice(0, 7)})</span>
+                      <ExternalLink className="w-3.5 h-3.5" />
+                    </a>
+                  </div>
+                </div>
+              )}
+
+              {pushedHistory.length > 0 && (
+                <div className="border-t border-slate-200 pt-3 space-y-1.5">
+                  <div className="text-[11px] font-bold uppercase tracking-wider text-slate-600">
+                    Pushed Project Directories (Session)
+                  </div>
+                  <div className="space-y-1">
+                    {pushedHistory.map((item) => (
+                      <div
+                        key={`${item.repo}-${item.projectId}`}
+                        className="flex items-center justify-between text-[11px] bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5"
+                      >
+                        <span className="font-mono text-slate-800">
+                          {item.repo}/<strong>{item.projectId}/</strong> ({item.filesCommitted} files)
+                        </span>
+                        <a
+                          href={item.directoryUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-indigo-800 hover:underline font-semibold inline-flex items-center gap-1"
+                        >
+                          <span>View</span>
+                          <ExternalLink className="w-3 h-3" />
+                        </a>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* Footer Buttons */}
+              <div className="pt-3 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2">
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={handleDownloadZip}
+                    disabled={isDownloadingZip}
+                    className="px-3 py-2 bg-emerald-700 hover:bg-emerald-600 disabled:opacity-60 text-white rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
+                  >
+                    <Download className="w-3.5 h-3.5" />
+                    <span>{isDownloadingZip ? 'Zipping...' : `Download ${activeProject.id}/ (.zip)`}</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleCopyGitScript}
+                    className="px-3 py-2 bg-slate-200 hover:bg-slate-300 text-slate-900 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
+                  >
+                    {copiedGitScript ? <Check className="w-3.5 h-3.5 text-emerald-700" /> : <Terminal className="w-3.5 h-3.5" />}
+                    <span>{copiedGitScript ? 'Copied CLI' : 'Copy Git CLI'}</span>
+                  </button>
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={isPushingGit}
+                  className="px-4 py-2 bg-indigo-900 hover:bg-indigo-800 disabled:opacity-60 text-white rounded-xl text-xs font-semibold flex items-center gap-2 transition-colors shadow-xs cursor-pointer"
+                >
+                  {isPushingGit ? (
+                    <>
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                      <span>Pushing {activeProject.id}/...</span>
+                    </>
+                  ) : (
+                    <>
+                      <UploadCloud className="w-4 h-4 text-emerald-300" />
+                      <span>Push {activeProject.id}/ to GitHub</span>
+                    </>
+                  )}
+                </button>
+              </div>
+            </form>
           </div>
         </div>
       )}

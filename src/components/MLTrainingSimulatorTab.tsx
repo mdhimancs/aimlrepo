@@ -315,7 +315,7 @@ export default function MLTrainingSimulatorTab({
               <optgroup label="ML Case Studies Repository">
                 {repoProjects.map((p) => (
                   <option key={p.id} value={p.id}>
-                    [{p.sourceName || 'Case Study'}] {p.title}
+                    [{p.difficulty}] {p.title}
                   </option>
                 ))}
               </optgroup>
@@ -917,42 +917,40 @@ export default function MLTrainingSimulatorTab({
                       const sideCol = isHigh ? CHART_COLORS.emeraldSide : CHART_COLORS.indigoSide;
                       const topPts = `${x},${y} ${x + dx},${y + dy} ${x + barW + dx},${y + dy} ${x + barW},${y}`;
                       const sidePts = `${x + barW},${y} ${x + barW + dx},${y + dy} ${x + barW + dx},${y + barH + dy} ${x + barW},${y + barH}`;
-                      const labelOffsetY = idx % 2 === 1 ? -14 : 0;
-                      const labelY = Math.max(18, y + dy - 5 + labelOffsetY);
+                      const isDense = trainingLogs.length > 12;
+                      const staggerStep = isDense ? idx % 3 : idx % 2;
+                      const labelOffsetY = staggerStep === 1 ? -12 : staggerStep === 2 ? -24 : 0;
+                      const labelY = Math.max(14, y + dy - 5 + labelOffsetY);
                       return (
                         <g key={l.epoch}>
                           <polygon points={topPts} fill={topCol} />
                           <polygon points={sidePts} fill={sideCol} />
                           <rect x={x} y={y} width={barW} height={barH} fill={frontCol} rx="1.5" />
-                          {trainingLogs.length <= 12 && (
-                            <>
-                              {idx % 2 === 1 && (
-                                <line
-                                  x1={x + barW / 2 + dx * 0.4}
-                                  y1={y + dy}
-                                  x2={x + barW / 2 + dx * 0.4}
-                                  y2={labelY + 3}
-                                  stroke="#94a3b8"
-                                  strokeWidth="0.9"
-                                  strokeDasharray="2 2"
-                                />
-                              )}
-                              <text
-                                x={x + barW / 2 + dx * 0.4}
-                                y={labelY}
-                                textAnchor="middle"
-                                fontSize="11"
-                                fontFamily={CHART_FONTS.mono}
-                                fontWeight="700"
-                                fill={isHigh ? '#065f46' : '#312e81'}
-                                style={{ paintOrder: 'stroke' }}
-                                stroke="#ffffff"
-                                strokeWidth="3.5"
-                              >
-                                {(l.valAcc * 100).toFixed(0)}%
-                              </text>
-                            </>
+                          {staggerStep > 0 && (
+                            <line
+                              x1={x + barW / 2 + dx * 0.4}
+                              y1={y + dy}
+                              x2={x + barW / 2 + dx * 0.4}
+                              y2={labelY + 3}
+                              stroke="#64748b"
+                              strokeWidth="0.9"
+                              strokeDasharray="2 2"
+                            />
                           )}
+                          <text
+                            x={x + barW / 2 + dx * 0.4}
+                            y={labelY}
+                            textAnchor="middle"
+                            fontSize={isDense ? '9.5' : '11'}
+                            fontFamily={CHART_FONTS.mono}
+                            fontWeight="700"
+                            fill={isHigh ? '#022c22' : '#1e1b4b'}
+                            style={{ paintOrder: 'stroke' }}
+                            stroke="#ffffff"
+                            strokeWidth="3.5"
+                          >
+                            {(l.valAcc * 100).toFixed(isDense ? 0 : 1)}%
+                          </text>
                           <text
                             x={x + barW / 2}
                             y="212"
@@ -1094,7 +1092,7 @@ export default function MLTrainingSimulatorTab({
             </p>
           </div>
 
-          <div className="flex flex-wrap gap-1.5">
+          <div className="flex flex-wrap gap-1">
             {[
               { id: 'datatype', label: '1. Data Types', icon: Layers },
               { id: 'distribution', label: '2. Distributions (1.50B)', icon: BarChart3 },
@@ -1110,13 +1108,13 @@ export default function MLTrainingSimulatorTab({
                 <button
                   key={tab.id}
                   onClick={() => setActiveBenchTab(tab.id as BenchmarkView)}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all border ${
+                  className={`px-2 py-1 rounded-md text-[10px] font-semibold flex items-center gap-1 transition-all border ${
                     active
                       ? 'bg-indigo-600 text-white border-indigo-600 shadow-xs'
                       : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-200/70'
                   }`}
                 >
-                  <Icon className="w-3.5 h-3.5" />
+                  <Icon className="w-3 h-3 shrink-0" />
                   <span>{tab.label}</span>
                 </button>
               );

@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { Box, ChevronDown, ChevronUp, Compass, RotateCcw } from 'lucide-react';
+import { Box, ChevronLeft, ChevronRight, Compass, RotateCcw } from 'lucide-react';
 import { FlagshipProject, SyntheticDataType } from '../types';
 import { ML_TECHNIQUE_META, MlTechniqueId, SYNTHETIC_DATA_TYPE_META } from '../utils/syntheticDataset';
 
@@ -74,26 +74,34 @@ function createTextSprite(
 
     ctx.fillStyle = bgColor;
     ctx.fill();
-    ctx.lineWidth = 5;
+    ctx.lineWidth = 8;
     ctx.strokeStyle = borderColor;
     ctx.stroke();
 
-    ctx.font = '700 44px "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace';
+    ctx.font = '900 50px "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = textColor;
+    ctx.strokeText(text, canvas.width / 2, canvas.height / 2 + 2);
     ctx.fillStyle = textColor;
     ctx.fillText(text, canvas.width / 2, canvas.height / 2 + 2);
   }
 
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
+  texture.generateMipmaps = false;
+  texture.minFilter = THREE.LinearFilter;
+  texture.magFilter = THREE.LinearFilter;
   texture.anisotropy = maxAnisotropy;
   texture.needsUpdate = true;
 
   const material = new THREE.SpriteMaterial({
     map: texture,
     transparent: true,
-    depthWrite: false
+    depthWrite: false,
+    fog: false,
+    toneMapped: false
   });
   const sprite = new THREE.Sprite(material);
   sprite.scale.set(scaleX, scaleY, 1);
@@ -235,9 +243,9 @@ export default function ThreeDResearchManifold({
     const addLabel = (
       text: string,
       pos: [number, number, number],
-      textColor = '#0f172a',
-      bgColor = 'rgba(255,255,255,0.95)',
-      borderColor = '#94a3b8',
+      textColor = '#000000',
+      bgColor = '#ffffff',
+      borderColor = '#0f172a',
       sx = 1.65,
       sy = 0.44
     ) => {
@@ -307,25 +315,25 @@ export default function ThreeDResearchManifold({
 
       disposables.push(coneGeo, coneMatX, coneMatY, coneMatZ);
 
-      // Axis endpoint title sprites placed clearly outside data bounds
-      addLabel(xAxisTitle, [ox + xLen + 0.9, oy + 0.36, oz], '#9f1239', '#fff1f2', '#fda4af', 2.6, 0.58);
-      addLabel(yAxisTitle, [ox, oy + yLen + 0.72, oz], '#065f46', '#ecfdf5', '#6ee7b7', 2.6, 0.58);
-      addLabel(zAxisTitle, [ox, oy + 0.36, oz + zLen + 0.9], '#1e3a8a', '#eff6ff', '#93c5fd', 2.6, 0.58);
-      addLabel('(0, 0, 0)', [ox - 0.6, oy + 0.28, oz - 0.6], '#334155', '#f8fafc', '#94a3b8', 1.75, 0.46);
+      // Axis endpoint title sprites placed clearly outside data bounds with pure black text & dark borders
+      addLabel(xAxisTitle, [ox + xLen + 0.95, oy + 0.38, oz], '#000000', '#ffe4e6', '#881337', 2.85, 0.64);
+      addLabel(yAxisTitle, [ox, oy + yLen + 0.76, oz], '#000000', '#d1fae5', '#064e3b', 2.85, 0.64);
+      addLabel(zAxisTitle, [ox, oy + 0.38, oz + zLen + 0.95], '#000000', '#dbeafe', '#1e3a8a', 2.85, 0.64);
+      addLabel('(0, 0, 0)', [ox - 0.65, oy + 0.28, oz - 0.65], '#000000', '#e2e8f0', '#0f172a', 1.9, 0.5);
 
       // Spaced coordinate tick sprites along the front/left outer rims (well clear of geometry)
       xTicks.forEach((lbl, idx) => {
         const px = -4.2 + idx * (8.4 / Math.max(1, xTicks.length - 1));
-        addLabel(lbl, [px, oy + 0.24, 5.45], '#334155', 'rgba(255,255,255,0.95)', '#cbd5e1', 1.32, 0.42);
+        addLabel(lbl, [px, oy + 0.26, 5.45], '#000000', '#ffffff', '#0f172a', 1.48, 0.48);
       });
       const yTickStep = (yLen - 0.8) / Math.max(1, yTicks.length);
       yTicks.forEach((lbl, idx) => {
         const py = 0.9 + idx * yTickStep;
-        addLabel(lbl, [ox - 0.78, py, oz], '#065f46', 'rgba(255,255,255,0.95)', '#6ee7b7', 1.32, 0.42);
+        addLabel(lbl, [ox - 0.82, py, oz], '#000000', '#ecfdf5', '#064e3b', 1.48, 0.48);
       });
       zTicks.forEach((lbl, idx) => {
         const pz = -4.2 + idx * (8.4 / Math.max(1, zTicks.length - 1));
-        addLabel(lbl, [-5.45, oy + 0.24, pz], '#1e3a8a', 'rgba(255,255,255,0.95)', '#93c5fd', 1.32, 0.42);
+        addLabel(lbl, [-5.45, oy + 0.26, pz], '#000000', '#eff6ff', '#1e3a8a', 1.48, 0.48);
       });
     };
 
@@ -494,11 +502,11 @@ export default function ThreeDResearchManifold({
           addLabel(
             `★ Global Min: θ* (Loss: ${minLoss})`,
             [endPt.x, endPt.y + 1.25, endPt.z],
-            '#065f46',
-            '#ecfdf5',
-            '#10b981',
-            2.75,
-            0.52
+            '#000000',
+            '#d1fae5',
+            '#064e3b',
+            3.0,
+            0.58
           );
         }
       } else if (activeMode === 'val_acc_pillars') {
@@ -574,9 +582,26 @@ export default function ThreeDResearchManifold({
         disposables.push(barGeo, mat, inst);
 
         // Track Identity floating badges along the right edge of each track
-        addLabel('Val Track (SLA ≥95%)', [4.6, 1.8, -1.9], '#065f46', '#ecfdf5', '#10b981', 2.3, 0.44);
-        addLabel('Train Track (Loss Min)', [4.6, 1.8, 0.0], '#1e1b4b', '#eef2ff', '#6366f1', 2.3, 0.44);
-        addLabel('Baseline Prior', [4.6, 1.8, 1.9], '#78350f', '#fef3c7', '#d97706', 2.1, 0.44);
+        addLabel('Val Track (SLA ≥95%)', [4.6, 1.8, -1.9], '#022c22', '#ecfdf5', '#047857', 2.3, 0.44);
+        addLabel('Train Track (Loss Min)', [4.6, 1.8, 0.0], '#1e1b4b', '#eef2ff', '#4f46e5', 2.3, 0.44);
+        addLabel('Baseline Prior', [4.6, 1.8, 1.9], '#78350f', '#fef3c7', '#b45309', 2.1, 0.44);
+
+        // Per-bar floating Validation Accuracy % data labels directly above each front pillar
+        for (let i = 0; i < count; i++) {
+          const pt = pts[i];
+          const valH = Math.max(0.25, pt.valAccuracy * 4.0);
+          const bx = -4.0 + (i + 0.5) * colSpacing;
+          const staggerH = (i % 2) * 0.34;
+          addLabel(
+            `${(pt.valAccuracy * 100).toFixed(1)}%`,
+            [bx, valH + 0.38 + staggerH, -1.9],
+            '#022c22',
+            'rgba(255,255,255,0.97)',
+            '#059669',
+            1.15,
+            0.34
+          );
+        }
 
         // Peak Val pillar callout cleanly above the tallest front bar
         const lastPt = pts[count - 1];
@@ -585,10 +610,10 @@ export default function ThreeDResearchManifold({
           const peakH = Math.max(0.25, lastPt.valAccuracy * 4.0);
           addLabel(
             `★ Peak Val Acc: ${(lastPt.valAccuracy * 100).toFixed(1)}% (E${lastPt.epoch})`,
-            [peakX, peakH + 0.65, -1.9],
-            '#065f46',
+            [peakX, peakH + 1.15, -1.9],
+            '#022c22',
             '#ecfdf5',
-            '#10b981',
+            '#047857',
             2.65,
             0.52
           );
@@ -923,12 +948,24 @@ export default function ThreeDResearchManifold({
       requestRender();
     };
     window.addEventListener('resize', handleResize);
+    const resizeObserver =
+      typeof ResizeObserver !== 'undefined'
+        ? new ResizeObserver(() => {
+            handleResize();
+          })
+        : null;
+    if (resizeObserver) {
+      resizeObserver.observe(container);
+    }
 
     return () => {
       disposed = true;
       cancelAnimationFrame(frameId);
       clearTimeout(frameId);
       window.removeEventListener('resize', handleResize);
+      if (resizeObserver) {
+        resizeObserver.disconnect();
+      }
       controls.removeEventListener('change', handleControlsChange);
       controls.dispose();
       clearGraphGroup();
@@ -960,113 +997,189 @@ export default function ThreeDResearchManifold({
           : 'X: Batch[0..5] · Y: Layer[0..3] · Z: Seq[0..5]';
 
   return (
-    <div className="rounded-2xl bg-slate-100 border border-slate-300 overflow-hidden shadow-xs relative">
-      {/* Isolated WebGL Mount Target */}
-      <div className={`w-full ${heightClass} relative bg-slate-100`}>
-        <div ref={mountRef} className="w-full h-full" />
-
-        {/* Top-Left Spec Header (Compact, solid background, zero overlap with center manifold) */}
-        <div className="pointer-events-none absolute top-3 left-3 bg-white/95 border border-slate-300 rounded-xl px-3.5 py-2 shadow-xs max-w-sm">
-          <div className="flex items-center gap-1.5 text-xs font-mono text-indigo-800 font-bold">
-            <Box className="w-3.5 h-3.5" />
+    <div className="rounded-2xl bg-slate-100 border border-slate-300 overflow-hidden shadow-xs relative flex flex-col">
+      {/* Complete Top Bar Covering Full Width of the 3D Graph */}
+      <div className="w-full bg-white border-b border-slate-300 px-4 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+        <div className="min-w-0 flex-1">
+          <div className="flex items-center gap-1.5 text-[11px] font-mono text-black font-bold">
+            <Box className="w-3.5 h-3.5 shrink-0 text-indigo-950" />
             <span>Interactive 3D WebGL Manifold (XYZ)</span>
           </div>
-          <div className="text-sm font-bold text-slate-900 truncate mt-0.5">{project.title}</div>
-          <div className="text-xs font-mono text-slate-700 truncate">
+          <div className="text-xs sm:text-sm font-bold text-black mt-0.5 leading-snug">
+            {project.title}
+          </div>
+          <div className="text-[11px] font-mono text-black font-semibold mt-0.5">
             {activeTechName} · {activeTypeName}
           </div>
         </div>
 
-        {/* Top-Right Compact XYZ Axis Key */}
-        <div className="pointer-events-none hidden sm:flex absolute top-3 right-3 bg-white/95 border border-slate-300 rounded-xl px-3.5 py-2 shadow-xs items-center gap-2.5 text-xs font-mono text-slate-800">
-          <span className="font-bold text-rose-800">X</span>
-          <span className="font-bold text-emerald-800">Y</span>
-          <span className="font-bold text-blue-800">Z</span>
-          <span className="text-slate-700 font-medium">{axisSummary}</span>
+        {/* XYZ Axis Legend */}
+        <div className="bg-slate-100 border border-slate-400 rounded-lg px-2.5 py-1.5 flex items-center gap-2 text-[10.5px] font-mono text-black shrink-0 self-start sm:self-center">
+          <div className="flex items-center gap-1 shrink-0">
+            <span className="font-bold text-rose-950">X</span>
+            <span className="font-bold text-emerald-950">Y</span>
+            <span className="font-bold text-blue-950">Z</span>
+          </div>
+          <span className="text-black font-bold leading-snug">{axisSummary}</span>
+        </div>
+      </div>
+
+      {/* Main Split Content: 3D WebGL Canvas + Right-Hand Vertical 3D Controls Sidebar */}
+      <div className="flex flex-col md:flex-row">
+        {/* Isolated WebGL Mount Target (Unobstructed 3D Canvas) */}
+        <div className={`flex-1 min-w-0 ${heightClass} relative bg-slate-100`}>
+          <div ref={mountRef} className="w-full h-full" />
         </div>
 
-        {/* Collapsible Unified Bottom Control Dock */}
-        <div className="absolute bottom-3 left-1/2 -translate-x-1/2 w-[94%] max-w-3xl flex flex-col items-center">
+        {/* Right-Hand Vertical 3D Controls Sidebar */}
+        <div
+          className={`w-full ${
+            dockOpen ? 'md:w-72' : 'md:w-56'
+          } shrink-0 bg-white/95 border-t md:border-t-0 md:border-l border-slate-300 p-3 flex flex-col gap-2.5 md:overflow-y-auto ${heightClass}`}
+        >
+
+        {/* 3D Controls Header & Collapse Toggle */}
+        <div className="flex items-center justify-between gap-2 pb-1.5 border-b border-slate-300">
+          <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-black">
+            3D Controls
+          </span>
           <button
             onClick={() => setDockOpen((v) => !v)}
-            className="mb-1 px-3 py-1 rounded-t-lg bg-white border border-slate-300 text-[10.5px] font-mono font-semibold text-slate-700 hover:text-slate-900 flex items-center gap-1 shadow-xs"
+            title={dockOpen ? 'Hide 3D Controls' : 'Show 3D Controls'}
+            className="px-2 py-1 rounded-md bg-slate-100 hover:bg-slate-200 border border-slate-400 text-[10px] font-mono font-bold text-black flex items-center gap-1"
           >
-            {dockOpen ? <ChevronDown className="w-3 h-3" /> : <ChevronUp className="w-3 h-3" />}
-            <span>{dockOpen ? 'Hide 3D Controls' : 'Show 3D Controls'}</span>
+            <span>{dockOpen ? 'Hide' : 'Show'}</span>
+            {dockOpen ? <ChevronRight className="w-3 h-3" /> : <ChevronLeft className="w-3 h-3" />}
           </button>
+        </div>
 
-          {dockOpen && (
-            <div className="w-full bg-white/95 border border-slate-300 rounded-xl p-2.5 shadow-md space-y-2">
-              {/* Dynamic Chromatic Palette Legend Strip */}
-              <div className="flex flex-wrap items-center justify-between gap-2 px-1 text-[10.5px] font-mono border-b border-slate-200 pb-1.5">
-                {mode === 'loss_surface' && (
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-bold text-slate-800">Loss Spectrum:</span>
-                    <span className="inline-block h-2.5 w-32 rounded-full bg-gradient-to-r from-indigo-700 via-cyan-500 via-emerald-500 via-lime-500 via-amber-400 to-rose-600 shadow-2xs" />
-                    <span className="text-indigo-800 font-semibold">Min θ* (Indigo/Cyan)</span>
-                    <span className="text-slate-400">→</span>
-                    <span className="text-emerald-800 font-semibold">Valley</span>
-                    <span className="text-slate-400">→</span>
-                    <span className="text-amber-800 font-semibold">Saddle</span>
-                    <span className="text-slate-400">→</span>
-                    <span className="text-rose-800 font-semibold">Peak (Crimson)</span>
-                    <span className="ml-1 inline-flex items-center gap-1 text-amber-700 font-bold bg-amber-50 px-1.5 py-0.5 rounded border border-amber-200">
-                      <span className="w-2 h-2 rounded-full bg-amber-400" />
-                      <span>Golden Descent Path</span>
-                    </span>
+        {dockOpen && (
+          <div className="flex flex-col gap-3">
+            {/* Vertical Mode Selector */}
+            <div className="flex flex-col gap-1.5">
+              <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-black">
+                Manifold Mode
+              </span>
+              {[
+                { id: 'loss_surface', label: '3D Loss Surface' },
+                { id: 'val_acc_pillars', label: '3D Val Acc Pillars' },
+                { id: 'k9_clusters', label: '3D k=9 Clusters' },
+                { id: 'tensor_voxels', label: '3D Tensor Voxels' }
+              ].map((tab) => (
+                <button
+                  key={tab.id}
+                  onClick={() => setMode(tab.id as ThreeDGraphMode)}
+                  className={`w-full text-left px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition-colors border ${
+                    mode === tab.id
+                      ? 'bg-indigo-700 text-white border-indigo-700 shadow-xs'
+                      : 'bg-slate-50 text-black border-slate-400 hover:bg-slate-100'
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              ))}
+            </div>
+
+            {/* Camera View Controls */}
+            <div className="flex flex-col gap-1.5 pt-2 border-t border-slate-300">
+              <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-black flex items-center gap-1">
+                <Compass className="w-3 h-3" /> Camera View
+              </span>
+              <div className="grid grid-cols-4 gap-1">
+                {(['iso', 'top', 'front'] as const).map((cam) => (
+                  <button
+                    key={cam}
+                    onClick={() => cameraPresetRef.current(cam)}
+                    className="px-1.5 py-1 rounded-md text-[10px] font-mono font-bold bg-slate-100 hover:bg-slate-200 text-black border border-slate-400 uppercase text-center"
+                  >
+                    {cam}
+                  </button>
+                ))}
+                <button
+                  onClick={() => cameraPresetRef.current('iso')}
+                  title="Reset camera"
+                  className="px-1.5 py-1 rounded-md bg-slate-100 hover:bg-slate-200 text-black border border-slate-400 flex items-center justify-center"
+                >
+                  <RotateCcw className="w-3 h-3" />
+                </button>
+              </div>
+            </div>
+
+            {/* Dynamic Chromatic Palette Legend Strip */}
+            <div className="flex flex-col gap-1.5 pt-2 border-t border-slate-300 text-[10px] font-mono">
+              {mode === 'loss_surface' && (
+                <div className="flex flex-col gap-1.5">
+                  <span className="font-bold text-black uppercase tracking-wider">Loss Spectrum</span>
+                  <span className="inline-block h-2.5 w-full rounded-full bg-gradient-to-r from-indigo-700 via-cyan-500 via-emerald-500 via-lime-500 via-amber-400 to-rose-600 shadow-2xs" />
+                  <div className="flex flex-wrap items-center gap-1 text-black font-bold">
+                    <span>Min θ*</span>
+                    <span>→</span>
+                    <span>Valley</span>
+                    <span>→</span>
+                    <span>Saddle</span>
+                    <span>→</span>
+                    <span>Peak</span>
                   </div>
-                )}
+                  <span className="inline-flex items-center gap-1.5 text-black font-bold bg-amber-200/80 px-2 py-1 rounded border border-amber-500">
+                    <span className="w-2 h-2 rounded-full bg-amber-700 shrink-0" />
+                    <span>Golden Descent Path</span>
+                  </span>
+                </div>
+              )}
 
-                {mode === 'val_acc_pillars' && (
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-bold text-slate-800">Pillar Tracks:</span>
-                    <span className="inline-flex items-center gap-1 text-emerald-800 font-semibold bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-200">
-                      <span className="w-2 h-2 rounded-full bg-emerald-500" />
-                      <span>Val Acc (Front: Coral &lt;75% · Amber · Cyan · Emerald ≥95%)</span>
-                    </span>
-                    <span className="inline-flex items-center gap-1 text-indigo-800 font-semibold bg-indigo-50 px-1.5 py-0.5 rounded border border-indigo-200">
-                      <span className="w-2 h-2 rounded-full bg-indigo-500" />
-                      <span>Train Acc (Mid: Sapphire→Violet)</span>
-                    </span>
-                    <span className="inline-flex items-center gap-1 text-amber-900 font-semibold bg-amber-50 px-1.5 py-0.5 rounded border border-amber-200">
-                      <span className="w-2 h-2 rounded-full bg-orange-600" />
-                      <span>Baseline Prior (Back: Bronze Sunset)</span>
-                    </span>
-                  </div>
-                )}
+              {mode === 'val_acc_pillars' && (
+                <div className="flex flex-col gap-1.5">
+                  <span className="font-bold text-slate-800 uppercase tracking-wider">Pillar Tracks</span>
+                  <span className="inline-flex items-center gap-1.5 text-emerald-800 font-semibold bg-emerald-50 px-2 py-1 rounded border border-emerald-200">
+                    <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0" />
+                    <span>Val Acc (Coral &lt;75% → Emerald ≥95%)</span>
+                  </span>
+                  <span className="inline-flex items-center gap-1.5 text-indigo-800 font-semibold bg-indigo-50 px-2 py-1 rounded border border-indigo-200">
+                    <span className="w-2 h-2 rounded-full bg-indigo-500 shrink-0" />
+                    <span>Train Acc (Sapphire → Violet)</span>
+                  </span>
+                  <span className="inline-flex items-center gap-1.5 text-amber-900 font-semibold bg-amber-50 px-2 py-1 rounded border border-amber-200">
+                    <span className="w-2 h-2 rounded-full bg-orange-600 shrink-0" />
+                    <span>Baseline Prior (Bronze Sunset)</span>
+                  </span>
+                </div>
+              )}
 
-                {mode === 'k9_clusters' && (
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    <span className="font-bold text-slate-800">6 Clusters:</span>
+              {mode === 'k9_clusters' && (
+                <div className="flex flex-col gap-1.5">
+                  <span className="font-bold text-slate-800 uppercase tracking-wider">6 Clusters</span>
+                  <div className="grid grid-cols-2 gap-1">
                     <span className="inline-flex items-center gap-1 text-emerald-900 bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-200 font-semibold">
-                      <span className="w-2 h-2 rounded-full bg-emerald-500" /> C1 Emerald
+                      <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0" /> C1 Emerald
                     </span>
                     <span className="inline-flex items-center gap-1 text-rose-900 bg-rose-50 px-1.5 py-0.5 rounded border border-rose-200 font-semibold">
-                      <span className="w-2 h-2 rounded-full bg-rose-500" /> C2 Crimson
+                      <span className="w-2 h-2 rounded-full bg-rose-500 shrink-0" /> C2 Crimson
                     </span>
                     <span className="inline-flex items-center gap-1 text-amber-900 bg-amber-50 px-1.5 py-0.5 rounded border border-amber-200 font-semibold">
-                      <span className="w-2 h-2 rounded-full bg-amber-400" /> C3 Gold
+                      <span className="w-2 h-2 rounded-full bg-amber-400 shrink-0" /> C3 Gold
                     </span>
                     <span className="inline-flex items-center gap-1 text-sky-900 bg-sky-50 px-1.5 py-0.5 rounded border border-sky-200 font-semibold">
-                      <span className="w-2 h-2 rounded-full bg-sky-500" /> C4 Azure
+                      <span className="w-2 h-2 rounded-full bg-sky-500 shrink-0" /> C4 Azure
                     </span>
                     <span className="inline-flex items-center gap-1 text-purple-900 bg-purple-50 px-1.5 py-0.5 rounded border border-purple-200 font-semibold">
-                      <span className="w-2 h-2 rounded-full bg-purple-500" /> C5 Violet
+                      <span className="w-2 h-2 rounded-full bg-purple-500 shrink-0" /> C5 Violet
                     </span>
                     <span className="inline-flex items-center gap-1 text-orange-900 bg-orange-50 px-1.5 py-0.5 rounded border border-orange-200 font-semibold">
-                      <span className="w-2 h-2 rounded-full bg-orange-500" /> C6 Orange
-                    </span>
-                    <span className="inline-flex items-center gap-1 text-amber-950 font-bold bg-amber-100 px-1.5 py-0.5 rounded border border-amber-300">
-                      ★ Query q (Solar Gold) · k=9 Rays
+                      <span className="w-2 h-2 rounded-full bg-orange-500 shrink-0" /> C6 Orange
                     </span>
                   </div>
-                )}
+                  <span className="inline-flex items-center gap-1 text-amber-950 font-bold bg-amber-100 px-2 py-1 rounded border border-amber-300">
+                    ★ Query q (Solar Gold) · k=9 Rays
+                  </span>
+                </div>
+              )}
 
-                {mode === 'tensor_voxels' && (
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-bold text-slate-800">Activation Heat:</span>
-                    <span className="inline-block h-2.5 w-28 rounded-full bg-gradient-to-r from-indigo-800 via-cyan-500 via-emerald-500 via-amber-400 to-rose-600 shadow-2xs" />
-                    <span className="text-indigo-800 font-semibold">Cosmic Indigo (&lt;0.2)</span>
+              {mode === 'tensor_voxels' && (
+                <div className="flex flex-col gap-1.5">
+                  <span className="font-bold text-slate-800 uppercase tracking-wider">Activation Heat</span>
+                  <span className="inline-block h-2.5 w-full rounded-full bg-gradient-to-r from-indigo-800 via-cyan-500 via-emerald-500 via-amber-400 to-rose-600 shadow-2xs" />
+                  <div className="flex flex-wrap items-center gap-1">
+                    <span className="text-indigo-800 font-semibold">Indigo</span>
                     <span className="text-slate-400">→</span>
                     <span className="text-cyan-800 font-semibold">Cyan</span>
                     <span className="text-slate-400">→</span>
@@ -1074,62 +1187,19 @@ export default function ThreeDResearchManifold({
                     <span className="text-slate-400">→</span>
                     <span className="text-amber-800 font-semibold">Gold</span>
                     <span className="text-slate-400">→</span>
-                    <span className="text-rose-800 font-semibold">Peak Flame (1.0)</span>
-                    <span className="text-slate-600 font-bold">| Slices:</span>
-                    <span className="text-cyan-800 font-bold">L0 Emb</span>
-                    <span className="text-purple-800 font-bold">L1 Attn</span>
-                    <span className="text-amber-800 font-bold">L2 SwiGLU</span>
-                    <span className="text-emerald-800 font-bold">L3 Logits</span>
+                    <span className="text-rose-800 font-semibold">Flame</span>
                   </div>
-                )}
-              </div>
-
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="flex flex-wrap items-center gap-1">
-                  {[
-                    { id: 'loss_surface', label: '3D Loss Surface' },
-                    { id: 'val_acc_pillars', label: '3D Val Acc Pillars' },
-                    { id: 'k9_clusters', label: '3D k=9 Clusters' },
-                    { id: 'tensor_voxels', label: '3D Tensor Voxels' }
-                  ].map((tab) => (
-                    <button
-                      key={tab.id}
-                      onClick={() => setMode(tab.id as ThreeDGraphMode)}
-                      className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-colors border ${
-                        mode === tab.id
-                          ? 'bg-indigo-600 text-white border-indigo-600 shadow-xs'
-                          : 'bg-slate-50 text-slate-700 border-slate-300 hover:bg-slate-100'
-                      }`}
-                    >
-                      {tab.label}
-                    </button>
-                  ))}
+                  <div className="grid grid-cols-2 gap-1 pt-0.5 font-bold">
+                    <span className="text-cyan-800">L0 Emb</span>
+                    <span className="text-purple-800">L1 Attn</span>
+                    <span className="text-amber-800">L2 SwiGLU</span>
+                    <span className="text-emerald-800">L3 Logits</span>
+                  </div>
                 </div>
-
-                <div className="flex items-center gap-1">
-                  <span className="text-[10px] font-mono text-slate-500 mr-1 flex items-center gap-1">
-                    <Compass className="w-3 h-3" /> View:
-                  </span>
-                  {(['iso', 'top', 'front'] as const).map((cam) => (
-                    <button
-                      key={cam}
-                      onClick={() => cameraPresetRef.current(cam)}
-                      className="px-2 py-1 rounded-md text-[10.5px] font-mono font-semibold bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 uppercase"
-                    >
-                      {cam}
-                    </button>
-                  ))}
-                  <button
-                    onClick={() => cameraPresetRef.current('iso')}
-                    title="Reset camera"
-                    className="p-1 rounded-md bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300"
-                  >
-                    <RotateCcw className="w-3 h-3" />
-                  </button>
-                </div>
-              </div>
+              )}
             </div>
-          )}
+          </div>
+        )}
         </div>
       </div>
     </div>

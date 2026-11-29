@@ -416,7 +416,7 @@ export default function WhitePaperBlogTab({
                   <span>·</span>
                   <span className="text-slate-600">{activeEntry.article.date}</span>
                 </div>
-                <h1 className="text-2xl md:text-3xl font-bold text-slate-900 tracking-tight mb-2">
+                <h1 className="text-[21px] md:text-[26px] font-bold text-slate-900 tracking-tight mb-2">
                   {activeEntry.article.title}
                 </h1>
                 <p className="text-xs font-mono text-slate-600 mb-4">By {activeEntry.article.authors}</p>
@@ -442,7 +442,7 @@ export default function WhitePaperBlogTab({
               <div className="space-y-6">
                 {activeEntry.article.sections.map((sec, sIdx) => (
                   <div key={sIdx} className="space-y-3">
-                    <h4 className={`${sec.colorClass} font-bold text-base flex items-center gap-2`}>
+                    <h4 className={`${sec.colorClass} font-bold text-[13px] flex items-center gap-2`}>
                       <span className={`w-2.5 h-2.5 rounded-full ${sec.dotClass}`} />
                       <span>{sec.heading}</span>
                     </h4>
@@ -470,8 +470,17 @@ export default function WhitePaperBlogTab({
                             )}
                           </button>
                         </div>
-                        <pre className="p-4 text-xs font-mono bg-slate-300/80 text-slate-950 overflow-x-auto whitespace-pre-wrap break-words leading-relaxed">
-                          <code>{sec.codeSnippet.code}</code>
+                        <pre className="p-4 text-[10px] font-mono bg-slate-300/80 text-slate-950 overflow-x-auto whitespace-pre-wrap break-words leading-relaxed">
+                          <code>
+                            {sec.codeSnippet.code.split('\n').map((codeLine, lineIdx) => (
+                              <div key={lineIdx} className="flex items-start hover:bg-slate-400/20">
+                                <span className="select-none text-right pr-3 text-slate-500 text-[9px] w-7 shrink-0 opacity-70">
+                                  {lineIdx + 1}
+                                </span>
+                                <span className="flex-1 min-w-0">{codeLine || ' '}</span>
+                              </div>
+                            ))}
+                          </code>
                         </pre>
                       </div>
                     )}
