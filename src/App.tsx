@@ -53,19 +53,19 @@ import {
   UploadCloud
 } from 'lucide-react';
 import { ProjectBlueprint, FlagshipProject, RagCitation, RagStatusResponse, SyntheticDataType, SyntheticVariant } from './types';
-import WhitePaperBlogTab from './components/WhitePaperBlogTab';
-import CodeRepoStructureTab from './components/CodeRepoStructureTab';
-import LearningSectionTab from './components/LearningSectionTab';
-import ProjectTelemetryCharts from './components/ProjectTelemetryCharts';
-import AnnotatedCodePipeline from './components/AnnotatedCodePipeline';
-import RepoRagIngestionPanel from './components/RepoRagIngestionPanel';
-import ProjectSyntheticDatasetPanel from './components/ProjectSyntheticDatasetPanel';
-import GoogleScholarWhitePaper from './components/GoogleScholarWhitePaper';
-import ProjectEconomicsPanel from './components/ProjectEconomicsPanel';
-import TelemetryComparisonModal from './components/TelemetryComparisonModal';
-import MLTrainingSimulatorTab, { SimConfigState, TrainingLogEntry } from './components/MLTrainingSimulatorTab';
-import { buildColabPercentScript, downloadProjectGitZip, downloadProjectNotebook } from './utils/gitRepoBuilder';
-import { computeProjectEconomics, formatRsOnly, formatUsdOnly } from './utils/projectEconomics';
+import WhitePaperBlogTab from './components/PaperBlog';
+import CodeRepoStructureTab from './components/CodeRepo';
+import LearningSectionTab from './components/Learning';
+import ProjectTelemetryCharts from './components/TelemetryCharts';
+import AnnotatedCodePipeline from './components/CodePipeline';
+import RepoRagIngestionPanel from './components/RagIngest';
+import ProjectSyntheticDatasetPanel from './components/SyntheticDataset';
+import GoogleScholarWhitePaper from './components/WhitePaper';
+import ProjectEconomicsPanel from './components/Economics';
+import TelemetryComparisonModal from './components/TelemetryCompare';
+import MLTrainingSimulatorTab, { SimConfigState, TrainingLogEntry } from './components/Simulator';
+import { buildColabPercentScript, downloadProjectGitZip, downloadProjectNotebook } from './utils/repoBuilder';
+import { computeProjectEconomics, formatRsOnly, formatUsdOnly } from './utils/economics';
 import {
   ENCRYPTION_MECHANISM_META,
   LEARNING_RATE_PRESETS,
@@ -80,12 +80,12 @@ import {
   inferBestProgrammingArch,
   inferOptimalEpochs,
   inferProjectDataType
-} from './utils/syntheticDataset';
-import { EXTERNAL_URL_PROJECTS } from './data/importedProjects';
-import { RESEARCH_GRADE_PROJECTS } from './data/researchGradeProjects';
-import { CYBERSECURITY_RESEARCH_PROJECTS } from './data/cybersecurityProjects';
-import { UIDAI_DPI_PROJECTS } from './data/uidaiProjects';
-import { WORLD_SCALE_COMMERCIAL_PROJECTS } from './data/worldScaleCommercialProjects';
+} from './utils/synthetic';
+import { EXTERNAL_URL_PROJECTS } from './data/imported';
+import { RESEARCH_GRADE_PROJECTS } from './data/research';
+import { CYBERSECURITY_RESEARCH_PROJECTS } from './data/cyber';
+import { UIDAI_DPI_PROJECTS } from './data/uidai';
+import { WORLD_SCALE_COMMERCIAL_PROJECTS } from './data/commercial';
 
 const FLAGSHIP_PROJECTS: FlagshipProject[] = [
   {
@@ -2213,7 +2213,7 @@ export default function App() {
         <nav className={`flex-1 py-4 space-y-2 overflow-y-auto ${sidebarCollapsed ? 'px-2 space-y-2.5' : 'px-2.5'}`}>
           <button 
             onClick={() => setActiveTab('showcase')}
-            className={`w-full flex items-center gap-2.5 py-2 rounded-lg text-[12px] font-medium transition-all ${sidebarCollapsed ? 'justify-center px-1 py-2.5' : 'pl-5 pr-2'} ${activeTab === 'showcase' ? 'bg-indigo-900 text-white shadow-2xs font-semibold' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'}`}
+            className={`w-full flex items-center gap-2.5 py-2 rounded-lg text-[12px] font-medium transition-all ${sidebarCollapsed ? 'justify-center px-1 py-2.5' : 'pl-5 pr-2'} ${activeTab === 'showcase' ? 'bg-slate-200/90 text-slate-900 border border-slate-300 shadow-2xs font-semibold' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'}`}
             title="Storyboard"
           >
             <LayoutDashboard className="w-4 h-4 shrink-0" />
@@ -2222,7 +2222,7 @@ export default function App() {
 
           <button 
             onClick={() => setActiveTab('coderepo')}
-            className={`w-full flex items-center gap-2.5 py-2 rounded-lg text-[12px] font-medium transition-all ${sidebarCollapsed ? 'justify-center px-1 py-2.5' : 'pl-5 pr-2'} ${activeTab === 'coderepo' ? 'bg-indigo-900 text-white shadow-2xs font-semibold' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'}`}
+            className={`w-full flex items-center gap-2.5 py-2 rounded-lg text-[12px] font-medium transition-all ${sidebarCollapsed ? 'justify-center px-1 py-2.5' : 'pl-5 pr-2'} ${activeTab === 'coderepo' ? 'bg-slate-200/90 text-slate-900 border border-slate-300 shadow-2xs font-semibold' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'}`}
             title="Code Repo"
           >
             <FolderGit2 className="w-4 h-4 shrink-0" />
@@ -2231,7 +2231,7 @@ export default function App() {
 
           <button 
             onClick={() => setActiveTab('training')}
-            className={`w-full flex items-center gap-2.5 py-2 rounded-lg text-[12px] font-medium transition-all ${sidebarCollapsed ? 'justify-center px-1 py-2.5' : 'pl-5 pr-2'} ${activeTab === 'training' ? 'bg-indigo-900 text-white shadow-2xs font-semibold' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'}`}
+            className={`w-full flex items-center gap-2.5 py-2 rounded-lg text-[12px] font-medium transition-all ${sidebarCollapsed ? 'justify-center px-1 py-2.5' : 'pl-5 pr-2'} ${activeTab === 'training' ? 'bg-slate-200/90 text-slate-900 border border-slate-300 shadow-2xs font-semibold' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'}`}
             title="ML Simulator"
           >
             <LineChart className="w-4 h-4 shrink-0" />
@@ -2240,7 +2240,7 @@ export default function App() {
 
           <button 
             onClick={() => setActiveTab('repository')}
-            className={`w-full flex items-center gap-2.5 py-2 rounded-lg text-[12px] font-medium transition-all ${sidebarCollapsed ? 'justify-center px-1 py-2.5' : 'pl-5 pr-2'} ${activeTab === 'repository' ? 'bg-indigo-900 text-white shadow-2xs font-semibold' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'}`}
+            className={`w-full flex items-center gap-2.5 py-2 rounded-lg text-[12px] font-medium transition-all ${sidebarCollapsed ? 'justify-center px-1 py-2.5' : 'pl-5 pr-2'} ${activeTab === 'repository' ? 'bg-slate-200/90 text-slate-900 border border-slate-300 shadow-2xs font-semibold' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'}`}
             title="ML Case Studies"
           >
             <Database className="w-4 h-4 shrink-0" />
@@ -2249,7 +2249,7 @@ export default function App() {
 
           <button 
             onClick={() => setActiveTab('whitepapers')}
-            className={`w-full flex items-center gap-2.5 py-2 rounded-lg text-[12px] font-medium transition-all ${sidebarCollapsed ? 'justify-center px-1 py-2.5' : 'pl-5 pr-2'} ${activeTab === 'whitepapers' ? 'bg-indigo-900 text-white shadow-2xs font-semibold' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'}`}
+            className={`w-full flex items-center gap-2.5 py-2 rounded-lg text-[12px] font-medium transition-all ${sidebarCollapsed ? 'justify-center px-1 py-2.5' : 'pl-5 pr-2'} ${activeTab === 'whitepapers' ? 'bg-slate-200/90 text-slate-900 border border-slate-300 shadow-2xs font-semibold' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'}`}
             title="White Papers"
           >
             <Newspaper className="w-4 h-4 shrink-0" />
@@ -2258,7 +2258,7 @@ export default function App() {
 
           <button 
             onClick={() => setActiveTab('learning')}
-            className={`w-full flex items-center gap-2.5 py-2 rounded-lg text-[12px] font-medium transition-all ${sidebarCollapsed ? 'justify-center px-1 py-2.5' : 'pl-5 pr-2'} ${activeTab === 'learning' ? 'bg-indigo-900 text-white shadow-2xs font-semibold' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'}`}
+            className={`w-full flex items-center gap-2.5 py-2 rounded-lg text-[12px] font-medium transition-all ${sidebarCollapsed ? 'justify-center px-1 py-2.5' : 'pl-5 pr-2'} ${activeTab === 'learning' ? 'bg-slate-200/90 text-slate-900 border border-slate-300 shadow-2xs font-semibold' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'}`}
             title="Learning"
           >
             <GraduationCap className="w-4 h-4 shrink-0" />
@@ -2278,7 +2278,7 @@ export default function App() {
               }}
               className={`w-full flex items-center justify-between py-2 rounded-lg text-[12px] font-medium transition-all ${sidebarCollapsed ? 'justify-center px-1 py-2.5' : 'pl-5 pr-2'} ${
                 activeTab === 'archives'
-                  ? 'bg-indigo-900 text-white shadow-2xs font-semibold'
+                  ? 'bg-slate-200/90 text-slate-900 border border-slate-300 shadow-2xs font-semibold'
                   : (activeTab === 'builder' || activeTab === 'copilot' || activeTab === 'roadmap')
                     ? 'bg-slate-100 text-slate-900 font-semibold'
                     : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
@@ -2292,7 +2292,7 @@ export default function App() {
               {!sidebarCollapsed && (
                 <span className="flex items-center gap-1 shrink-0">
                   <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded-md ${
-                    activeTab === 'archives' ? 'bg-indigo-800 text-white' : 'bg-slate-200 text-slate-700'
+                    activeTab === 'archives' ? 'bg-slate-300 text-slate-900' : 'bg-slate-200 text-slate-700'
                   }`}>
                     3
                   </span>
@@ -2305,7 +2305,7 @@ export default function App() {
               <div className="pl-2 pr-1 space-y-1.5 pt-1.5 pb-1">
                 <button 
                   onClick={() => setActiveTab('builder')}
-                  className={`w-full flex items-center gap-2 pl-4 pr-1.5 py-1.5 rounded-md text-[11px] font-medium transition-all ${activeTab === 'builder' ? 'bg-indigo-900 text-white shadow-2xs font-semibold' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'}`}
+                  className={`w-full flex items-center gap-2 pl-4 pr-1.5 py-1.5 rounded-md text-[11px] font-medium transition-all ${activeTab === 'builder' ? 'bg-slate-200/90 text-slate-900 border border-slate-300 shadow-2xs font-semibold' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'}`}
                 >
                   <Wand2 className="w-3.5 h-3.5 shrink-0" />
                   <span className="truncate">Project Builder</span>
@@ -2313,7 +2313,7 @@ export default function App() {
 
                 <button 
                   onClick={() => setActiveTab('copilot')}
-                  className={`w-full flex items-center gap-2 pl-4 pr-1.5 py-1.5 rounded-md text-[11px] font-medium transition-all ${activeTab === 'copilot' ? 'bg-indigo-900 text-white shadow-2xs font-semibold' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'}`}
+                  className={`w-full flex items-center gap-2 pl-4 pr-1.5 py-1.5 rounded-md text-[11px] font-medium transition-all ${activeTab === 'copilot' ? 'bg-slate-200/90 text-slate-900 border border-slate-300 shadow-2xs font-semibold' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'}`}
                 >
                   <Bot className="w-3.5 h-3.5 shrink-0" />
                   <span className="truncate">AI ML Copilot</span>
@@ -2321,7 +2321,7 @@ export default function App() {
 
                 <button 
                   onClick={() => setActiveTab('roadmap')}
-                  className={`w-full flex items-center gap-2 pl-4 pr-1.5 py-1.5 rounded-md text-[11px] font-medium transition-all ${activeTab === 'roadmap' ? 'bg-indigo-900 text-white shadow-2xs font-semibold' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'}`}
+                  className={`w-full flex items-center gap-2 pl-4 pr-1.5 py-1.5 rounded-md text-[11px] font-medium transition-all ${activeTab === 'roadmap' ? 'bg-slate-200/90 text-slate-900 border border-slate-300 shadow-2xs font-semibold' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'}`}
                 >
                   <Workflow className="w-3.5 h-3.5 shrink-0" />
                   <span className="truncate">MLOps Roadmap</span>
@@ -2412,16 +2412,16 @@ export default function App() {
                   <div className="flex flex-wrap items-center gap-1.5 shrink-0 self-start md:self-auto">
                     <button
                       onClick={() => setActiveTab('builder')}
-                      className="px-2.5 py-1 bg-indigo-600 text-white font-semibold rounded-lg hover:bg-indigo-500 transition-colors flex items-center gap-1 text-[10.5px] shadow-xs shadow-indigo-600/20 cursor-pointer"
+                      className="px-2.5 py-1 bg-slate-700 text-white font-semibold rounded-lg hover:bg-slate-600 transition-colors flex items-center gap-1 text-[10.5px] shadow-2xs cursor-pointer"
                     >
                       <span>Custom Project</span>
                       <ArrowRight className="w-3 h-3" />
                     </button>
                     <button
                       onClick={() => setActiveTab('training')}
-                      className="px-2.5 py-1 bg-white text-slate-700 font-semibold rounded-lg hover:bg-slate-50 transition-colors flex items-center gap-1 text-[10.5px] border border-slate-300 shadow-xs cursor-pointer"
+                      className="px-2.5 py-1 bg-white text-slate-700 font-semibold rounded-lg hover:bg-slate-100 transition-colors flex items-center gap-1 text-[10.5px] border border-slate-300 shadow-2xs cursor-pointer"
                     >
-                      <Play className="w-3 h-3 text-indigo-600" />
+                      <Play className="w-3 h-3 text-slate-600" />
                       <span>Training Sandbox</span>
                     </button>
                   </div>
@@ -2464,7 +2464,7 @@ export default function App() {
                           }}
                           className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all duration-200 ${
                             repoFilter === lvl && !(lvl === 'All' && starredOnlyFilter)
-                              ? 'bg-blue-900 text-white shadow-xs' 
+                              ? 'bg-slate-700 text-white shadow-2xs' 
                               : 'bg-slate-200 hover:bg-slate-300 text-slate-800 border border-slate-300'
                           }`}
                         >
@@ -2477,12 +2477,12 @@ export default function App() {
                         onClick={() => setStarredOnlyFilter(prev => !prev)}
                         className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all duration-200 flex items-center gap-1.5 border ${
                           starredOnlyFilter
-                            ? 'bg-amber-500 text-white border-amber-600 shadow-xs'
-                            : 'bg-amber-50 hover:bg-amber-100 text-amber-900 border-amber-300'
+                            ? 'bg-slate-700 text-white border-slate-700 shadow-2xs'
+                            : 'bg-white hover:bg-slate-100 text-slate-700 border-slate-300'
                         }`}
                         title="Filter projects starred & pinned to Storyboard"
                       >
-                        <Star className={`w-3.5 h-3.5 ${starredOnlyFilter ? 'fill-white text-white' : 'fill-amber-400 text-amber-500'}`} />
+                        <Star className={`w-3.5 h-3.5 ${starredOnlyFilter ? 'fill-amber-300 text-amber-300' : 'fill-amber-300 text-amber-500'}`} />
                         <span>Pinned to Storyboard ({starredRepoIds.length})</span>
                       </button>
                     </div>
@@ -2547,7 +2547,7 @@ export default function App() {
                               <button
                                 type="button"
                                 onClick={() => setShowCompareModal(true)}
-                                className="ml-1 px-2 py-0.5 rounded bg-indigo-900 hover:bg-indigo-800 text-white text-[11px] font-semibold transition-colors cursor-pointer"
+                                className="ml-1 px-2 py-0.5 rounded bg-slate-700 hover:bg-slate-600 text-white text-[11px] font-semibold transition-colors cursor-pointer"
                               >
                                 Compare Split View
                               </button>
@@ -2570,7 +2570,7 @@ export default function App() {
                               setStarredOnlyFilter(false);
                               setRepoSearch('');
                             }}
-                            className="px-3 py-1.5 rounded-lg bg-blue-900 hover:bg-blue-800 text-white text-xs font-semibold transition-colors"
+                            className="px-3 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-white text-xs font-semibold transition-colors"
                           >
                             Show All {ALL_REPOSITORY_PROJECTS.length} Projects
                           </button>
@@ -2624,10 +2624,10 @@ export default function App() {
                               title={isCompared ? `Selected as Compare ${compareIdx === 0 ? 'A' : 'B'} (click to deselect)` : 'Select to compare telemetry side-by-side'}
                               className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-lg border text-[11px] font-sans font-semibold transition-all cursor-pointer ${
                                 compareIdx === 0
-                                  ? 'bg-indigo-900 text-white border-indigo-900 shadow-2xs'
+                                  ? 'bg-slate-700 text-white border-slate-700 shadow-2xs'
                                   : compareIdx === 1
-                                  ? 'bg-emerald-800 text-white border-emerald-800 shadow-2xs'
-                                  : 'bg-white hover:bg-indigo-50 text-slate-700 hover:text-indigo-900 border-slate-300'
+                                  ? 'bg-slate-600 text-white border-slate-600 shadow-2xs'
+                                  : 'bg-white hover:bg-slate-100 text-slate-700 hover:text-slate-900 border-slate-300'
                               }`}
                             >
                               <span
@@ -2651,8 +2651,8 @@ export default function App() {
                               title={isStarred ? 'Pinned to Storyboard (Click to unstar)' : 'Star to pin to Storyboard'}
                               className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-lg border text-[11px] font-sans font-semibold transition-all ${
                                 isStarred
-                                  ? 'bg-amber-50 hover:bg-amber-100 text-amber-900 border-amber-300 shadow-2xs'
-                                  : 'bg-white hover:bg-amber-50 text-slate-600 hover:text-amber-800 border-slate-300'
+                                  ? 'bg-slate-200 hover:bg-slate-300 text-slate-800 border-slate-300 shadow-2xs'
+                                  : 'bg-white hover:bg-slate-100 text-slate-600 hover:text-slate-900 border-slate-300'
                               }`}
                             >
                               <Star className={`w-3.5 h-3.5 ${isStarred ? 'fill-amber-400 text-amber-500' : 'text-slate-400'}`} />
@@ -2715,9 +2715,9 @@ export default function App() {
                               e.stopPropagation();
                               setWhitePaperModalProject(proj);
                             }}
-                            className="px-3 py-1.5 bg-indigo-100 hover:bg-indigo-200 text-indigo-900 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-colors border border-indigo-300"
+                            className="px-3 py-1.5 bg-white hover:bg-slate-200 text-slate-800 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-colors border border-slate-300"
                           >
-                            <BookOpen className="w-3.5 h-3.5" />
+                            <BookOpen className="w-3.5 h-3.5 text-slate-600" />
                             <span>White Paper</span>
                           </button>
                           <button
@@ -2726,7 +2726,7 @@ export default function App() {
                               e.stopPropagation();
                               handleViewRepoSpecs(proj);
                             }}
-                            className="px-3 py-1.5 bg-blue-900 hover:bg-blue-800 text-white rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer shadow-2xs"
+                            className="px-3 py-1.5 bg-slate-700 hover:bg-slate-600 text-white rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer shadow-2xs"
                           >
                             <span>View Specs &amp; Code</span>
                             <ArrowRight className="w-3.5 h-3.5" />
@@ -2812,9 +2812,9 @@ export default function App() {
                             type="button"
                             disabled={!compareProjectA || !compareProjectB}
                             onClick={() => setShowCompareModal(true)}
-                            className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-colors shadow-xs ${
+                            className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-colors shadow-2xs ${
                               compareProjectA && compareProjectB
-                                ? 'bg-indigo-900 hover:bg-indigo-800 text-white cursor-pointer'
+                                ? 'bg-slate-700 hover:bg-slate-600 text-white cursor-pointer'
                                 : 'bg-slate-200 text-slate-500 cursor-not-allowed'
                             }`}
                           >
@@ -2857,10 +2857,10 @@ export default function App() {
                       <button
                         type="button"
                         onClick={() => toggleStarRepoProject(selectedRepoProject.id)}
-                        className={`px-2 py-1 rounded-md text-[10px] font-semibold flex items-center gap-1 transition-colors border shadow-xs cursor-pointer ${
+                        className={`px-2 py-1 rounded-md text-[10px] font-semibold flex items-center gap-1 transition-colors border shadow-2xs cursor-pointer ${
                           starredRepoIds.includes(selectedRepoProject.id)
-                            ? 'bg-amber-50 hover:bg-amber-100 text-amber-900 border-amber-300'
-                            : 'bg-white hover:bg-amber-50 text-slate-800 border-slate-300'
+                            ? 'bg-slate-200 hover:bg-slate-300 text-slate-800 border-slate-300'
+                            : 'bg-white hover:bg-slate-100 text-slate-800 border-slate-300'
                         }`}
                       >
                         <Star
@@ -2881,17 +2881,17 @@ export default function App() {
                           setCodeRepoTargetProjectId(selectedRepoProject.id);
                           setActiveTab('coderepo');
                         }}
-                        className="px-2 py-1 bg-slate-200 hover:bg-slate-300 text-slate-900 border border-slate-300 rounded-md text-[10px] font-semibold flex items-center gap-1 transition-colors shadow-xs cursor-pointer"
+                        className="px-2 py-1 bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 rounded-md text-[10px] font-semibold flex items-center gap-1 transition-colors shadow-2xs cursor-pointer"
                       >
-                        <FolderGit2 className="w-3 h-3 text-blue-900" />
+                        <FolderGit2 className="w-3 h-3 text-slate-600" />
                         <span>Code Repository &amp; Colab / Jupyter Studio</span>
                       </button>
                       <button
                         type="button"
                         onClick={() => downloadProjectNotebook(selectedRepoProject)}
-                        className="px-2 py-1 bg-amber-600 hover:bg-amber-500 text-white rounded-md text-[10px] font-semibold flex items-center gap-1 transition-colors shadow-xs cursor-pointer"
+                        className="px-2 py-1 bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 rounded-md text-[10px] font-semibold flex items-center gap-1 transition-colors shadow-2xs cursor-pointer"
                       >
-                        <BookOpen className="w-3 h-3" />
+                        <BookOpen className="w-3 h-3 text-slate-600" />
                         <span>Download .ipynb (Colab / Jupyter)</span>
                       </button>
                       <button
@@ -2901,26 +2901,26 @@ export default function App() {
                           setPushGitTriggerToken((n) => n + 1);
                           setActiveTab('coderepo');
                         }}
-                        className="px-2 py-1 bg-indigo-900 hover:bg-indigo-800 text-white rounded-md text-[10px] font-semibold flex items-center gap-1 transition-colors shadow-xs cursor-pointer"
+                        className="px-2 py-1 bg-slate-700 hover:bg-slate-600 text-white rounded-md text-[10px] font-semibold flex items-center gap-1 transition-colors shadow-2xs cursor-pointer"
                         title="Push this project's documentation, code & details as a dedicated directory in Git"
                       >
-                        <UploadCloud className="w-3 h-3 text-emerald-300" />
+                        <UploadCloud className="w-3 h-3 text-slate-300" />
                         <span>Push to Git ({selectedRepoProject.id}/)</span>
                       </button>
                       <button 
                         onClick={async () => {
                           await downloadProjectGitZip(selectedRepoProject);
                         }}
-                        className="px-2 py-1 bg-emerald-700 hover:bg-emerald-600 text-white rounded-md text-[10px] font-semibold flex items-center gap-1 transition-colors shadow-xs cursor-pointer"
+                        className="px-2 py-1 bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 rounded-md text-[10px] font-semibold flex items-center gap-1 transition-colors shadow-2xs cursor-pointer"
                       >
-                        <Download className="w-3 h-3" />
+                        <Download className="w-3 h-3 text-slate-600" />
                         <span>Download Directory (.zip)</span>
                       </button>
                       <button 
                         onClick={() => setWhitePaperModalProject(selectedRepoProject)}
-                        className="px-2 py-1 bg-indigo-600 hover:bg-indigo-500 text-white rounded-md text-[10px] font-semibold flex items-center gap-1 transition-colors shadow-xs cursor-pointer"
+                        className="px-2 py-1 bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 rounded-md text-[10px] font-semibold flex items-center gap-1 transition-colors shadow-2xs cursor-pointer"
                       >
-                        <BookOpen className="w-3 h-3" />
+                        <BookOpen className="w-3 h-3 text-slate-600" />
                         <span>Read Full Technical White Paper</span>
                       </button>
                     </div>
@@ -3005,13 +3005,13 @@ export default function App() {
                     onClick={() => setStoryboardTab('projects')}
                     className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
                       storyboardTab === 'projects'
-                        ? 'bg-indigo-900 text-white shadow-2xs'
+                        ? 'bg-slate-700 text-white shadow-2xs'
                         : 'text-slate-700 hover:text-slate-900 hover:bg-slate-100'
                     }`}
                   >
                     <LayoutDashboard className="w-3.5 h-3.5" />
                     <span>1. Projects (Pinned Only)</span>
-                    <span className={`text-[10px] font-mono px-1.5 py-0.2 rounded-full ${storyboardTab === 'projects' ? 'bg-indigo-800 text-white' : 'bg-slate-200 text-slate-800'}`}>
+                    <span className={`text-[10px] font-mono px-1.5 py-0.2 rounded-full ${storyboardTab === 'projects' ? 'bg-slate-600 text-white' : 'bg-slate-200 text-slate-800'}`}>
                       {researchProjects.length}
                     </span>
                   </button>
@@ -3021,11 +3021,11 @@ export default function App() {
                     onClick={() => setStoryboardTab('specifications')}
                     className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
                       storyboardTab === 'specifications'
-                        ? 'bg-indigo-900 text-white shadow-2xs'
+                        ? 'bg-slate-700 text-white shadow-2xs'
                         : 'text-slate-700 hover:text-slate-900 hover:bg-slate-100'
                     }`}
                   >
-                    <Sliders className="w-3.5 h-3.5 text-blue-900" />
+                    <Sliders className={`w-3.5 h-3.5 ${storyboardTab === 'specifications' ? 'text-white' : 'text-slate-600'}`} />
                     <span>2. Specification</span>
                   </button>
 
@@ -3034,11 +3034,11 @@ export default function App() {
                     onClick={() => setStoryboardTab('technical_paper')}
                     className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
                       storyboardTab === 'technical_paper'
-                        ? 'bg-indigo-900 text-white shadow-2xs'
+                        ? 'bg-slate-700 text-white shadow-2xs'
                         : 'text-slate-700 hover:text-slate-900 hover:bg-slate-100'
                     }`}
                   >
-                    <FileText className="w-3.5 h-3.5 text-indigo-700" />
+                    <FileText className={`w-3.5 h-3.5 ${storyboardTab === 'technical_paper' ? 'text-white' : 'text-slate-600'}`} />
                     <span>3. Technical Paper</span>
                   </button>
 
@@ -3047,11 +3047,11 @@ export default function App() {
                     onClick={() => setStoryboardTab('code')}
                     className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
                       storyboardTab === 'code'
-                        ? 'bg-indigo-900 text-white shadow-2xs'
+                        ? 'bg-slate-700 text-white shadow-2xs'
                         : 'text-slate-700 hover:text-slate-900 hover:bg-slate-100'
                     }`}
                   >
-                    <Code2 className="w-3.5 h-3.5 text-emerald-700" />
+                    <Code2 className={`w-3.5 h-3.5 ${storyboardTab === 'code' ? 'text-white' : 'text-slate-600'}`} />
                     <span>4. Code</span>
                   </button>
                 </div>
@@ -3093,7 +3093,7 @@ export default function App() {
                       <button
                         type="button"
                         onClick={() => setActiveTab('repository')}
-                        className="px-3.5 py-2 bg-indigo-600 hover:bg-indigo-500 text-white font-semibold rounded-lg text-xs inline-flex items-center gap-1.5 transition-colors shadow-2xs cursor-pointer"
+                        className="px-3.5 py-2 bg-slate-700 hover:bg-slate-600 text-white font-semibold rounded-lg text-xs inline-flex items-center gap-1.5 transition-colors shadow-2xs cursor-pointer"
                       >
                         <Database className="w-3.5 h-3.5" />
                         <span>Browse ML Case Studies</span>
@@ -3122,9 +3122,9 @@ export default function App() {
                                       toggleStarRepoProject(proj.id);
                                     }}
                                     title="Unstar to remove from Storyboard"
-                                    className="inline-flex items-center gap-1 px-1.5 py-0.2 rounded bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 text-[10.5px] font-sans font-semibold transition-colors cursor-pointer"
+                                    className="inline-flex items-center gap-1 px-1.5 py-0.2 rounded bg-slate-200 hover:bg-slate-300 text-slate-800 border border-slate-300 text-[10.5px] font-sans font-semibold transition-colors cursor-pointer"
                                   >
-                                    <Star className="w-3 h-3 fill-amber-400 text-amber-500" />
+                                    <Star className="w-3 h-3 fill-slate-500 text-slate-600" />
                                     <span>Pinned</span>
                                   </button>
                                 </div>
@@ -3185,9 +3185,9 @@ export default function App() {
                                     e.stopPropagation();
                                     handleViewStoryboardWhitePaper(proj);
                                   }}
-                                  className="px-2 py-1 bg-indigo-100 hover:bg-indigo-200 text-indigo-900 rounded-md text-[11px] font-semibold flex items-center gap-1 transition-colors border border-indigo-300 cursor-pointer"
+                                  className="px-2 py-1 bg-white hover:bg-slate-200 text-slate-800 rounded-md text-[11px] font-semibold flex items-center gap-1 transition-colors border border-slate-300 cursor-pointer"
                                 >
-                                  <BookOpen className="w-3 h-3" />
+                                  <BookOpen className="w-3 h-3 text-slate-600" />
                                   <span>Technical Paper</span>
                                 </button>
                                 <button
@@ -3198,7 +3198,7 @@ export default function App() {
                                   }}
                                   className="px-2 py-1 bg-slate-200 hover:bg-slate-300 text-slate-800 rounded-md text-[11px] font-semibold flex items-center gap-1 transition-colors border border-slate-300 cursor-pointer"
                                 >
-                                  <Code2 className="w-3 h-3 text-blue-900" />
+                                  <Code2 className="w-3 h-3 text-slate-600" />
                                   <span>Code</span>
                                 </button>
                                 <button
@@ -3207,7 +3207,7 @@ export default function App() {
                                     e.stopPropagation();
                                     handleViewStoryboardSpecs(proj);
                                   }}
-                                  className="px-2.5 py-1 bg-blue-900 hover:bg-blue-800 text-white rounded-md text-[11px] font-semibold flex items-center gap-1 transition-colors cursor-pointer shadow-2xs"
+                                  className="px-2.5 py-1 bg-slate-700 hover:bg-slate-600 text-white rounded-md text-[11px] font-semibold flex items-center gap-1 transition-colors cursor-pointer shadow-2xs"
                                 >
                                   <span>View Specs</span>
                                   <ArrowRight className="w-3 h-3" />
@@ -3239,7 +3239,7 @@ export default function App() {
                       <button
                         type="button"
                         onClick={() => setStoryboardTab('projects')}
-                        className="px-4 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white font-semibold rounded-xl text-xs inline-flex items-center gap-2 transition-colors shadow-sm cursor-pointer"
+                        className="px-4 py-2.5 bg-slate-700 hover:bg-slate-600 text-white font-semibold rounded-xl text-xs inline-flex items-center gap-2 transition-colors shadow-sm cursor-pointer"
                       >
                         <LayoutDashboard className="w-4 h-4" />
                         <span>Go to Projects Tab</span>
@@ -3271,10 +3271,10 @@ export default function App() {
                               setPushGitTriggerToken((n) => n + 1);
                               setActiveTab('coderepo');
                             }}
-                            className="px-2.5 py-1 bg-indigo-900 hover:bg-indigo-800 text-white rounded-md text-xs font-semibold flex items-center gap-1 transition-colors shadow-2xs cursor-pointer"
+                            className="px-2.5 py-1 bg-slate-700 hover:bg-slate-600 text-white rounded-md text-xs font-semibold flex items-center gap-1 transition-colors shadow-2xs cursor-pointer"
                             title="Push this project's documentation, code & details as a dedicated directory in Git"
                           >
-                            <UploadCloud className="w-3.5 h-3.5 text-emerald-300" />
+                            <UploadCloud className="w-3.5 h-3.5 text-slate-200" />
                             <span>Push to Git</span>
                           </button>
                           <button 
@@ -3282,9 +3282,9 @@ export default function App() {
                             onClick={async () => {
                               await downloadProjectGitZip(activeStoryboardProject);
                             }}
-                            className="px-2.5 py-1 bg-emerald-700 hover:bg-emerald-600 text-white rounded-md text-xs font-semibold flex items-center gap-1 transition-colors shadow-2xs cursor-pointer"
+                            className="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 rounded-md text-xs font-semibold flex items-center gap-1 transition-colors shadow-2xs cursor-pointer"
                           >
-                            <Download className="w-3.5 h-3.5" />
+                            <Download className="w-3.5 h-3.5 text-slate-600" />
                             <span>Download (.zip)</span>
                           </button>
                         </div>
@@ -3363,7 +3363,7 @@ export default function App() {
                       <button
                         type="button"
                         onClick={() => setStoryboardTab('projects')}
-                        className="px-3.5 py-2 bg-indigo-600 hover:bg-indigo-500 text-white font-semibold rounded-lg text-xs inline-flex items-center gap-1.5 transition-colors shadow-2xs cursor-pointer"
+                        className="px-3.5 py-2 bg-slate-700 hover:bg-slate-600 text-white font-semibold rounded-lg text-xs inline-flex items-center gap-1.5 transition-colors shadow-2xs cursor-pointer"
                       >
                         <LayoutDashboard className="w-3.5 h-3.5" />
                         <span>Go to Projects Tab</span>
@@ -3401,7 +3401,7 @@ export default function App() {
                       <button
                         type="button"
                         onClick={() => setStoryboardTab('projects')}
-                        className="px-3.5 py-2 bg-indigo-600 hover:bg-indigo-500 text-white font-semibold rounded-lg text-xs inline-flex items-center gap-1.5 transition-colors shadow-2xs cursor-pointer"
+                        className="px-3.5 py-2 bg-slate-700 hover:bg-slate-600 text-white font-semibold rounded-lg text-xs inline-flex items-center gap-1.5 transition-colors shadow-2xs cursor-pointer"
                       >
                         <LayoutDashboard className="w-3.5 h-3.5" />
                         <span>Go to Projects Tab</span>
@@ -3423,9 +3423,9 @@ export default function App() {
                               setCodeRepoTargetProjectId(activeStoryboardProject.id);
                               setActiveTab('coderepo');
                             }}
-                            className="px-2.5 py-1 bg-indigo-900 hover:bg-indigo-800 text-white rounded-md text-[11px] font-semibold flex items-center gap-1 transition-colors cursor-pointer shadow-2xs"
+                            className="px-2.5 py-1 bg-slate-700 hover:bg-slate-600 text-white rounded-md text-[11px] font-semibold flex items-center gap-1 transition-colors cursor-pointer shadow-2xs"
                           >
-                            <FolderGit2 className="w-3 h-3 text-blue-300" />
+                            <FolderGit2 className="w-3 h-3 text-slate-200" />
                             <span>Live Code Editor (RO/RW)</span>
                           </button>
                           <button
@@ -3435,18 +3435,18 @@ export default function App() {
                               setPushGitTriggerToken((n) => n + 1);
                               setActiveTab('coderepo');
                             }}
-                            className="px-2.5 py-1 bg-emerald-800 hover:bg-emerald-700 text-white rounded-md text-[11px] font-semibold flex items-center gap-1 transition-colors cursor-pointer shadow-2xs"
+                            className="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 rounded-md text-[11px] font-semibold flex items-center gap-1 transition-colors cursor-pointer shadow-2xs"
                             title="Push this project's code & documentation as a separate Git directory"
                           >
-                            <UploadCloud className="w-3 h-3 text-emerald-300" />
+                            <UploadCloud className="w-3 h-3 text-slate-600" />
                             <span>Push to Git ({activeStoryboardProject.id}/)</span>
                           </button>
                           <button
                             type="button"
                             onClick={() => downloadProjectNotebook(activeStoryboardProject)}
-                            className="px-2.5 py-1 bg-amber-600 hover:bg-amber-500 text-white rounded-md text-[11px] font-semibold flex items-center gap-1 transition-colors cursor-pointer shadow-2xs"
+                            className="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 rounded-md text-[11px] font-semibold flex items-center gap-1 transition-colors cursor-pointer shadow-2xs"
                           >
-                            <BookOpen className="w-3 h-3" />
+                            <BookOpen className="w-3 h-3 text-slate-600" />
                             <span>Download .ipynb</span>
                           </button>
                           <button 
@@ -3565,7 +3565,7 @@ export default function App() {
                     <button 
                       type="submit"
                       disabled={isGenerating}
-                      className="w-full py-3 bg-blue-900 hover:bg-blue-800 disabled:opacity-50 text-white font-semibold rounded-xl transition-all shadow-md flex items-center justify-center gap-2 text-sm mt-6"
+                      className="w-full py-3 bg-slate-700 hover:bg-slate-600 disabled:opacity-50 text-white font-semibold rounded-xl transition-all shadow-md flex items-center justify-center gap-2 text-sm mt-6"
                     >
                       {isGenerating ? (
                         <>
@@ -3617,7 +3617,7 @@ export default function App() {
                         </div>
                         <button 
                           onClick={() => setShowBuilderWhitePaper(true)}
-                          className="px-4 py-2.5 bg-blue-900 hover:bg-blue-800 text-white rounded-xl text-xs font-semibold flex items-center gap-2 shrink-0 transition-colors shadow-sm"
+                          className="px-4 py-2.5 bg-slate-700 hover:bg-slate-600 text-white rounded-xl text-xs font-semibold flex items-center gap-2 shrink-0 transition-colors shadow-sm"
                         >
                           <BookOpen className="w-4 h-4" />
                           <span>View White Paper</span>
@@ -3855,7 +3855,7 @@ export default function App() {
                   <button 
                     type="submit"
                     disabled={isChatLoading || !chatInput.trim()}
-                    className="px-6 py-2.5 bg-blue-900 hover:bg-blue-800 disabled:opacity-50 text-white font-semibold rounded-xl text-sm transition-colors shadow-xs"
+                    className="px-6 py-2.5 bg-slate-700 hover:bg-slate-600 disabled:opacity-50 text-white font-semibold rounded-xl text-sm transition-colors shadow-xs"
                   >
                     Send
                   </button>

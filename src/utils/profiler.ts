@@ -1,4 +1,4 @@
-import { ParsedRealRecord, RealDatasetParseResult } from './realDataInference';
+import { ParsedRealRecord, RealDatasetParseResult } from './inference';
 
 export interface FeatureProfileReport {
   feature: string;

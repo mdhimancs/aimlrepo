@@ -1,5 +1,5 @@
-import { ParsedRealRecord, RealDatasetParseResult } from './realDataInference';
-import { detectTargetColumn } from './datasetProfiler';
+import { ParsedRealRecord, RealDatasetParseResult } from './inference';
+import { detectTargetColumn } from './profiler';
 
 export interface BoostedStump {
   featureIdx: number;

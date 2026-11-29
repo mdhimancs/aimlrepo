@@ -1,6 +1,6 @@
 import JSZip from 'jszip';
 import { FlagshipProject } from '../types';
-import { computeProjectEconomics, formatInrExact } from './projectEconomics';
+import { computeProjectEconomics, formatInrExact } from './economics';
 
 export interface RepoFile {
   path: string;
@@ -11,13 +11,19 @@ export interface RepoFile {
   content: string;
 }
 
+const SLUG_STOP_WORDS = new Set([
+  'a', 'an', 'and', 'as', 'at', 'by', 'for', 'from', 'in', 'into',
+  'of', 'on', 'or', 'over', 'the', 'to', 'under', 'using', 'via', 'with'
+]);
+
 function cleanFileSlug(title: string): string {
-  return title
+  const words = title
     .toLowerCase()
     .replace(/^\d+\.\s*/, '')
-    .replace(/[^a-z0-9]+/g, '_')
-    .replace(/^_+|_+$/g, '')
-    .slice(0, 36);
+    .split(/[^a-z0-9]+/)
+    .filter((w) => w.length > 0 && !SLUG_STOP_WORDS.has(w));
+  const important = (words.length > 0 ? words : ['step']).slice(0, 3);
+  return important.join('_').slice(0, 24).replace(/^_+|_+$/g, '');
 }
 
 function toNbLines(text: string): string[] {

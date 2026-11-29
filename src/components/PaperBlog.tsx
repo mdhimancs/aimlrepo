@@ -12,7 +12,7 @@ import {
   ExternalLink
 } from 'lucide-react';
 import { FlagshipProject, BlogArticle } from '../types';
-import GoogleScholarWhitePaper from './GoogleScholarWhitePaper';
+import GoogleScholarWhitePaper from './WhitePaper';
 
 const ENGINEERING_BLOG_POSTS: BlogArticle[] = [
   {
@@ -326,7 +326,7 @@ export default function WhitePaperBlogTab({
                 onClick={() => setFilterMode(mode)}
                 className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all duration-200 ${
                   filterMode === mode
-                    ? 'bg-blue-900 text-white shadow-xs'
+                    ? 'bg-slate-700 text-white shadow-xs'
                     : 'bg-slate-200 hover:bg-slate-300 text-slate-800 border border-slate-300'
                 }`}
               >

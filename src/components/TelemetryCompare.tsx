@@ -9,7 +9,7 @@ import {
   X
 } from 'lucide-react';
 import { FlagshipProject } from '../types';
-import ProjectTelemetryCharts from './ProjectTelemetryCharts';
+import ProjectTelemetryCharts from './TelemetryCharts';
 import { CHART_COLORS, CHART_FONTS } from '../utils/chartTheme';
 
 interface TelemetryComparisonModalProps {
@@ -202,7 +202,7 @@ export default function TelemetryComparisonModal({
                   onClick={() => setSectionFilter(tab.id)}
                   className={`px-2.5 py-1 rounded-md transition-colors cursor-pointer ${
                     sectionFilter === tab.id
-                      ? 'bg-indigo-900 text-white shadow-xs'
+                      ? 'bg-slate-700 text-white shadow-xs'
                       : 'text-slate-700 hover:text-slate-900'
                   }`}
                 >
@@ -216,7 +216,7 @@ export default function TelemetryComparisonModal({
               onClick={() => setShowOverlayStrip((v) => !v)}
               className={`px-2.5 py-1.5 rounded-lg border text-[11px] font-semibold flex items-center gap-1.5 transition-colors cursor-pointer ${
                 showOverlayStrip
-                  ? 'bg-blue-50 text-blue-900 border-blue-300'
+                  ? 'bg-slate-200 text-slate-900 border-slate-400'
                   : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-100'
               }`}
             >
@@ -229,7 +229,7 @@ export default function TelemetryComparisonModal({
               onClick={() => setSyncScroll((v) => !v)}
               className={`px-2.5 py-1.5 rounded-lg border text-[11px] font-semibold flex items-center gap-1.5 transition-colors cursor-pointer ${
                 syncScroll
-                  ? 'bg-emerald-50 text-emerald-900 border-emerald-300'
+                  ? 'bg-slate-200 text-slate-900 border-slate-400'
                   : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-100'
               }`}
               title="Synchronize vertical scrolling between Left and Right telemetry panes"

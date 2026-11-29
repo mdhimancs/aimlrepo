@@ -35,7 +35,7 @@ import {
   buildColabPercentScript,
   buildMonorepoBundle,
   generateGitPushCommands
-} from '../utils/gitRepoBuilder';
+} from '../utils/repoBuilder';
 
 interface CodeRepoStructureTabProps {
   flagshipProjects: FlagshipProject[];
@@ -435,45 +435,45 @@ export default function CodeRepoStructureTab({
           <div className="flex flex-wrap items-center gap-1.5">
             <button
               onClick={() => handleOpenPushModal()}
-              className="px-2.5 py-1 bg-indigo-900 hover:bg-indigo-800 text-white rounded-md text-[10px] font-semibold flex items-center gap-1 transition-colors shadow-xs cursor-pointer"
+              className="px-2.5 py-1 bg-slate-700 hover:bg-slate-600 text-white rounded-md text-[10px] font-semibold flex items-center gap-1 transition-colors shadow-xs cursor-pointer"
               title="Push this project's documentation, code, and details as a dedicated directory in Git"
             >
-              <UploadCloud className="w-3 h-3 text-emerald-300" />
+              <UploadCloud className="w-3 h-3 text-slate-200" />
               <span>Push to Git ({activeProject.id}/)</span>
             </button>
 
             <button
               onClick={() => downloadProjectNotebook(activeProject)}
-              className="px-2 py-1 bg-amber-600 hover:bg-amber-500 text-white rounded-md text-[10px] font-semibold flex items-center gap-1 transition-colors shadow-xs cursor-pointer"
+              className="px-2 py-1 bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 rounded-md text-[10px] font-semibold flex items-center gap-1 transition-colors shadow-xs cursor-pointer"
               title="Download .ipynb notebook ready to upload directly to Google Colab or Jupyter"
             >
-              <BookOpen className="w-3 h-3" />
+              <BookOpen className="w-3 h-3 text-slate-600" />
               <span>Download .ipynb (Colab / Jupyter)</span>
             </button>
 
             <button
               onClick={handleDownloadZip}
               disabled={isDownloadingZip}
-              className="px-2 py-1 bg-emerald-700 hover:bg-emerald-600 disabled:opacity-60 text-white rounded-md text-[10px] font-semibold flex items-center gap-1 transition-colors shadow-xs cursor-pointer"
+              className="px-2 py-1 bg-slate-100 hover:bg-slate-200 disabled:opacity-60 text-slate-800 border border-slate-300 rounded-md text-[10px] font-semibold flex items-center gap-1 transition-colors shadow-xs cursor-pointer"
             >
-              <Download className="w-3 h-3" />
+              <Download className="w-3 h-3 text-slate-600" />
               <span>{isDownloadingZip ? 'Packaging ZIP...' : 'Download Directory (.zip)'}</span>
             </button>
 
             <button
               onClick={() => setSelectedFilePath('.vscode/launch.json')}
-              className="px-2 py-1 bg-sky-800 hover:bg-sky-700 text-white rounded-md text-[10px] font-semibold flex items-center gap-1 transition-colors shadow-xs cursor-pointer"
+              className="px-2 py-1 bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 rounded-md text-[10px] font-semibold flex items-center gap-1 transition-colors shadow-xs cursor-pointer"
               title="View VS Code F5 debugger and launch configurations"
             >
-              <Terminal className="w-3 h-3 text-sky-200" />
+              <Terminal className="w-3 h-3 text-slate-600" />
               <span>VS Code (F5 Launch &amp; Tasks)</span>
             </button>
 
             <button
               onClick={() => setShowGitModal(true)}
-              className="px-2 py-1 bg-blue-900 hover:bg-blue-800 text-white rounded-md text-[10px] font-semibold flex items-center gap-1 transition-colors shadow-xs cursor-pointer"
+              className="px-2 py-1 bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 rounded-md text-[10px] font-semibold flex items-center gap-1 transition-colors shadow-xs cursor-pointer"
             >
-              <GitBranch className="w-3 h-3 text-emerald-300" />
+              <GitBranch className="w-3 h-3 text-slate-600" />
               <span>VS Code &amp; GitHub Guide</span>
             </button>
 
@@ -488,7 +488,7 @@ export default function CodeRepoStructureTab({
                 </>
               ) : (
                 <>
-                  <Terminal className="w-3 h-3 text-indigo-700" />
+                  <Terminal className="w-3 h-3 text-slate-600" />
                   <span>Copy Push Commands</span>
                 </>
               )}
@@ -648,7 +648,7 @@ export default function CodeRepoStructureTab({
                                   onClick={() => setSelectedFilePath(file.path)}
                                   className={`w-full flex items-center gap-1.5 px-2 py-1 rounded-md text-left transition-colors ${
                                     isSelected
-                                      ? 'bg-blue-900 text-white font-bold shadow-xs'
+                                      ? 'bg-slate-700 text-white font-bold shadow-xs'
                                       : 'text-slate-700 hover:bg-slate-200'
                                   }`}
                                 >
@@ -657,7 +657,7 @@ export default function CodeRepoStructureTab({
                                   </span>
                                   <FileCode
                                     className={`w-3 h-3 shrink-0 ${
-                                      isSelected ? 'text-white' : 'text-blue-900'
+                                      isSelected ? 'text-white' : 'text-slate-600'
                                     }`}
                                   />
                                   <span className="truncate">{file.name}</span>
@@ -685,7 +685,7 @@ export default function CodeRepoStructureTab({
                             onClick={() => setSelectedFilePath(file.path)}
                             className={`w-full flex items-center gap-1.5 px-2 py-1 rounded-md text-left transition-colors ${
                               isSelected
-                                ? 'bg-blue-900 text-white font-bold shadow-xs'
+                                ? 'bg-slate-700 text-white font-bold shadow-xs'
                                 : 'text-slate-700 hover:bg-slate-200'
                             }`}
                           >
@@ -694,7 +694,7 @@ export default function CodeRepoStructureTab({
                             </span>
                             <FileText
                               className={`w-3 h-3 shrink-0 ${
-                                isSelected ? 'text-white' : 'text-emerald-900'
+                                isSelected ? 'text-white' : 'text-slate-600'
                               }`}
                             />
                             <span className="truncate">{file.name}</span>
@@ -742,7 +742,7 @@ export default function CodeRepoStructureTab({
                           onClick={() => setNotebookViewMode('cells')}
                           className={`px-2 py-0.5 rounded transition-colors cursor-pointer ${
                             notebookViewMode === 'cells'
-                              ? 'bg-amber-600 text-white shadow-2xs'
+                              ? 'bg-slate-700 text-white shadow-2xs'
                               : 'text-slate-700 hover:text-slate-900'
                           }`}
                         >
@@ -753,7 +753,7 @@ export default function CodeRepoStructureTab({
                           onClick={() => setNotebookViewMode('json')}
                           className={`px-2 py-0.5 rounded transition-colors cursor-pointer ${
                             notebookViewMode === 'json'
-                              ? 'bg-blue-900 text-white shadow-2xs'
+                              ? 'bg-slate-700 text-white shadow-2xs'
                               : 'text-slate-700 hover:text-slate-900'
                           }`}
                         >
@@ -766,7 +766,7 @@ export default function CodeRepoStructureTab({
                       <button
                         type="button"
                         onClick={() => handleCopyCell(`pct-${activeFile.path}`, buildColabPercentScript(activeProject))}
-                        className="px-2 py-1 bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-300 rounded-md text-[10px] font-semibold flex items-center gap-1 transition-colors cursor-pointer"
+                        className="px-2 py-1 bg-slate-200 hover:bg-slate-300 text-slate-800 border border-slate-300 rounded-md text-[10px] font-semibold flex items-center gap-1 transition-colors cursor-pointer"
                         title="Copy full pipeline formatted with # %% Colab/Jupyter cells"
                       >
                         {copiedCellId === `pct-${activeFile.path}` ? (
@@ -776,7 +776,7 @@ export default function CodeRepoStructureTab({
                           </>
                         ) : (
                           <>
-                            <BookOpen className="w-3 h-3 text-amber-800" />
+                            <BookOpen className="w-3 h-3 text-slate-600" />
                             <span>Copy # %% Colab Script</span>
                           </>
                         )}
@@ -792,7 +792,7 @@ export default function CodeRepoStructureTab({
                         onClick={() => setEditorMode('RO')}
                         className={`px-2 py-0.5 rounded transition-colors cursor-pointer ${
                           editorMode === 'RO'
-                            ? 'bg-blue-900 text-white shadow-2xs font-bold'
+                            ? 'bg-slate-700 text-white shadow-2xs font-bold'
                             : 'text-slate-700 hover:text-slate-900'
                         }`}
                         title="Read-Only Mode (Syntax Highlighted)"
@@ -804,7 +804,7 @@ export default function CodeRepoStructureTab({
                         onClick={() => setEditorMode('RW')}
                         className={`px-2 py-0.5 rounded transition-colors cursor-pointer ${
                           editorMode === 'RW'
-                            ? 'bg-emerald-700 text-white shadow-2xs font-bold'
+                            ? 'bg-slate-700 text-white shadow-2xs font-bold'
                             : 'text-slate-700 hover:text-slate-900'
                         }`}
                         title="Read-Write Live Editor Mode"
@@ -823,7 +823,7 @@ export default function CodeRepoStructureTab({
                             return next;
                           });
                         }}
-                        className="px-2 py-0.5 bg-rose-100 hover:bg-rose-200 text-rose-900 rounded border border-rose-300 text-[10px] font-semibold transition-colors cursor-pointer"
+                        className="px-2 py-0.5 bg-slate-200 hover:bg-slate-300 text-slate-800 rounded border border-slate-300 text-[10px] font-semibold transition-colors cursor-pointer"
                         title="Discard changes and reset to original file content"
                       >
                         Reset
@@ -893,7 +893,7 @@ export default function CodeRepoStructureTab({
                   <button
                     type="button"
                     onClick={() => downloadProjectNotebook(activeProject)}
-                    className="px-2.5 py-1 rounded-lg bg-amber-600 hover:bg-amber-500 text-white text-[11px] font-semibold flex items-center gap-1 transition-colors cursor-pointer"
+                    className="px-2.5 py-1 rounded-lg bg-slate-700 hover:bg-slate-600 text-white text-[11px] font-semibold flex items-center gap-1 transition-colors cursor-pointer"
                   >
                     <Download className="w-3 h-3" />
                     <span>Download .ipynb</span>
@@ -1179,15 +1179,15 @@ export default function CodeRepoStructureTab({
               <div className="flex flex-wrap items-center gap-2">
                 <button
                   onClick={() => downloadProjectNotebook(activeProject)}
-                  className="px-4 py-2 bg-amber-600 hover:bg-amber-500 text-white rounded-xl text-xs font-semibold flex items-center gap-2 transition-colors shadow-xs cursor-pointer"
+                  className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 rounded-xl text-xs font-semibold flex items-center gap-2 transition-colors shadow-xs cursor-pointer"
                 >
-                  <BookOpen className="w-4 h-4" />
+                  <BookOpen className="w-4 h-4 text-slate-600" />
                   <span>Download .ipynb</span>
                 </button>
                 <button
                   onClick={handleDownloadZip}
                   disabled={isDownloadingZip}
-                  className="px-5 py-2 bg-emerald-700 hover:bg-emerald-600 disabled:opacity-60 text-white rounded-xl text-xs font-semibold flex items-center gap-2 transition-colors shadow-xs cursor-pointer"
+                  className="px-5 py-2 bg-slate-700 hover:bg-slate-600 disabled:opacity-60 text-white rounded-xl text-xs font-semibold flex items-center gap-2 transition-colors shadow-xs cursor-pointer"
                 >
                   <Download className="w-4 h-4" />
                   <span>{isDownloadingZip ? 'Downloading...' : 'Download Git Repo (.zip)'}</span>
@@ -1462,9 +1462,9 @@ export default function CodeRepoStructureTab({
                     type="button"
                     onClick={handleDownloadZip}
                     disabled={isDownloadingZip}
-                    className="px-3 py-2 bg-emerald-700 hover:bg-emerald-600 disabled:opacity-60 text-white rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
+                    className="px-3 py-2 bg-slate-100 hover:bg-slate-200 disabled:opacity-60 text-slate-800 border border-slate-300 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
                   >
-                    <Download className="w-3.5 h-3.5" />
+                    <Download className="w-3.5 h-3.5 text-slate-600" />
                     <span>{isDownloadingZip ? 'Zipping...' : `Download ${activeProject.id}/ (.zip)`}</span>
                   </button>
                   <button
@@ -1480,7 +1480,7 @@ export default function CodeRepoStructureTab({
                 <button
                   type="submit"
                   disabled={isPushingGit}
-                  className="px-4 py-2 bg-indigo-900 hover:bg-indigo-800 disabled:opacity-60 text-white rounded-xl text-xs font-semibold flex items-center gap-2 transition-colors shadow-xs cursor-pointer"
+                  className="px-4 py-2 bg-slate-700 hover:bg-slate-600 disabled:opacity-60 text-white rounded-xl text-xs font-semibold flex items-center gap-2 transition-colors shadow-xs cursor-pointer"
                 >
                   {isPushingGit ? (
                     <>
@@ -1489,7 +1489,7 @@ export default function CodeRepoStructureTab({
                     </>
                   ) : (
                     <>
-                      <UploadCloud className="w-4 h-4 text-emerald-300" />
+                      <UploadCloud className="w-4 h-4 text-slate-200" />
                       <span>Push {activeProject.id}/ to GitHub</span>
                     </>
                   )}

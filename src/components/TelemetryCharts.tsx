@@ -10,7 +10,7 @@ import {
   AlertCircle
 } from 'lucide-react';
 import { FlagshipProject } from '../types';
-import ThreeDResearchManifold from './ThreeDResearchManifold';
+import ThreeDResearchManifold from './Manifold3D';
 import { CHART_COLORS, CHART_FONTS } from '../utils/chartTheme';
 
 interface ProjectTelemetryChartsProps {

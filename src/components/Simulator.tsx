@@ -13,8 +13,8 @@ import {
   Sparkles,
   TrendingUp
 } from 'lucide-react';
-import SimulatorMultiModalCharts from './SimulatorMultiModalCharts';
-import RealDataInferencePanel from './RealDataInferencePanel';
+import SimulatorMultiModalCharts from './SimulatorCharts';
+import RealDataInferencePanel from './RealInference';
 import { FlagshipProject, SyntheticDataType, SyntheticVariant } from '../types';
 import {
   ENCRYPTION_MECHANISM_META,
@@ -36,8 +36,8 @@ import {
   inferBestProgrammingArch,
   inferOptimalEpochs,
   inferProjectDataType
-} from '../utils/syntheticDataset';
-import { computeProjectEconomics, formatInrCompact, formatRsOnly, formatUsdOnly } from '../utils/projectEconomics';
+} from '../utils/synthetic';
+import { computeProjectEconomics, formatInrCompact, formatRsOnly, formatUsdOnly } from '../utils/economics';
 import { CHART_COLORS, CHART_FONTS } from '../utils/chartTheme';
 
 export interface SimConfigState {
@@ -289,7 +289,7 @@ export default function MLTrainingSimulatorTab({
               type="button"
               onClick={handleOptimizeAllFor1B5}
               title="Lock optimal Epochs, Batch Size, LR, Stack, and PQ-8 Sharding for 1.50B 20-Yr Horizon"
-              className="text-[11px] font-mono text-emerald-900 bg-emerald-100 hover:bg-emerald-200 border border-emerald-300 px-2.5 py-1 rounded-lg font-bold transition-colors cursor-pointer"
+              className="text-[11px] font-mono text-slate-800 bg-slate-200 hover:bg-slate-300 border border-slate-300 px-2.5 py-1 rounded-lg font-bold transition-colors cursor-pointer"
             >
               ★ Optimize 1.5B · 20-Yr
             </button>
@@ -567,7 +567,7 @@ export default function MLTrainingSimulatorTab({
           <button
             onClick={() => onStartTraining()}
             disabled={isTraining}
-            className="w-full py-3 bg-blue-900 hover:bg-blue-800 disabled:opacity-50 text-white font-semibold rounded-xl transition-all shadow-md flex items-center justify-center gap-2 text-sm"
+            className="w-full py-3 bg-slate-700 hover:bg-slate-600 disabled:opacity-50 text-white font-semibold rounded-xl transition-all shadow-md flex items-center justify-center gap-2 text-sm"
           >
             {isTraining ? (
               <>
@@ -1110,7 +1110,7 @@ export default function MLTrainingSimulatorTab({
                   onClick={() => setActiveBenchTab(tab.id as BenchmarkView)}
                   className={`px-2 py-1 rounded-md text-[10px] font-semibold flex items-center gap-1 transition-all border ${
                     active
-                      ? 'bg-indigo-600 text-white border-indigo-600 shadow-xs'
+                      ? 'bg-slate-700 text-white border-slate-700 shadow-xs'
                       : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-200/70'
                   }`}
                 >
@@ -1212,8 +1212,8 @@ export default function MLTrainingSimulatorTab({
                               onClick={() => applyAndRun({ dataType: dt })}
                               className={`px-2.5 py-1 rounded-md text-[11px] font-semibold border transition-colors ${
                                 isSelected
-                                  ? 'bg-indigo-600 text-white border-indigo-600'
-                                  : 'bg-white text-indigo-800 border-indigo-300 hover:bg-indigo-50'
+                                  ? 'bg-slate-700 text-white border-slate-700'
+                                  : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-100'
                               }`}
                             >
                               {isSelected ? 'Active' : 'Simulate'}
@@ -1284,8 +1284,8 @@ export default function MLTrainingSimulatorTab({
                               }
                               className={`px-2.5 py-1 rounded-md text-[11px] font-semibold border ${
                                 isSel
-                                  ? 'bg-indigo-600 text-white border-indigo-600'
-                                  : 'bg-white text-indigo-800 border-indigo-300 hover:bg-indigo-50'
+                                  ? 'bg-slate-700 text-white border-slate-700'
+                                  : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-100'
                               }`}
                             >
                               {isSel ? 'Active' : 'Apply & Run'}
@@ -1557,8 +1557,8 @@ export default function MLTrainingSimulatorTab({
                               onClick={() => applyAndRun({ programmingArch: archId })}
                               className={`px-2.5 py-1 rounded-md text-[11px] font-semibold border ${
                                 isSel
-                                  ? 'bg-indigo-600 text-white border-indigo-600'
-                                  : 'bg-white text-indigo-800 border-indigo-300 hover:bg-indigo-50'
+                                  ? 'bg-slate-700 text-white border-slate-700'
+                                  : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-100'
                               }`}
                             >
                               {isSel ? 'Active' : 'Benchmark'}
@@ -1645,8 +1645,8 @@ export default function MLTrainingSimulatorTab({
                               onClick={() => applyAndRun({ mlTechnique: techId })}
                               className={`px-2.5 py-1 rounded-md text-[11px] font-semibold border ${
                                 isSel
-                                  ? 'bg-indigo-600 text-white border-indigo-600'
-                                  : 'bg-white text-indigo-800 border-indigo-300 hover:bg-indigo-50'
+                                  ? 'bg-slate-700 text-white border-slate-700'
+                                  : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-100'
                               }`}
                             >
                               {isSel ? 'Active' : 'Simulate'}
@@ -1730,8 +1730,8 @@ export default function MLTrainingSimulatorTab({
                               onClick={() => applyAndRun({ learningRate: lr.lrValue })}
                               className={`px-2.5 py-1 rounded-md text-[11px] font-semibold border ${
                                 isSel
-                                  ? 'bg-indigo-600 text-white border-indigo-600'
-                                  : 'bg-white text-indigo-800 border-indigo-300 hover:bg-indigo-50'
+                                  ? 'bg-slate-700 text-white border-slate-700'
+                                  : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-100'
                               }`}
                             >
                               {isSel ? 'Active' : 'Simulate LR'}
@@ -1811,8 +1811,8 @@ export default function MLTrainingSimulatorTab({
                               onClick={() => applyAndRun({ encryptionProfile: encId })}
                               className={`px-2.5 py-1 rounded-md text-[11px] font-semibold border ${
                                 isSel
-                                  ? 'bg-indigo-600 text-white border-indigo-600'
-                                  : 'bg-white text-indigo-800 border-indigo-300 hover:bg-indigo-50'
+                                  ? 'bg-slate-700 text-white border-slate-700'
+                                  : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-100'
                               }`}
                             >
                               {isSel ? 'Active' : 'Apply & Run'}

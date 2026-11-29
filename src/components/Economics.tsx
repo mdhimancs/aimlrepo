@@ -18,7 +18,7 @@ import {
   formatDualCurrency,
   formatRsOnly,
   formatUsdOnly
-} from '../utils/projectEconomics';
+} from '../utils/economics';
 import { CHART_COLORS, CHART_FONTS } from '../utils/chartTheme';
 
 interface ProjectEconomicsPanelProps {

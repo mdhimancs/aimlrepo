@@ -4,7 +4,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { Box, ChevronLeft, ChevronRight, Compass, RotateCcw } from 'lucide-react';
 import { FlagshipProject, SyntheticDataType } from '../types';
-import { ML_TECHNIQUE_META, MlTechniqueId, SYNTHETIC_DATA_TYPE_META } from '../utils/syntheticDataset';
+import { ML_TECHNIQUE_META, MlTechniqueId, SYNTHETIC_DATA_TYPE_META } from '../utils/synthetic';
 
 export type ThreeDGraphMode = 'loss_surface' | 'val_acc_pillars' | 'k9_clusters' | 'tensor_voxels';
 
@@ -1071,7 +1071,7 @@ export default function ThreeDResearchManifold({
                   onClick={() => setMode(tab.id as ThreeDGraphMode)}
                   className={`w-full text-left px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition-colors border ${
                     mode === tab.id
-                      ? 'bg-indigo-700 text-white border-indigo-700 shadow-xs'
+                      ? 'bg-slate-700 text-white border-slate-700 shadow-xs'
                       : 'bg-slate-50 text-black border-slate-400 hover:bg-slate-100'
                   }`}
                 >

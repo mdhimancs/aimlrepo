@@ -3,8 +3,8 @@ import { GoogleGenAI } from '@google/genai';
 import { createServer as createViteServer } from 'vite';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { ragEngine } from './server/ragEngine';
-import { getGitStatus, pushProjectDirectoryToGitHub } from './server/gitPublisher';
+import { ragEngine } from './server/rag';
+import { getGitStatus, pushProjectDirectoryToGitHub } from './server/git';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);

@@ -209,7 +209,7 @@ export default function RepoRagAuditDashboard({
           <button
             type="button"
             onClick={onSwitchToIngest}
-            className="px-4 py-2 rounded-xl bg-blue-900 hover:bg-blue-800 text-white text-xs font-semibold transition-colors"
+            className="px-4 py-2 rounded-xl bg-slate-700 hover:bg-slate-600 text-white text-xs font-semibold transition-colors"
           >
             Go to Document Ingestion
           </button>
@@ -520,7 +520,7 @@ export default function RepoRagAuditDashboard({
                 type="button"
                 onClick={handleRunRagBenchmark}
                 disabled={isBenchmarking || (ragStatus?.totalVectors || 0) === 0}
-                className="px-3.5 py-1.5 rounded-lg bg-indigo-700 hover:bg-indigo-600 disabled:bg-slate-300 text-white text-xs font-semibold flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0"
+                className="px-3.5 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 disabled:bg-slate-300 text-white text-xs font-semibold flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0"
               >
                 {isBenchmarking ? (
                   <>

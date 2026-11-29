@@ -24,7 +24,7 @@ import {
   RagSearchResponse,
   RagStatusResponse
 } from '../types';
-import RepoRagAuditDashboard from './RepoRagAuditDashboard';
+import RepoRagAuditDashboard from './RagAudit';
 
 interface RepoRagIngestionPanelProps {
   ragStatus: RagStatusResponse | null;
@@ -317,7 +317,7 @@ export default function RepoRagIngestionPanel({
                 e.stopPropagation();
                 onOpenCopilot();
               }}
-              className="px-3.5 py-1.5 rounded-xl bg-emerald-900 hover:bg-emerald-800 text-white text-xs font-semibold flex items-center gap-1.5 transition-colors shadow-xs"
+              className="px-3.5 py-1.5 rounded-xl bg-slate-700 hover:bg-slate-600 text-white text-xs font-semibold flex items-center gap-1.5 transition-colors shadow-xs"
             >
               <span>Query RAG Copilot</span>
               <ArrowRight className="w-3.5 h-3.5" />
@@ -339,7 +339,7 @@ export default function RepoRagIngestionPanel({
                 onClick={() => setActiveSubTab('ingest')}
                 className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all ${
                   activeSubTab === 'ingest'
-                    ? 'bg-blue-900 text-white shadow-xs'
+                    ? 'bg-slate-700 text-white shadow-xs'
                     : 'text-slate-700 hover:text-slate-900'
                 }`}
               >
@@ -351,7 +351,7 @@ export default function RepoRagIngestionPanel({
                 onClick={() => setActiveSubTab('hybrid_search')}
                 className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all ${
                   activeSubTab === 'hybrid_search'
-                    ? 'bg-indigo-700 text-white shadow-xs'
+                    ? 'bg-slate-700 text-white shadow-xs'
                     : 'text-slate-700 hover:text-slate-900'
                 }`}
               >
@@ -363,7 +363,7 @@ export default function RepoRagIngestionPanel({
                 onClick={() => setActiveSubTab('audit')}
                 className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all ${
                   activeSubTab === 'audit'
-                    ? 'bg-rose-900 text-white shadow-xs'
+                    ? 'bg-slate-700 text-white shadow-xs'
                     : 'text-slate-700 hover:text-slate-900'
                 }`}
               >
@@ -391,7 +391,7 @@ export default function RepoRagIngestionPanel({
                       onClick={() => setMode('pdf_url')}
                       className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all ${
                         mode === 'pdf_url'
-                          ? 'bg-blue-900 text-white shadow-xs'
+                          ? 'bg-slate-700 text-white shadow-xs'
                           : 'text-slate-700 hover:text-slate-900'
                       }`}
                     >
@@ -403,7 +403,7 @@ export default function RepoRagIngestionPanel({
                       onClick={() => setMode('raw_text')}
                       className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all ${
                         mode === 'raw_text'
-                          ? 'bg-blue-900 text-white shadow-xs'
+                          ? 'bg-slate-700 text-white shadow-xs'
                           : 'text-slate-700 hover:text-slate-900'
                       }`}
                     >
@@ -566,7 +566,7 @@ export default function RepoRagIngestionPanel({
                   <button
                     type="submit"
                     disabled={isIndexing}
-                    className="px-5 py-2.5 bg-blue-900 hover:bg-blue-800 disabled:opacity-60 text-white text-xs font-semibold rounded-xl flex items-center gap-2 transition-colors shadow-xs"
+                    className="px-5 py-2.5 bg-slate-700 hover:bg-slate-600 disabled:opacity-60 text-white text-xs font-semibold rounded-xl flex items-center gap-2 transition-colors shadow-xs"
                   >
                     {isIndexing ? (
                       <>
@@ -753,7 +753,7 @@ export default function RepoRagIngestionPanel({
                         onClick={() => setSearchMode(m.id)}
                         className={`px-3 py-1 rounded-lg font-semibold transition-all ${
                           searchMode === m.id
-                            ? 'bg-indigo-700 text-white shadow-2xs'
+                            ? 'bg-slate-700 text-white shadow-2xs'
                             : 'text-slate-700 hover:text-slate-900'
                         }`}
                       >
@@ -773,13 +773,13 @@ export default function RepoRagIngestionPanel({
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
                         placeholder="Enter technical query (e.g. 'ML-KEM-1024', 'RK4 Dirichlet energy', 'io_uring P99')..."
-                        className="w-full bg-slate-50 border border-slate-300 rounded-xl pl-10 pr-4 py-2.5 text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-indigo-700"
+                        className="w-full bg-slate-50 border border-slate-300 rounded-xl pl-10 pr-4 py-2.5 text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-slate-500"
                       />
                     </div>
                     <button
                       type="submit"
                       disabled={isSearching || totalVectors === 0}
-                      className="px-5 py-2.5 rounded-xl bg-indigo-700 hover:bg-indigo-600 disabled:opacity-50 text-white text-xs font-semibold flex items-center justify-center gap-2 transition-colors shadow-xs"
+                      className="px-5 py-2.5 rounded-xl bg-slate-700 hover:bg-slate-600 disabled:opacity-50 text-white text-xs font-semibold flex items-center justify-center gap-2 transition-colors shadow-xs"
                     >
                       {isSearching ? (
                         <>
@@ -848,7 +848,7 @@ export default function RepoRagIngestionPanel({
                     <button
                       type="button"
                       onClick={() => setActiveSubTab('ingest')}
-                      className="px-3 py-1 rounded-lg bg-amber-900 text-white font-semibold text-[11px]"
+                      className="px-3 py-1 rounded-lg bg-slate-700 hover:bg-slate-600 text-white font-semibold text-[11px]"
                     >
                       Go to Ingest
                     </button>

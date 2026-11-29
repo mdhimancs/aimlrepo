@@ -7,16 +7,16 @@ import {
   ProgrammingArchId,
   SYNTHETIC_DATA_TYPE_META,
   computeLatencyP95P99
-} from './syntheticDataset';
+} from './synthetic';
 import {
   DatasetStatisticalProfile,
   detectTargetColumn,
   profileParsedDataset
-} from './datasetProfiler';
+} from './profiler';
 import {
   FittedBrowserModels,
   scoreRecordWithFittedModels
-} from './realMlTrainer';
+} from './trainer';
 
 export interface ParsedRealRecord {
   rowIndex: number;

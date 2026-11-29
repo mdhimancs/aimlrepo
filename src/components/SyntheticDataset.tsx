@@ -42,7 +42,7 @@ import {
   getSyntheticDatasetProfile,
   inferBestMlTechnique,
   inferProjectDataType
-} from '../utils/syntheticDataset';
+} from '../utils/synthetic';
 
 interface ProjectSyntheticDatasetPanelProps {
   project: FlagshipProject;
@@ -215,7 +215,7 @@ export default function ProjectSyntheticDatasetPanel({
           <button
             type="button"
             onClick={() => onRunTrainingWithDataType(project, selectedDataType, selectedVariant)}
-            className="px-4 py-1.5 rounded-lg bg-blue-900 hover:bg-blue-800 text-white text-xs font-semibold flex items-center gap-1.5 transition-colors shadow-xs"
+            className="px-4 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-white text-xs font-semibold flex items-center gap-1.5 transition-colors shadow-xs"
           >
             <Play className="w-3.5 h-3.5" />
             <span>Run Training on {SYNTHETIC_DATA_TYPE_META[selectedDataType].shortLabel}</span>

@@ -28,12 +28,12 @@ import {
   inferBestMlTechnique,
   inferBestProgrammingArch,
   inferProjectDataType
-} from '../utils/syntheticDataset';
+} from '../utils/synthetic';
 import {
   computeProjectEconomics,
   formatInrCompact,
   formatInrExact
-} from '../utils/projectEconomics';
+} from '../utils/economics';
 
 interface GoogleScholarWhitePaperProps {
   project: FlagshipProject;
@@ -253,7 +253,7 @@ ${citations.bibtex}
           <div className="flex flex-wrap items-center gap-2">
             <button
               onClick={() => setShowCiteModal(true)}
-              className="px-3.5 py-1.5 bg-blue-900 hover:bg-blue-800 text-white rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-colors shadow-xs cursor-pointer"
+              className="px-3.5 py-1.5 bg-slate-700 hover:bg-slate-600 text-white rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-colors shadow-xs cursor-pointer"
             >
               <Quote className="w-3.5 h-3.5" />
               <span>Cite with Scholar</span>
@@ -263,7 +263,7 @@ ${citations.bibtex}
               onClick={handleDownloadSpec}
               className="px-3.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-900 border border-slate-300 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-colors shadow-xs cursor-pointer"
             >
-              <Download className="w-3.5 h-3.5 text-emerald-800" />
+              <Download className="w-3.5 h-3.5 text-slate-600" />
               <span>Download Spec (.txt)</span>
             </button>
 
@@ -272,7 +272,7 @@ ${citations.bibtex}
                 onClick={() => onOpenProjectInRepo(project)}
                 className="px-3.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-900 border border-slate-300 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-colors shadow-xs cursor-pointer"
               >
-                <FolderGit2 className="w-3.5 h-3.5 text-blue-900" />
+                <FolderGit2 className="w-3.5 h-3.5 text-slate-600" />
                 <span>Source Repo</span>
               </button>
             )}
@@ -843,7 +843,7 @@ ${citations.bibtex}
                   onClick={() => setActiveCiteTab(style)}
                   className={`px-3 py-1.5 rounded-lg text-xs font-semibold uppercase font-mono transition-colors cursor-pointer ${
                     activeCiteTab === style
-                      ? 'bg-blue-900 text-white shadow-xs'
+                      ? 'bg-slate-700 text-white shadow-xs'
                       : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
                   }`}
                 >
@@ -864,7 +864,7 @@ ${citations.bibtex}
                 </span>
                 <button
                   onClick={() => handleCopyCitation(activeCiteTab)}
-                  className="px-4 py-2 bg-blue-900 hover:bg-blue-800 text-white rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-colors shadow-xs cursor-pointer"
+                  className="px-4 py-2 bg-slate-700 hover:bg-slate-600 text-white rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-colors shadow-xs cursor-pointer"
                 >
                   {copiedFormat === activeCiteTab ? (
                     <>

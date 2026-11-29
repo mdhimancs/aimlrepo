@@ -1,5 +1,5 @@
 import { SyntheticDataType } from '../types';
-import { MlTechniqueId } from './syntheticDataset';
+import { MlTechniqueId } from './synthetic';
 
 export interface ExperimentRunSnapshot {
   runId: string;

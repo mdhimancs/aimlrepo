@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Code2, Copy, Check, FileText, Cpu, Layers, Download, BookOpen } from 'lucide-react';
 import { FlagshipProject } from '../types';
-import { downloadProjectNotebook } from '../utils/gitRepoBuilder';
+import { downloadProjectNotebook } from '../utils/repoBuilder';
 
 interface AnnotatedCodePipelineProps {
   project: FlagshipProject;
@@ -172,7 +172,7 @@ export default function AnnotatedCodePipeline({
               type="button"
               onClick={() => setColabCellMode(true)}
               className={`px-2 py-1 rounded-md transition-colors cursor-pointer ${
-                colabCellMode ? 'bg-amber-600 text-white shadow-2xs' : 'text-slate-700 hover:text-slate-900'
+                colabCellMode ? 'bg-slate-700 text-white shadow-2xs' : 'text-slate-700 hover:text-slate-900'
               }`}
             >
               Colab / Jupyter (# %%)
@@ -181,7 +181,7 @@ export default function AnnotatedCodePipeline({
               type="button"
               onClick={() => setColabCellMode(false)}
               className={`px-2 py-1 rounded-md transition-colors cursor-pointer ${
-                !colabCellMode ? 'bg-blue-900 text-white shadow-2xs' : 'text-slate-700 hover:text-slate-900'
+                !colabCellMode ? 'bg-slate-700 text-white shadow-2xs' : 'text-slate-700 hover:text-slate-900'
               }`}
             >
               Standard Script
@@ -191,21 +191,21 @@ export default function AnnotatedCodePipeline({
           <button
             type="button"
             onClick={() => downloadProjectNotebook(project)}
-            className="px-2 py-1 bg-amber-600 hover:bg-amber-500 text-white rounded-md text-[10px] font-semibold flex items-center gap-1 shadow-xs transition-colors cursor-pointer"
+            className="px-2 py-1 bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 rounded-md text-[10px] font-semibold flex items-center gap-1 shadow-xs transition-colors cursor-pointer"
             title="Download .ipynb notebook ready for Google Colab or Jupyter"
           >
-            <Download className="w-3 h-3" />
+            <Download className="w-3 h-3 text-slate-600" />
             <span>Download .ipynb</span>
           </button>
 
           <button
             onClick={() => onCopyAll(project)}
-            className="px-2 py-1 bg-blue-900 hover:bg-blue-800 text-white rounded-md text-[10px] font-semibold flex items-center gap-1 shadow-xs transition-colors cursor-pointer"
+            className="px-2 py-1 bg-slate-700 hover:bg-slate-600 text-white rounded-md text-[10px] font-semibold flex items-center gap-1 shadow-xs transition-colors cursor-pointer"
           >
             {copiedAllId === project.id ? (
               <>
-                <Check className="w-3 h-3 text-emerald-400" />
-                <span className="text-emerald-300 font-bold">Copied Colab Script!</span>
+                <Check className="w-3 h-3 text-emerald-300" />
+                <span className="text-emerald-200 font-bold">Copied Colab Script!</span>
               </>
             ) : (
               <>

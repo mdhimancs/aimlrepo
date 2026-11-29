@@ -1,11 +1,11 @@
 import React, { useState } from 'react';
-import ThreeDResearchManifold from './ThreeDResearchManifold';
+import ThreeDResearchManifold from './Manifold3D';
 import { FlagshipProject, SyntheticDataType } from '../types';
 import {
   ML_TECHNIQUE_META,
   MlTechniqueId,
   SYNTHETIC_DATA_TYPE_META
-} from '../utils/syntheticDataset';
+} from '../utils/synthetic';
 import { CHART_COLORS, CHART_FONTS } from '../utils/chartTheme';
 
 interface TrainingLogPoint {

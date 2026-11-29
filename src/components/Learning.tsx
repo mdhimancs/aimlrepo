@@ -824,7 +824,7 @@ export default function LearningSectionTab() {
                   onClick={() => setSelectedPhase(phase)}
                   className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all duration-200 ${
                     selectedPhase === phase
-                      ? 'bg-blue-900 text-white shadow-xs'
+                      ? 'bg-slate-700 text-white shadow-xs'
                       : 'bg-slate-200 hover:bg-slate-300 text-slate-800 border border-slate-300'
                   }`}
                 >
@@ -940,7 +940,7 @@ export default function LearningSectionTab() {
                 href={`https://www.youtube.com/watch?v=${activeVideo.youtubeId}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="px-4 py-2 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 text-white flex items-center gap-1.5 transition-colors shadow-xs"
+                className="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-700 hover:bg-slate-600 text-white flex items-center gap-1.5 transition-colors shadow-xs"
               >
                 <Youtube className="w-2.5 h-2.5" style={{ transform: 'scaleX(1.15)' }} />
                 <span>Open on YouTube</span>
