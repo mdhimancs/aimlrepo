@@ -41,6 +41,10 @@ export default function RepoRagAuditDashboard({
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ maxQueries: 6, alpha: 0.55 })
       });
+      const contentType = res.headers.get('content-type') || '';
+      if (!contentType.includes('application/json')) {
+        throw new Error('RAG evaluation requires the Express backend server.');
+      }
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Failed to evaluate retrieval quality');
       setBenchmark(data as RagBenchmarkResponse);

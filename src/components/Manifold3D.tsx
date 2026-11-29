@@ -119,6 +119,7 @@ export default function ThreeDResearchManifold({
   const mountRef = useRef<HTMLDivElement | null>(null);
   const [mode, setMode] = useState<ThreeDGraphMode>(initialMode);
   const [dockOpen, setDockOpen] = useState(true);
+  const [webglError, setWebglError] = useState(false);
   const cameraPresetRef = useRef<(preset: 'iso' | 'top' | 'front') => void>(() => {});
   const rebuildRef = useRef<() => void>(() => {});
 
@@ -152,10 +153,16 @@ export default function ThreeDResearchManifold({
     const width = Math.max(container.clientWidth, 320);
     const height = Math.max(container.clientHeight, 300);
 
-    const renderer = new THREE.WebGLRenderer({
-      antialias: !isSoftwareGl,
-      powerPreference: 'high-performance'
-    });
+    let renderer: THREE.WebGLRenderer;
+    try {
+      renderer = new THREE.WebGLRenderer({
+        antialias: !isSoftwareGl,
+        powerPreference: 'high-performance'
+      });
+    } catch {
+      setWebglError(true);
+      return;
+    }
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.08;
@@ -1028,7 +1035,13 @@ export default function ThreeDResearchManifold({
       <div className="flex flex-col md:flex-row">
         {/* Isolated WebGL Mount Target (Unobstructed 3D Canvas) */}
         <div className={`flex-1 min-w-0 ${heightClass} relative bg-slate-100`}>
-          <div ref={mountRef} className="w-full h-full" />
+          {webglError ? (
+            <div className="w-full h-full flex items-center justify-center p-6 text-center text-xs text-slate-600 font-mono">
+              3D WebGL context is unavailable in this browser environment.
+            </div>
+          ) : (
+            <div ref={mountRef} className="w-full h-full" />
+          )}
         </div>
 
         {/* Right-Hand Vertical 3D Controls Sidebar */}

@@ -1868,7 +1868,8 @@ export default function App() {
   const fetchRagStatus = async () => {
     try {
       const res = await fetch('/api/rag/status');
-      if (res.ok) {
+      const contentType = res.headers.get('content-type') || '';
+      if (res.ok && contentType.includes('application/json')) {
         const data = (await res.json()) as RagStatusResponse;
         setRagStatus(data);
       }
@@ -1933,6 +1934,10 @@ export default function App() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(builderForm)
       });
+      const contentType = res.headers.get('content-type') || '';
+      if (!contentType.includes('application/json')) {
+        throw new Error('Blueprint generator API requires the Express server (`npm run dev` or `npm start`).');
+      }
       if (!res.ok) throw new Error('Failed to generate project blueprint');
       const data = await res.json();
       if (!data.whitePaper) {
@@ -2130,6 +2135,10 @@ export default function App() {
           alpha: 0.55
         })
       });
+      const contentType = res.headers.get('content-type') || '';
+      if (!contentType.includes('application/json')) {
+        throw new Error('AI Copilot backend API requires the Express server (`npm run dev` or `npm start`).');
+      }
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Chat failed');
 

@@ -315,7 +315,8 @@ export default function CodeRepoStructureTab({
 
     try {
       const res = await fetch('/api/git/status');
-      if (res.ok) {
+      const contentType = res.headers.get('content-type') || '';
+      if (res.ok && contentType.includes('application/json')) {
         const status = await res.json();
         setGitStatus(status);
         if (status.defaultOwner && !gitOwner) setGitOwner(status.defaultOwner);
@@ -365,6 +366,13 @@ export default function CodeRepoStructureTab({
           files: repoFiles.map((f) => ({ path: f.path, content: f.content })),
         }),
       });
+
+      const contentType = res.headers.get('content-type') || '';
+      if (!contentType.includes('application/json')) {
+        throw new Error(
+          'Backend Git API is unavailable in static GitHub Pages hosting. Use Download Directory (.zip) or Copy Push Commands instead.'
+        );
+      }
 
       const data = await res.json();
       if (!res.ok) {

@@ -136,6 +136,10 @@ export default function RepoRagIngestionPanel({
                 chunkOverlap
               })
             });
+            const contentType = res.headers.get('content-type') || '';
+            if (!contentType.includes('application/json')) {
+              throw new Error('RAG backend API unavailable on static hosting. Run the Express server (`npm run dev` or `npm start`) for live ingestion.');
+            }
             const data = await res.json();
             if (!res.ok) {
               throw new Error(data.error || `Failed to ingest ${url}`);
@@ -181,6 +185,10 @@ export default function RepoRagIngestionPanel({
               chunkOverlap
             })
           });
+          const contentType = res.headers.get('content-type') || '';
+          if (!contentType.includes('application/json')) {
+            throw new Error('RAG backend API unavailable on static hosting. Run the Express server (`npm run dev` or `npm start`) for live ingestion.');
+          }
           const data = await res.json();
           if (!res.ok) {
             throw new Error(data.error || 'Failed to ingest raw text');
@@ -233,6 +241,10 @@ export default function RepoRagIngestionPanel({
           alpha: alphaWeight
         })
       });
+      const contentType = res.headers.get('content-type') || '';
+      if (!contentType.includes('application/json')) {
+        throw new Error('RAG search backend unavailable on static hosting. Run the Express server for hybrid search.');
+      }
       const data = await res.json();
       if (!res.ok) {
         throw new Error(data.error || 'Hybrid search failed');
@@ -250,6 +262,10 @@ export default function RepoRagIngestionPanel({
     setErrorMsg(null);
     try {
       const res = await fetch(`/api/rag/documents/${docId}`, { method: 'DELETE' });
+      const contentType = res.headers.get('content-type') || '';
+      if (!contentType.includes('application/json')) {
+        throw new Error('RAG backend API unavailable on static hosting.');
+      }
       if (!res.ok) throw new Error('Failed to remove document from index');
       await onRefreshStatus();
     } catch (err: any) {
@@ -261,6 +277,10 @@ export default function RepoRagIngestionPanel({
     setErrorMsg(null);
     try {
       const res = await fetch('/api/rag/clear', { method: 'POST' });
+      const contentType = res.headers.get('content-type') || '';
+      if (!contentType.includes('application/json')) {
+        throw new Error('RAG backend API unavailable on static hosting.');
+      }
       if (!res.ok) throw new Error('Failed to clear RAG store');
       setLastResult(null);
       setSearchResponse(null);
