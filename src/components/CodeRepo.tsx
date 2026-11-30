@@ -183,7 +183,75 @@ export default function CodeRepoStructureTab({
   // Default font size reduced by 3 points (12px) with +/- adjusters
   const [codeFontSize, setCodeFontSize] = useState<number>(12);
   const [editorMode, setEditorMode] = useState<'RO' | 'RW'>('RO');
-  const [fileEdits, setFileEdits] = useState<Record<string, string>>({});
+  const [fileEdits, setFileEdits] = useState<Record<string, string>>(() => {
+    try {
+      const saved = localStorage.getItem('ml_studio_file_edits_v1');
+      if (saved) return JSON.parse(saved);
+    } catch {
+      // ignore
+    }
+    return {};
+  });
+  const [lastSavedTimestamp, setLastSavedTimestamp] = useState<Date | null>(null);
+  const [autoSaveStatus, setAutoSaveStatus] = useState<string | null>(null);
+
+  const activeProject = useMemo(() => {
+    return allProjects.find((p) => p.id === selectedProjectId) || allProjects[0];
+  }, [allProjects, selectedProjectId]);
+
+  const repoFiles = useMemo(() => {
+    if (!activeProject) return [];
+    const base = buildRepoFiles(activeProject);
+    return base.map((file) => {
+      const key = `${activeProject.id}:${file.path}`;
+      return fileEdits[key] !== undefined
+        ? { ...file, content: fileEdits[key] }
+        : file;
+    });
+  }, [activeProject, fileEdits]);
+
+  const activeFile = useMemo(() => {
+    return repoFiles.find((f) => f.path === selectedFilePath) || repoFiles[0];
+  }, [repoFiles, selectedFilePath]);
+
+  const activeFileKey = activeProject && activeFile ? `${activeProject.id}:${activeFile.path}` : '';
+  const currentFileContent = activeFile ? (fileEdits[activeFileKey] ?? activeFile.content) : '';
+  const isFileModified = activeFileKey ? fileEdits[activeFileKey] !== undefined : false;
+
+  const handleSaveCode = () => {
+    if (!activeFileKey) return;
+    try {
+      const savedMap = JSON.parse(localStorage.getItem('ml_studio_file_edits_v1') || '{}');
+      savedMap[activeFileKey] = currentFileContent;
+      localStorage.setItem('ml_studio_file_edits_v1', JSON.stringify(savedMap));
+    } catch {
+      // ignore
+    }
+    setLastSavedTimestamp(new Date());
+    setAutoSaveStatus('Code saved successfully!');
+    setTimeout(() => setAutoSaveStatus(null), 3000);
+  };
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      if (editorMode === 'RW' && activeFileKey) {
+        try {
+          const savedMap = JSON.parse(localStorage.getItem('ml_studio_file_edits_v1') || '{}');
+          if (fileEdits[activeFileKey] !== undefined) {
+            savedMap[activeFileKey] = fileEdits[activeFileKey];
+            localStorage.setItem('ml_studio_file_edits_v1', JSON.stringify(savedMap));
+            setLastSavedTimestamp(new Date());
+            setAutoSaveStatus('Auto-saved (every 2 mins)');
+            setTimeout(() => setAutoSaveStatus(null), 3000);
+          }
+        } catch {
+          // ignore
+        }
+      }
+    }, 120000); // 2 minutes
+
+    return () => clearInterval(timer);
+  }, [editorMode, activeFileKey, fileEdits]);
 
   useEffect(() => {
     if (initialProjectId) {
@@ -213,28 +281,7 @@ export default function CodeRepoStructureTab({
     );
   }, [allProjects, searchTerm]);
 
-  const activeProject = useMemo(() => {
-    return allProjects.find((p) => p.id === selectedProjectId) || allProjects[0];
-  }, [allProjects, selectedProjectId]);
 
-  const repoFiles = useMemo(() => {
-    if (!activeProject) return [];
-    const base = buildRepoFiles(activeProject);
-    return base.map((file) => {
-      const key = `${activeProject.id}:${file.path}`;
-      return fileEdits[key] !== undefined
-        ? { ...file, content: fileEdits[key] }
-        : file;
-    });
-  }, [activeProject, fileEdits]);
-
-  const activeFile = useMemo(() => {
-    return repoFiles.find((f) => f.path === selectedFilePath) || repoFiles[0];
-  }, [repoFiles, selectedFilePath]);
-
-  const activeFileKey = activeProject && activeFile ? `${activeProject.id}:${activeFile.path}` : '';
-  const currentFileContent = activeFile ? (fileEdits[activeFileKey] ?? activeFile.content) : '';
-  const isFileModified = activeFileKey ? fileEdits[activeFileKey] !== undefined : false;
 
   const notebookCells = useMemo(() => {
     return activeProject ? buildColabNotebookCells(activeProject) : [];
@@ -989,9 +1036,32 @@ export default function CodeRepoStructureTab({
 
                 {editorMode === 'RW' ? (
                   <div className="relative bg-slate-900 text-slate-100 overflow-hidden shadow-inner">
-                    <div className="bg-slate-800 px-4 py-1.5 text-[10px] font-mono text-emerald-400 border-b border-slate-700 flex items-center justify-between">
-                      <span>LIVE CODE EDITOR (Read-Write Mode Active — Edits update ZIP bundle &amp; Git push instantly)</span>
-                      <span>{currentFileContent.length} characters</span>
+                    <div className="bg-slate-800 px-4 py-1.5 text-[10px] font-mono text-emerald-400 border-b border-slate-700 flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex items-center gap-3">
+                        <span>LIVE CODE EDITOR (Read-Write Mode Active — Edits update ZIP bundle &amp; Git push instantly)</span>
+                        {autoSaveStatus && (
+                          <span className="px-1.5 py-0.2 rounded bg-emerald-900 text-emerald-200 text-[9.5px] font-bold animate-pulse">
+                            {autoSaveStatus}
+                          </span>
+                        )}
+                        {lastSavedTimestamp && !autoSaveStatus && (
+                          <span className="text-slate-400 text-[9.5px]">
+                            Last saved: {lastSavedTimestamp.toLocaleTimeString()}
+                          </span>
+                        )}
+                      </div>
+                      <div className="flex items-center gap-3">
+                        <span>{currentFileContent.length} characters</span>
+                        <button
+                          type="button"
+                          onClick={handleSaveCode}
+                          className="px-2.5 py-0.5 rounded bg-emerald-700 hover:bg-emerald-600 text-white font-semibold text-[10px] flex items-center gap-1 transition-colors cursor-pointer shadow-xs"
+                          title="Save code changes immediately"
+                        >
+                          <Check className="w-3 h-3" />
+                          <span>Save Code</span>
+                        </button>
+                      </div>
                     </div>
                     <textarea
                       value={currentFileContent}

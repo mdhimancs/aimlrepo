@@ -4319,7 +4319,7 @@ export default function App() {
           {activeTab === 'learning' && <LearningSectionTab />}
         </main>
         {/* Footer */}
-        <footer className="border-t border-slate-200 py-6 px-8 text-center text-xs text-slate-600 bg-white shadow-inner">
+        <footer className="border-t border-slate-200 py-3.5 pl-[33px] pr-8 ml-[-230px] text-center text-xs text-slate-600 bg-white shadow-inner">
           MLResearch Studio — Enterprise AI &amp; Research
         </footer>
       </div>

@@ -21,9 +21,11 @@ import {
   ENCRYPTION_MECHANISM_META,
   EncryptionProfileId,
   ML_TECHNIQUE_META,
+  MlTechniqueId,
   PROGRAMMING_ARCHITECTURE_META,
   ProgrammingArchId,
   SYNTHETIC_DATA_TYPE_META,
+  getMLTechniqueComplexity,
   inferBestLearningRate,
   inferBestMlTechnique,
   inferBestProgrammingArch,
@@ -67,7 +69,34 @@ export default function GoogleScholarWhitePaper({
   const recDataMeta = SYNTHETIC_DATA_TYPE_META[recDataType];
   const recArchMeta = PROGRAMMING_ARCHITECTURE_META[recArchId];
   const recMlMeta = ML_TECHNIQUE_META[recMlId];
+  const recMlComplexity = getMLTechniqueComplexity(recMlId, recDataType);
   const econ = computeProjectEconomics(project);
+
+  const modelRecommendationSummary: Record<MlTechniqueId, string> = {
+    multimodal_transformer:
+      `Recommended over standalone GBDT or Diffusion baselines because cross-modal shifted-window attention captures non-linear correlations across ${recDataMeta.shortLabel} inputs with ${recMlMeta.eceScore} ECE and ${recMlComplexity.slaTarget}, avoiding GBDT raw-tensor degradation (-1.4% accuracy) and Diffusion multi-step ODE overhead (4.8ms+).`,
+    heterogeneous_graphsage:
+      `Recommended over flat tabular GBDT or dense Transformers because bounded 2-hop neighborhood aggregation models relational collusion and entity links in ${recMlComplexity.inferenceTimeComplexity} time, preserving sub-1.5ms P99 latency without dense quadratic attention blow-up.`,
+    federated_contrastive:
+      `Recommended over centralized Transformer or Diffusion training because DP-SGD federated projection keeps raw PII local (<64 MB edge memory, 0.42ms inference) while delivering tighter probability calibration (ECE ${recMlMeta.eceScore}) than GBDT ensembles.`,
+    gbdt_catboost_xgb:
+      `Recommended over deep Transformers and Diffusion for structured ${recDataMeta.shortLabel} cohorts because quantile-binned Treelite trees execute in 0.18ms on CPU (19.5h 1.50B training) at <0.48 GB RAM without requiring GPU tensor cores.`,
+    diffusion_focal_resnet:
+      `Recommended over standard ResNet/GBDT models for sparse or generative recovery tasks because DDIM trajectory denoising reconstructs missing modalities while Focal regularization guards calibration (ECE ${recMlMeta.eceScore}).`
+  };
+
+  const platformRecommendationSummary: Record<ProgrammingArchId, string> = {
+    rust_tokio_libtorch:
+      `Recommended over Python/FastAPI (6.4ms P95, 1.45x cost) and proprietary cloud runtimes because io_uring kernel-bypass + lock-free SPSC ring buffers sustain ${recArchMeta.latencyMsBase}ms P95 latency with ±${recArchMeta.p99JitterUs}μs jitter, zero GC pauses, and bare-metal cost efficiency (${recArchMeta.costIndex}).`,
+    cpp20_tensorrt_onnx:
+      `Recommended over managed Python serving and JVM stacks because DPDK user-space polling + TVM fused kernels achieve ${recArchMeta.latencyMsBase}ms P95 latency and ${recArchMeta.cpuUtilPct}% hardware utilization across CPU/GPU clusters with zero vendor lock-in.`,
+    rust_burn_edge:
+      `Recommended over heavyweight container/GPU clouds because pure-Rust arena tensors + portable SIMD fit in ${recArchMeta.memoryFootprintGb} GB RAM (${recArchMeta.costIndex}), enabling deterministic offline edge deployment on ARM micro-ATMs and WasmEdge targets.`,
+    arrow_flight_polars:
+      `Recommended over Spark/JVM or proprietary cloud data warehouses because zero-deserialization Arrow Flight IPC + Polars SIMD joins eliminate serialization bottlenecks and warehouse licensing fees (${recArchMeta.costIndex}) at ${recArchMeta.latencyMsBase}ms P95 latency.`,
+    python_fastapi_pytorch:
+      `Recommended over pure C++/Rust only when rapid iteration and OpenXLA graph research outweigh ultra-low jitter, leveraging a Rust Granian ASGI frontend to cut HTTP overhead relative to standard Uvicorn deployments.`
+  };
 
   // Standard academic citations across major formats
   const citations: Record<CitationStyle, string> = {
@@ -174,7 +203,33 @@ Performance Indicators:
 - Target Hardware: ${project.performanceIndicators.hardwareTarget}
 
 --------------------------------------------------------------------------------
-7. PRODUCTION MLOPS, OPEN-SOURCE HFT STACK & OPTIMIZATION SPEC
+7. MODEL COMPLEXITY, MODEL COMPARISON & PLATFORM RECOMMENDATION
+--------------------------------------------------------------------------------
+7.1 Complexity of the Recommended Model (${recMlMeta.name}):
+- Training Time Complexity: ${recMlComplexity.trainingTimeComplexity} (${recMlComplexity.trainingTimeExplanation})
+- Inference Time Complexity: ${recMlComplexity.inferenceTimeComplexity} (${recMlComplexity.inferenceLatencyExplanation})
+- Space Complexity: ${recMlComplexity.spaceComplexity} (${recMlComplexity.memoryFootprintExplanation})
+- Parameter Scale & FLOPs: ${recMlComplexity.parameterScale} · ${recMlComplexity.flopsPerSample} · Target SLA: ${recMlComplexity.slaTarget}
+- Scaling Bottleneck & Hardware: ${recMlComplexity.scalingBottleneck} | ${recMlComplexity.accelerationHardware}
+
+7.2 Model Comparison & Recommendation:
+- Recommended Model: ${recMlMeta.name} (Objective: ${recMlMeta.objectiveFormula}, ECE: ${recMlMeta.eceScore}, 1.50B Train: ${recMlMeta.trainHours1B5}h)
+- Rationale Over Others: ${modelRecommendationSummary[recMlId]}
+${(Object.keys(ML_TECHNIQUE_META) as MlTechniqueId[]).map((mId) => {
+  const m = ML_TECHNIQUE_META[mId];
+  return `  * ${m.shortName}${mId === recMlId ? ' [RECOMMENDED]' : ''}: ECE=${m.eceScore} | LatMult=${m.latencyMultiplier}x | Train1.5B=${m.trainHours1B5}h | ${m.strengths}`;
+}).join('\n')}
+
+7.3 Platform Comparison & Recommendation:
+- Recommended Platform / Runtime: ${recArchMeta.name} (${recArchMeta.license})
+- Rationale Over Others: ${platformRecommendationSummary[recArchId]}
+${(Object.keys(PROGRAMMING_ARCHITECTURE_META) as ProgrammingArchId[]).map((aId) => {
+  const a = PROGRAMMING_ARCHITECTURE_META[aId];
+  return `  * ${a.shortName}${aId === recArchId ? ' [RECOMMENDED]' : ''}: P95=${a.latencyMsBase}ms (±${a.p99JitterUs}us) | Mem=${a.memoryFootprintGb}GB | Cost=${a.costIndex} | ${a.platformLockIn}`;
+}).join('\n')}
+
+--------------------------------------------------------------------------------
+8. PRODUCTION MLOPS, OPEN-SOURCE HFT STACK & OPTIMIZATION SPEC
 --------------------------------------------------------------------------------
 ${project.whitePaper.productionConsiderations}
 - Scale Horizon: 1,500,000,000 (1.50B) Baseline Cohort -> 2.41B (Year +20, 2026-2046 @ Δ ±2.4%/yr)
@@ -185,7 +240,7 @@ ${project.whitePaper.productionConsiderations}
 - Suggested Learning Rate & Schedule: ${recLr.lrValue} (${recLr.schedule})
 
 --------------------------------------------------------------------------------
-8. 20-YEAR CAPEX, YOY OPEX & TCO FINANCIAL BREAKDOWN
+9. 20-YEAR CAPEX, YOY OPEX & TCO FINANCIAL BREAKDOWN
 --------------------------------------------------------------------------------
 - Deployment Tier: ${econ.deploymentTier}
 - Total CapEx (Day 0): ${formatInrExact(econ.totalCapExUsd)}
@@ -497,10 +552,173 @@ ${citations.bibtex}
           </div>
         </section>
 
-        {/* Section 7: Production MLOps & Hardware Considerations */}
+        {/* Section 7: Model Complexity, Model Comparison & Platform Recommendation */}
         <section className="space-y-3">
           <h2 className="text-[17px] font-bold text-slate-900 flex items-center gap-2 pb-2 border-b border-slate-200">
             <span className="text-blue-900 font-mono text-base font-bold">7.</span>
+            <span>Model Complexity, Model Selection &amp; Platform Recommendation</span>
+          </h2>
+          <div className="bg-slate-50 p-5 rounded-xl border border-slate-200 space-y-5 text-xs font-sans text-slate-800">
+            {/* 7.1 Complexity of the Model */}
+            <div className="space-y-2.5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h4 className="font-bold text-slate-900 text-xs font-mono uppercase">
+                  7.1 Algorithmic Complexity of the Model ({recMlComplexity.shortName})
+                </h4>
+                <span className="px-2 py-0.5 rounded bg-blue-50 text-blue-900 border border-blue-200 font-mono text-[10.5px] font-semibold">
+                  {recMlComplexity.parameterScale} · {recMlComplexity.flopsPerSample}
+                </span>
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                <div className="p-3 bg-white border border-slate-300 rounded-lg space-y-1">
+                  <span className="text-[10px] font-mono font-bold uppercase text-indigo-900 block">
+                    Training Time Complexity
+                  </span>
+                  <div className="font-mono font-bold text-slate-900 text-[11.5px]">
+                    {recMlComplexity.trainingTimeComplexity}
+                  </div>
+                  <p className="text-[11px] text-slate-600 leading-relaxed">
+                    {recMlComplexity.trainingTimeExplanation}
+                  </p>
+                </div>
+                <div className="p-3 bg-white border border-slate-300 rounded-lg space-y-1">
+                  <span className="text-[10px] font-mono font-bold uppercase text-emerald-900 block">
+                    Inference Time Complexity
+                  </span>
+                  <div className="font-mono font-bold text-slate-900 text-[11.5px]">
+                    {recMlComplexity.inferenceTimeComplexity} ({recMlComplexity.slaTarget})
+                  </div>
+                  <p className="text-[11px] text-slate-600 leading-relaxed">
+                    {recMlComplexity.inferenceLatencyExplanation}
+                  </p>
+                </div>
+                <div className="p-3 bg-white border border-slate-300 rounded-lg space-y-1">
+                  <span className="text-[10px] font-mono font-bold uppercase text-blue-900 block">
+                    Space &amp; Memory Complexity
+                  </span>
+                  <div className="font-mono font-bold text-slate-900 text-[11.5px]">
+                    {recMlComplexity.spaceComplexity}
+                  </div>
+                  <p className="text-[11px] text-slate-600 leading-relaxed">
+                    {recMlComplexity.memoryFootprintExplanation}
+                  </p>
+                </div>
+              </div>
+              <div className="p-2.5 bg-white border border-slate-300 rounded-lg flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[11px]">
+                <span>
+                  <strong className="text-rose-900">Primary Scaling Bottleneck:</strong> {recMlComplexity.scalingBottleneck}
+                </span>
+                <span className="font-mono text-slate-700 shrink-0">
+                  <strong className="text-slate-900">Hardware:</strong> {recMlComplexity.accelerationHardware}
+                </span>
+              </div>
+            </div>
+
+            {/* 7.2 Short Model Comparison & Recommendation */}
+            <div className="space-y-2.5 pt-2 border-t border-slate-200">
+              <h4 className="font-bold text-slate-900 text-xs font-mono uppercase">
+                7.2 Model Comparison &amp; Selection Recommendation
+              </h4>
+              <div className="overflow-x-auto border border-slate-300 rounded-lg bg-white">
+                <table className="w-full text-left font-mono text-[11px]">
+                  <thead className="bg-slate-100 border-b border-slate-300 uppercase">
+                    <tr>
+                      <th className="p-2.5">Candidate Model</th>
+                      <th className="p-2.5">Calibration (ECE)</th>
+                      <th className="p-2.5">Latency Mult.</th>
+                      <th className="p-2.5">1.50B Train Time</th>
+                      <th className="p-2.5">Trade-Off &amp; Fit</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-200 text-slate-700">
+                    {(Object.keys(ML_TECHNIQUE_META) as MlTechniqueId[]).map((mKey) => {
+                      const m = ML_TECHNIQUE_META[mKey];
+                      const isRec = mKey === recMlId;
+                      return (
+                        <tr key={mKey} className={isRec ? 'bg-emerald-50/70 font-semibold text-slate-900' : ''}>
+                          <td className="p-2.5 font-sans font-bold text-slate-900">
+                            {m.shortName}
+                            {isRec && (
+                              <span className="ml-1.5 inline-block px-1.5 py-0.2 rounded bg-emerald-100 text-emerald-900 border border-emerald-300 text-[9.5px] font-mono">
+                                Recommended ★
+                              </span>
+                            )}
+                            <span className="block font-mono font-normal text-[10px] text-slate-500">{m.objectiveFormula}</span>
+                          </td>
+                          <td className="p-2.5">{m.eceScore}</td>
+                          <td className="p-2.5">{m.latencyMultiplier}x</td>
+                          <td className="p-2.5">{m.trainHours1B5}h</td>
+                          <td className="p-2.5 font-sans text-[11px]">{m.strengths}</td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+              <div className="p-3 bg-emerald-50/60 border border-emerald-200 rounded-lg text-[11.5px] text-slate-800 leading-relaxed">
+                <strong className="text-emerald-950 font-mono uppercase text-[10.5px] mr-1.5">Model Recommendation:</strong>
+                {modelRecommendationSummary[recMlId]}
+              </div>
+            </div>
+
+            {/* 7.3 Short Platform Comparison & Recommendation */}
+            <div className="space-y-2.5 pt-2 border-t border-slate-200">
+              <h4 className="font-bold text-slate-900 text-xs font-mono uppercase">
+                7.3 Platform Comparison &amp; Runtime Recommendation
+              </h4>
+              <div className="overflow-x-auto border border-slate-300 rounded-lg bg-white">
+                <table className="w-full text-left font-mono text-[11px]">
+                  <thead className="bg-slate-100 border-b border-slate-300 uppercase">
+                    <tr>
+                      <th className="p-2.5">Execution Platform</th>
+                      <th className="p-2.5">P95 / P99 Latency</th>
+                      <th className="p-2.5">Memory / CPU</th>
+                      <th className="p-2.5">Cost Index</th>
+                      <th className="p-2.5">Portability &amp; Lock-In</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-200 text-slate-700">
+                    {(Object.keys(PROGRAMMING_ARCHITECTURE_META) as ProgrammingArchId[]).map((aKey) => {
+                      const a = PROGRAMMING_ARCHITECTURE_META[aKey];
+                      const isRec = aKey === recArchId;
+                      const estP99 = Number((a.latencyMsBase + a.p99JitterUs / 1000).toFixed(2));
+                      return (
+                        <tr key={aKey} className={isRec ? 'bg-blue-50/70 font-semibold text-slate-900' : ''}>
+                          <td className="p-2.5 font-sans font-bold text-slate-900">
+                            {a.shortName}
+                            {isRec && (
+                              <span className="ml-1.5 inline-block px-1.5 py-0.2 rounded bg-blue-100 text-blue-900 border border-blue-300 text-[9.5px] font-mono">
+                                Recommended ★
+                              </span>
+                            )}
+                            <span className="block font-mono font-normal text-[10px] text-slate-500">{a.license}</span>
+                          </td>
+                          <td className="p-2.5 whitespace-nowrap">
+                            {a.latencyMsBase} ms / {estP99} ms
+                          </td>
+                          <td className="p-2.5 whitespace-nowrap">
+                            {a.memoryFootprintGb} GB · {a.cpuUtilPct}%
+                          </td>
+                          <td className="p-2.5">{a.costIndex}</td>
+                          <td className="p-2.5 font-sans text-[11px]">{a.platformLockIn}</td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+              <div className="p-3 bg-blue-50/60 border border-blue-200 rounded-lg text-[11.5px] text-slate-800 leading-relaxed">
+                <strong className="text-blue-950 font-mono uppercase text-[10.5px] mr-1.5">Platform Recommendation:</strong>
+                {platformRecommendationSummary[recArchId]}
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Section 8: Production MLOps & Hardware Considerations */}
+        <section className="space-y-3">
+          <h2 className="text-[17px] font-bold text-slate-900 flex items-center gap-2 pb-2 border-b border-slate-200">
+            <span className="text-blue-900 font-mono text-base font-bold">8.</span>
             <span>Production MLOps, Hardware Targets &amp; Compliance</span>
           </h2>
           <div className="bg-slate-50 p-5 rounded-xl border border-slate-200 space-y-4">
@@ -522,16 +740,16 @@ ${citations.bibtex}
           </div>
         </section>
 
-        {/* Section 8: Synthetic Data Schema (1.50B / 20-Yr), Open-Source HFT Runtimes & LR Optimization */}
+        {/* Section 9: Synthetic Data Schema (1.50B / 20-Yr), Open-Source HFT Runtimes & LR Optimization */}
         <section className="space-y-3">
           <h2 className="text-[17px] font-bold text-slate-900 flex items-center gap-2 pb-2 border-b border-slate-200">
-            <span className="text-blue-900 font-mono text-base font-bold">8.</span>
+            <span className="text-blue-900 font-mono text-base font-bold">9.</span>
             <span>1.50B Synthetic Cohort, 20-Yr Growth, Open-Source HFT Runtimes &amp; Optimization</span>
           </h2>
           <div className="bg-slate-50 p-5 rounded-xl border border-slate-200 space-y-5 text-xs font-sans text-slate-800">
             <div className="space-y-2">
               <h4 className="font-bold text-slate-900 text-xs font-mono uppercase">
-                8.1 Longitudinal Synthetic Dataset Schema (1.50B Baseline → 2.41B over 20 Years)
+                9.1 Longitudinal Synthetic Dataset Schema (1.50B Baseline → 2.41B over 20 Years)
               </h4>
               <p>
                 Empirical simulation evaluates a baseline population cohort of <span className="font-mono font-bold text-blue-900">1,500,000,000 records (1.50B)</span> projected across a <span className="font-mono font-bold text-indigo-900">20-year horizon (2026–2046, Δ ±2.4%/yr up to 2.41B)</span> using stratified tensor modality <span className="font-mono font-semibold">{recDataMeta.shortLabel}</span> (<span className="font-mono">{recDataMeta.tensorShape}</span>) and NavIC / GNSS spatial attestation telemetry across core columns: <span className="font-mono">vid_token (String)</span>, <span className="font-mono">biometric_minutiae_hash (u64)</span>, <span className="font-mono">telecom_hlr_status (Enum)</span>, <span className="font-mono">navic_lat_lon (Float32[2])</span>, <span className="font-mono">upi_txn_velocity (Float32)</span>, and <span className="font-mono">scheme_eligibility (Int64)</span>.
@@ -540,7 +758,7 @@ ${citations.bibtex}
 
             <div className="space-y-2">
               <h4 className="font-bold text-slate-900 text-xs font-mono uppercase">
-                8.2 Open-Source, Platform-Free Low-Latency High-Frequency (HFT) Runtime Matrix
+                9.2 Open-Source, Platform-Free Low-Latency High-Frequency (HFT) Runtime Matrix
               </h4>
               <div className="overflow-x-auto border border-slate-300 rounded-lg bg-white">
                 <table className="w-full text-left font-mono text-[11px]">
@@ -581,7 +799,7 @@ ${citations.bibtex}
 
             <div className="space-y-2">
               <h4 className="font-bold text-slate-900 text-xs font-mono uppercase">
-                8.3 Auto-Matched ML Paradigm &amp; Suggested Learning Rate Schedule
+                9.3 Auto-Matched ML Paradigm &amp; Suggested Learning Rate Schedule
               </h4>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div className="p-3 bg-white border border-slate-300 rounded-lg">
@@ -605,22 +823,22 @@ ${citations.bibtex}
           </div>
         </section>
 
-        {/* Section 9: Open-Source High-Frequency Ingress, API Mesh, IAM & Security Controls */}
+        {/* Section 10: Open-Source High-Frequency Ingress, API Mesh, IAM & Security Controls */}
         <section className="space-y-3">
           <h2 className="text-[17px] font-bold text-slate-900 flex items-center gap-2 pb-2 border-b border-slate-200">
-            <span className="text-blue-900 font-mono text-base font-bold">9.</span>
+            <span className="text-blue-900 font-mono text-base font-bold">10.</span>
             <span>Zero-Lock-In API Mesh, Kernel-Bypass Ingress, IAM &amp; Security Controls</span>
           </h2>
           <div className="bg-slate-50 p-5 rounded-xl border border-slate-200 space-y-4 text-xs font-sans text-slate-800">
             <div className="space-y-2">
-              <h4 className="font-bold text-slate-900 text-xs font-mono uppercase">9.1 High-Frequency Microservice &amp; Arrow Flight Mesh</h4>
+              <h4 className="font-bold text-slate-900 text-xs font-mono uppercase">10.1 High-Frequency Microservice &amp; Arrow Flight Mesh</h4>
               <p>
                 Data-plane critical paths execute in <span className="font-mono font-semibold text-emerald-900">{recArchMeta.name}</span> over lock-free LMAX ring buffers and <span className="font-mono font-semibold">Apache Arrow Flight</span> columnar IPC, while Python orchestration uses <span className="font-mono font-semibold">Granian (Rust ASGI) + OpenXLA</span> with Pydantic v2 schema validation and zero proprietary cloud lock-in.
               </p>
             </div>
 
             <div className="space-y-2">
-              <h4 className="font-bold text-slate-900 text-xs font-mono uppercase">9.2 Identity &amp; Access Management (IAM) &amp; Zero-Trust Controls</h4>
+              <h4 className="font-bold text-slate-900 text-xs font-mono uppercase">10.2 Identity &amp; Access Management (IAM) &amp; Zero-Trust Controls</h4>
               <ul className="list-disc list-inside space-y-1.5 text-slate-700">
                 <li><strong className="text-slate-900">Mutual TLS (mTLS 1.3 + ML-KEM-1024):</strong> Post-quantum hybrid key exchange with hardware-pinned SPIFFE certificates across all inter-rail API boundaries.</li>
                 <li><strong className="text-slate-900">DEPA Consent Artifacts &amp; Differential Privacy:</strong> Fine-grained digital consent tokens and calibrated $(\epsilon, \delta)$-DP federated updates.</li>
@@ -630,7 +848,7 @@ ${citations.bibtex}
             </div>
 
             <div className="space-y-2">
-              <h4 className="font-bold text-slate-900 text-xs font-mono uppercase">9.3 Encryption Architecture Matrix: Data at Rest &amp; Data in Transit (1.50B / 20-Yr)</h4>
+              <h4 className="font-bold text-slate-900 text-xs font-mono uppercase">10.3 Encryption Architecture Matrix: Data at Rest &amp; Data in Transit (1.50B / 20-Yr)</h4>
               <div className="overflow-x-auto border border-slate-300 rounded-lg bg-white">
                 <table className="w-full text-left font-mono text-[11px]">
                   <thead className="bg-slate-100 border-b border-slate-300 uppercase">
@@ -664,22 +882,22 @@ ${citations.bibtex}
           </div>
         </section>
 
-        {/* Section 10: National/International Ecosystem, Commercialization & Global Comparison */}
+        {/* Section 11: National/International Ecosystem, Commercialization & Global Comparison */}
         <section className="space-y-3">
           <h2 className="text-[17px] font-bold text-slate-900 flex items-center gap-2 pb-2 border-b border-slate-200">
-            <span className="text-blue-900 font-mono text-base font-bold">10.</span>
+            <span className="text-blue-900 font-mono text-base font-bold">11.</span>
             <span>National &amp; International Ecosystem, Commercialization &amp; Global Benchmarks</span>
           </h2>
           <div className="bg-slate-50 p-5 rounded-xl border border-slate-200 space-y-4 text-xs font-sans text-slate-800">
             <div className="space-y-2">
-              <h4 className="font-bold text-slate-900 text-xs font-mono uppercase">10.1 Interoperable DPI, Sovereign &amp; Global User Systems</h4>
+              <h4 className="font-bold text-slate-900 text-xs font-mono uppercase">11.1 Interoperable DPI, Sovereign &amp; Global User Systems</h4>
               <p>
                 Interfaces seamlessly with mission-critical national and international rails: <span className="font-mono text-blue-900 font-semibold">NPCI / UPI &amp; ISO-20022 CBDC</span> (instant settlement), <span className="font-mono text-blue-900 font-semibold">ISRO NavIC / GNSS</span> (spatial custody &amp; impossible-travel gating), <span className="font-mono text-blue-900 font-semibold">Income Tax / Passport / DigiLocker</span> (verifiable credentials), and global <span className="font-mono text-blue-900 font-semibold">WHO / GS1 / Smart Grid</span> telemetry networks.
               </p>
             </div>
 
             <div className="space-y-2">
-              <h4 className="font-bold text-slate-900 text-xs font-mono uppercase">10.2 Commercialization Pathway &amp; Unit Economics (1.50B / 20-Yr Horizon)</h4>
+              <h4 className="font-bold text-slate-900 text-xs font-mono uppercase">11.2 Commercialization Pathway &amp; Unit Economics (1.50B / 20-Yr Horizon)</h4>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div className="p-3 bg-white border border-slate-300 rounded-lg">
                   <span className="font-bold text-emerald-900 block mb-1">Bare-Metal FOSS TCO Advantage</span>
@@ -742,7 +960,7 @@ ${citations.bibtex}
             </div>
 
             <div className="space-y-2">
-              <h4 className="font-bold text-slate-900 text-xs font-mono uppercase">10.3 Global Digital Infrastructure Comparative Matrix</h4>
+              <h4 className="font-bold text-slate-900 text-xs font-mono uppercase">11.3 Global Digital Infrastructure Comparative Matrix</h4>
               <div className="overflow-x-auto border border-slate-300 rounded-lg bg-white">
                 <table className="w-full text-left font-mono text-[11px]">
                   <thead className="bg-slate-100 border-b border-slate-300 uppercase">

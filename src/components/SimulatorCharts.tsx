@@ -514,12 +514,12 @@ export default function SimulatorMultiModalCharts({
             </span>
           </div>
 
-          <svg viewBox="0 0 644 265" className="w-full h-72 bg-slate-50 rounded-xl border border-slate-200 overflow-visible">
+          <svg viewBox="0 0 760 275" className="w-full h-72 bg-slate-50 rounded-xl border border-slate-200 overflow-visible">
             {(() => {
-              const cx = 325;
+              const cx = 380;
               const cy = 142;
               const sc = 27;
-              const xStretch = 1.4;
+              const xStretch = 1.6;
               const origin = project3D(-3.8, -1.3, -1.6, yawDeg, pitchDeg, cx, cy, sc, xStretch);
               const xEnd = project3D(4.2, -1.3, -1.6, yawDeg, pitchDeg, cx, cy, sc, xStretch);
               const yEnd = project3D(-3.8, 2.5, -1.6, yawDeg, pitchDeg, cx, cy, sc, xStretch);
@@ -634,12 +634,12 @@ export default function SimulatorMultiModalCharts({
             </span>
           </div>
 
-          <svg viewBox="0 0 644 265" className="w-full h-72 bg-slate-50 rounded-xl border border-slate-200 overflow-visible">
+          <svg viewBox="0 0 760 275" className="w-full h-72 bg-slate-50 rounded-xl border border-slate-200 overflow-visible">
             {(() => {
-              const cx = 322;
+              const cx = 380;
               const cy = 136;
               const sc = 26;
-              const xStretch = 1.4;
+              const xStretch = 1.6;
               const origin = project3D(0, 0, 0, yawDeg, pitchDeg, cx, cy, sc, xStretch);
               const axX = project3D(3.8, 0, 0, yawDeg, pitchDeg, cx, cy, sc, xStretch);
               const axXNeg = project3D(-3.8, 0, 0, yawDeg, pitchDeg, cx, cy, sc, xStretch);
@@ -765,12 +765,12 @@ export default function SimulatorMultiModalCharts({
             </span>
           </div>
 
-          <svg viewBox="0 0 644 265" className="w-full h-72 bg-slate-50 rounded-xl border border-slate-200 overflow-visible">
+          <svg viewBox="0 0 760 275" className="w-full h-72 bg-slate-50 rounded-xl border border-slate-200 overflow-visible">
             {(() => {
-              const cx = 322;
+              const cx = 380;
               const cy = 136;
               const sc = 25;
-              const xStretch = 1.4;
+              const xStretch = 1.6;
               const orig = project3D(0, 0, 0, yawDeg, pitchDeg, cx, cy, sc, xStretch);
               const xAxis = project3D(3.6, 0, 0, yawDeg, pitchDeg, cx, cy, sc, xStretch);
               const yAxis = project3D(0, 3.4, 0, yawDeg, pitchDeg, cx, cy, sc, xStretch);
@@ -850,12 +850,12 @@ export default function SimulatorMultiModalCharts({
             </span>
           </div>
 
-          <svg viewBox="0 0 644 265" className="w-full h-72 bg-slate-50 rounded-xl border border-slate-200 overflow-visible">
+          <svg viewBox="0 0 760 275" className="w-full h-72 bg-slate-50 rounded-xl border border-slate-200 overflow-visible">
             {(() => {
-              const cx = 325;
+              const cx = 380;
               const cy = 132;
               const sc = 26;
-              const xStretch = 1.4;
+              const xStretch = 1.6;
               const p000 = project3D(-2.3, -2.1, -1.7, yawDeg, pitchDeg, cx, cy, sc, xStretch);
               const pX = project3D(2.6, -2.1, -1.7, yawDeg, pitchDeg, cx, cy, sc, xStretch);
               const pY = project3D(-2.3, 2.3, -1.7, yawDeg, pitchDeg, cx, cy, sc, xStretch);
