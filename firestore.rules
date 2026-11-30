@@ -1,0 +1,84 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() > 0 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        request.auth.token.email == 'munish.world@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidStoryboardConfig(data) {
+      return data.keys().hasAll(['pinnedIds', 'updatedByUid', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['pinnedIds', 'updatedByUid', 'createdAt', 'updatedAt'])
+        && data.pinnedIds is list
+        && data.pinnedIds.size() <= 30
+        && (
+          data.pinnedIds.size() == 0 ||
+          (data.pinnedIds[0] is string && data.pinnedIds[0].size() > 0 && data.pinnedIds[0].size() <= 128)
+        )
+        && data.updatedByUid is string
+        && data.updatedByUid.size() > 0
+        && data.updatedByUid.size() <= 128
+        && data.updatedByUid == request.auth.uid
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    match /settings/{settingId} {
+      allow get: if isValidId(settingId) && settingId == 'storyboard';
+      allow list: if false;
+
+      allow create: if isSignedIn()
+        && isValidId(settingId)
+        && settingId == 'storyboard'
+        && isValidStoryboardConfig(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && isAdmin();
+
+      allow update: if isSignedIn()
+        && isValidId(settingId)
+        && settingId == 'storyboard'
+        && isValidStoryboardConfig(incoming())
+        && incoming().diff(existing()).affectedKeys().hasOnly(['pinnedIds', 'updatedByUid', 'updatedAt'])
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && isAdmin();
+
+      allow delete: if false;
+    }
+
+    match /admins/{adminUid} {
+      allow get: if isVerifiedUser() && isValidId(adminUid) && request.auth.uid == adminUid;
+      allow list: if false;
+      allow create, update, delete: if false;
+    }
+  }
+}

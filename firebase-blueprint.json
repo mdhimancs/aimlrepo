@@ -1,0 +1,58 @@
+{
+  "entities": {
+    "StoryboardConfig": {
+      "title": "StoryboardConfig",
+      "description": "Global pinned project IDs curated by an authenticated admin for the Storyboard and ML Case Studies.",
+      "type": "object",
+      "properties": {
+        "pinnedIds": {
+          "type": "array",
+          "description": "Ordered list of pinned project IDs (maximum 30)."
+        },
+        "updatedByUid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the admin who last updated pinned projects.",
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the configuration document was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the configuration document was last updated."
+        }
+      },
+      "required": ["pinnedIds", "updatedByUid", "createdAt", "updatedAt"]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Read-only allowlist document keyed by Firebase Auth UID granting admin privileges.",
+      "type": "object",
+      "properties": {
+        "role": {
+          "type": "string",
+          "enum": ["admin"],
+          "description": "Assigned privilege level."
+        }
+      },
+      "required": ["role"]
+    }
+  },
+  "firestore": {
+    "/settings/{settingId}": {
+      "schema": {
+        "$ref": "#/entities/StoryboardConfig"
+      },
+      "description": "Publicly readable application configuration such as the Storyboard pinned projects list; writes are restricted to verified admins."
+    },
+    "/admins/{adminUid}": {
+      "schema": {
+        "$ref": "#/entities/AdminRecord"
+      },
+      "description": "Admin UID allowlist readable only by the matching authenticated user."
+    }
+  }
+}

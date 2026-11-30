@@ -48,10 +48,22 @@ import {
   GraduationCap,
   Download,
   ArrowUp,
-  GitCompareArrows,
-  ArrowLeftRight,
-  UploadCloud
+  UploadCloud,
+  Lock,
+  Unlock,
+  LogIn,
+  LogOut
 } from 'lucide-react';
+import type { User } from 'firebase/auth';
+import {
+  ADMIN_EMAIL,
+  checkIsAdmin,
+  saveStoryboardPins,
+  signInWithAdminGoogle,
+  signOutAdmin,
+  subscribeStoryboardPins,
+  subscribeToAuth
+} from './firebase';
 import { ProjectBlueprint, FlagshipProject, RagCitation, RagStatusResponse, SyntheticDataType, SyntheticVariant } from './types';
 import WhitePaperBlogTab from './components/PaperBlog';
 import CodeRepoStructureTab from './components/CodeRepo';
@@ -62,7 +74,6 @@ import RepoRagIngestionPanel from './components/RagIngest';
 import ProjectSyntheticDatasetPanel from './components/SyntheticDataset';
 import GoogleScholarWhitePaper from './components/WhitePaper';
 import ProjectEconomicsPanel from './components/Economics';
-import TelemetryComparisonModal from './components/TelemetryCompare';
 import MLTrainingSimulatorTab, { SimConfigState, TrainingLogEntry } from './components/Simulator';
 import { buildColabPercentScript, downloadProjectGitZip, downloadProjectNotebook } from './utils/repoBuilder';
 import { computeProjectEconomics, formatRsOnly, formatUsdOnly } from './utils/economics';
@@ -1665,15 +1676,16 @@ const ALL_REPOSITORY_PROJECTS: FlagshipProject[] = [
   }))
 ];
 
-const STARRED_REPO_STORAGE_KEY = 'ml_studio_starred_repo_ids_v1';
+const STARRED_REPO_STORAGE_KEY = 'ml_studio_starred_repo_ids_v3';
 
-// Top 5 standout research-grade projects selected from ML Case Studies across UIDAI DPI, Cybersecurity & Multimodal Diffusion
+// Top 6 projects pinned by default in Storyboard for UIDAI interview showcase (4 UIDAI DPI + 2 CIDR Security)
 const DEFAULT_STARRED_REPO_IDS: string[] = [
   'uidai-multimodal-biometric-pad',
   'uidai-ekyc-fraud-prevention',
+  'uidai-dpi-payment-integration',
+  'uidai-financial-crime-money-trail',
   'cyber-cagn-gat-ids',
-  'cyber-rust-pe-malware',
-  'research-diffusioncom-mkgc'
+  'cyber-rust-pe-malware'
 ];
 
 export default function App() {
@@ -1698,6 +1710,51 @@ export default function App() {
     return DEFAULT_STARRED_REPO_IDS;
   });
   const [starredOnlyFilter, setStarredOnlyFilter] = useState(false);
+
+  const [adminUser, setAdminUser] = useState<User | null>(null);
+  const [isAdmin, setIsAdmin] = useState(false);
+  const [isSigningInAdmin, setIsSigningInAdmin] = useState(false);
+  const [isSavingPins, setIsSavingPins] = useState(false);
+  const [adminAuthError, setAdminAuthError] = useState<string | null>(null);
+  const [showAdminAccessModal, setShowAdminAccessModal] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    const unsubscribeAuth = subscribeToAuth((user) => {
+      if (!active) return;
+      setAdminUser(user);
+      if (!user) {
+        setIsAdmin(false);
+        return;
+      }
+      void checkIsAdmin(user).then((verifiedAdmin) => {
+        if (!active) return;
+        setIsAdmin(verifiedAdmin);
+        if (verifiedAdmin) {
+          setAdminAuthError(null);
+        }
+      });
+    });
+
+    const unsubscribePins = subscribeStoryboardPins(
+      (remoteIds) => {
+        if (!active || remoteIds === null) return;
+        const validRemote = remoteIds.filter((id) =>
+          ALL_REPOSITORY_PROJECTS.some((p) => p.id === id)
+        );
+        setStarredRepoIds(validRemote);
+      },
+      () => {
+        // Keep local/default pins intact if Firestore sync fails offline
+      }
+    );
+
+    return () => {
+      active = false;
+      unsubscribeAuth();
+      unsubscribePins();
+    };
+  }, []);
 
   useEffect(() => {
     try {
@@ -1725,33 +1782,8 @@ export default function App() {
   const [sidebarCollapsed, setSidebarCollapsed] = useState<boolean>(false);
   const [storyboardTab, setStoryboardTab] = useState<'projects' | 'specifications' | 'technical_paper' | 'code'>('projects');
   const [copiedCodeIndex, setCopiedCodeIndex] = useState<number | null>(null);
-  const [compareSelectedIds, setCompareSelectedIds] = useState<string[]>([]);
-  const [showCompareModal, setShowCompareModal] = useState(false);
   const repoSpecsRef = useRef<HTMLDivElement | null>(null);
   const storyboardSpecsRef = useRef<HTMLDivElement | null>(null);
-
-  const toggleCompareProject = (projectId: string) => {
-    setCompareSelectedIds((prev) => {
-      if (prev.includes(projectId)) {
-        return prev.filter((id) => id !== projectId);
-      }
-      if (prev.length < 2) {
-        return [...prev, projectId];
-      }
-      return [prev[1], projectId];
-    });
-  };
-
-  const swapCompareProjects = () => {
-    setCompareSelectedIds((prev) => (prev.length === 2 ? [prev[1], prev[0]] : prev));
-  };
-
-  const compareProjectA = compareSelectedIds[0]
-    ? ALL_REPOSITORY_PROJECTS.find((p) => p.id === compareSelectedIds[0]) || null
-    : null;
-  const compareProjectB = compareSelectedIds[1]
-    ? ALL_REPOSITORY_PROJECTS.find((p) => p.id === compareSelectedIds[1]) || null
-    : null;
 
   const handleViewRepoSpecs = (proj: FlagshipProject) => {
     setSelectedRepoProject(proj);
@@ -1787,20 +1819,85 @@ export default function App() {
       ? selectedProject
       : (researchProjects[0] || null);
 
-  const toggleStarRepoProject = (projectId: string) => {
-    const isCurrentlyStarred = starredRepoIds.includes(projectId);
+  const handleAdminSignIn = async () => {
+    setIsSigningInAdmin(true);
+    setAdminAuthError(null);
+    try {
+      const signedInUser = await signInWithAdminGoogle();
+      const verifiedAdmin = await checkIsAdmin(signedInUser);
+      setAdminUser(signedInUser);
+      setIsAdmin(verifiedAdmin);
+      if (verifiedAdmin) {
+        setShowAdminAccessModal(false);
+      } else {
+        setAdminAuthError(
+          `Signed in as ${signedInUser.email || 'unknown user'}. Admin access (${ADMIN_EMAIL}) is required to pin or unpin projects.`
+        );
+      }
+    } catch (err: any) {
+      setAdminAuthError(err?.message || 'Google sign-in was cancelled or failed.');
+    } finally {
+      setIsSigningInAdmin(false);
+    }
+  };
+
+  const handleAdminSignOut = async () => {
+    setAdminAuthError(null);
+    try {
+      await signOutAdmin();
+      setAdminUser(null);
+      setIsAdmin(false);
+    } catch (err: any) {
+      setAdminAuthError(err?.message || 'Failed to sign out.');
+    }
+  };
+
+  const toggleStarRepoProject = async (projectId: string) => {
+    if (!isAdmin || !adminUser) {
+      setAdminAuthError(
+        adminUser
+          ? `Signed in as ${adminUser.email || 'non-admin'}. Admin access (${ADMIN_EMAIL}) is required to pin or unpin projects.`
+          : null
+      );
+      setShowAdminAccessModal(true);
+      return;
+    }
+
+    const previousIds = starredRepoIds;
+    const isCurrentlyStarred = previousIds.includes(projectId);
     const nextStarredIds = isCurrentlyStarred
-      ? starredRepoIds.filter(id => id !== projectId)
-      : [...starredRepoIds, projectId];
+      ? previousIds.filter(id => id !== projectId)
+      : [...previousIds, projectId];
+
+    if (nextStarredIds.length > 30) {
+      setAdminAuthError('A maximum of 30 projects can be pinned at one time.');
+      setShowAdminAccessModal(true);
+      return;
+    }
 
     setStarredRepoIds(nextStarredIds);
-
     const nextResearchList = ALL_REPOSITORY_PROJECTS.filter(p => nextStarredIds.includes(p.id));
     if (isCurrentlyStarred && selectedProject?.id === projectId) {
       setSelectedProject(nextResearchList[0] || null);
     } else if (!isCurrentlyStarred && !selectedProject) {
       const newlyStarred = ALL_REPOSITORY_PROJECTS.find(p => p.id === projectId) || nextResearchList[0] || null;
       setSelectedProject(newlyStarred);
+    }
+
+    setIsSavingPins(true);
+    setAdminAuthError(null);
+    try {
+      await saveStoryboardPins(nextStarredIds, adminUser);
+    } catch (err: any) {
+      setStarredRepoIds(previousIds);
+      setAdminAuthError(
+        err?.message?.includes('Missing or insufficient permissions')
+          ? 'Admin permission denied by Firestore security rules.'
+          : 'Failed to save pinned projects to cloud database.'
+      );
+      setShowAdminAccessModal(true);
+    } finally {
+      setIsSavingPins(false);
     }
   };
   
@@ -2542,32 +2639,57 @@ export default function App() {
                         </span>
                         <span className="text-slate-400">·</span>
                         <span className="text-slate-600">
-                          Click <strong className="text-amber-700">Star</strong> to pin to <strong className="text-indigo-700">Storyboard</strong> or select <strong className="text-blue-900">2 projects</strong> with <strong className="text-blue-900">Compare</strong> to launch split-view telemetry
+                          {isAdmin
+                            ? <>Click <strong className="text-amber-700">Star</strong> to pin/unpin projects on <strong className="text-indigo-700">Storyboard</strong></>
+                            : <>Pinning &amp; unpinning projects requires <strong className="text-slate-900">Admin Access</strong></>
+                          }
                         </span>
                       </div>
                       <div className="flex flex-wrap items-center gap-2">
-                        {compareSelectedIds.length > 0 && (
-                          <div className="flex items-center gap-1.5 bg-slate-100 border border-slate-300 rounded-lg px-2.5 py-1">
-                            <GitCompareArrows className="w-3.5 h-3.5 text-indigo-900" />
-                            <span className="text-xs font-semibold text-slate-800">
-                              Selected: {compareSelectedIds.length}/2
+                        {isAdmin ? (
+                          <div className="flex items-center gap-2 bg-emerald-50 border border-emerald-300 rounded-lg px-2.5 py-1 text-xs">
+                            <Unlock className="w-3.5 h-3.5 text-emerald-700" />
+                            <span className="font-semibold text-emerald-950">
+                              Admin Active{isSavingPins ? ' · Saving...' : ''}
                             </span>
-                            {compareSelectedIds.length === 2 && (
-                              <button
-                                type="button"
-                                onClick={() => setShowCompareModal(true)}
-                                className="ml-1 px-2 py-0.5 rounded bg-slate-700 hover:bg-slate-600 text-white text-[11px] font-semibold transition-colors cursor-pointer"
-                              >
-                                Compare Split View
-                              </button>
-                            )}
+                            <span className="text-[11px] text-emerald-800 hidden sm:inline font-mono">
+                              {adminUser?.email}
+                            </span>
                             <button
                               type="button"
-                              onClick={() => setCompareSelectedIds([])}
-                              className="ml-0.5 text-slate-500 hover:text-rose-700 text-[11px] font-semibold px-1 cursor-pointer"
-                              title="Clear selection"
+                              onClick={handleAdminSignOut}
+                              className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-[11px] font-semibold transition-colors cursor-pointer"
                             >
-                              Clear
+                              <LogOut className="w-3 h-3" />
+                              <span>Sign Out</span>
+                            </button>
+                          </div>
+                        ) : (
+                          <div className="flex items-center gap-2 bg-slate-100 border border-slate-300 rounded-lg px-2.5 py-1 text-xs">
+                            <Lock className="w-3.5 h-3.5 text-slate-600" />
+                            <span className="font-semibold text-slate-700">
+                              {adminUser ? `Read-Only (${adminUser.email || 'Viewer'})` : 'Admin Locked (View Only)'}
+                            </span>
+                            {adminUser ? (
+                              <button
+                                type="button"
+                                onClick={handleAdminSignOut}
+                                className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-white hover:bg-slate-200 text-slate-700 border border-slate-300 text-[11px] font-semibold transition-colors cursor-pointer"
+                              >
+                                <LogOut className="w-3 h-3" />
+                                <span>Sign Out</span>
+                              </button>
+                            ) : null}
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setAdminAuthError(null);
+                                setShowAdminAccessModal(true);
+                              }}
+                              className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded bg-slate-700 hover:bg-slate-600 text-white text-[11px] font-semibold transition-colors cursor-pointer"
+                            >
+                              <LogIn className="w-3 h-3" />
+                              <span>{adminUser ? 'Switch Admin' : 'Admin Sign In'}</span>
                             </button>
                           </div>
                         )}
@@ -2591,18 +2713,12 @@ export default function App() {
                     <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
                       {filteredRepoProjects.map(proj => {
                         const isStarred = starredRepoIds.includes(proj.id);
-                        const compareIdx = compareSelectedIds.indexOf(proj.id);
-                        const isCompared = compareIdx !== -1;
                         return (
                     <div 
                       key={proj.id}
                       onClick={() => handleViewRepoSpecs(proj)}
                       className={`cursor-pointer rounded-2xl bg-slate-100 border p-6 transition-all duration-200 hover:bg-slate-200 hover:shadow-lg flex flex-col justify-between ${
-                        compareIdx === 0
-                          ? 'ring-2 ring-indigo-700/50 border-indigo-700 bg-indigo-50/40'
-                          : compareIdx === 1
-                          ? 'ring-2 ring-emerald-700/50 border-emerald-700 bg-emerald-50/40'
-                          : selectedRepoProject?.id === proj.id
+                        selectedRepoProject?.id === proj.id
                           ? 'ring-2 ring-indigo-600/30 bg-slate-200 border-indigo-600'
                           : 'border-slate-300'
                       }`}
@@ -2626,44 +2742,31 @@ export default function App() {
                               type="button"
                               onClick={(e) => {
                                 e.stopPropagation();
-                                toggleCompareProject(proj.id);
+                                void toggleStarRepoProject(proj.id);
                               }}
-                              aria-pressed={isCompared}
-                              aria-label={isCompared ? `Remove ${proj.title} from telemetry comparison` : `Select ${proj.title} for telemetry comparison`}
-                              title={isCompared ? `Selected as Compare ${compareIdx === 0 ? 'A' : 'B'} (click to deselect)` : 'Select to compare telemetry side-by-side'}
+                              aria-label={
+                                !isAdmin
+                                  ? `Admin access required to ${isStarred ? 'unpin' : 'pin'} ${proj.title}`
+                                  : isStarred
+                                    ? `Unpin ${proj.title} from Storyboard`
+                                    : `Star to pin ${proj.title} to Storyboard`
+                              }
+                              title={
+                                !isAdmin
+                                  ? 'Admin access required to pin or unpin projects'
+                                  : isStarred
+                                    ? 'Pinned to Storyboard (Click to unstar)'
+                                    : 'Star to pin to Storyboard'
+                              }
                               className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-lg border text-[11px] font-sans font-semibold transition-all cursor-pointer ${
-                                compareIdx === 0
-                                  ? 'bg-slate-700 text-white border-slate-700 shadow-2xs'
-                                  : compareIdx === 1
-                                  ? 'bg-slate-600 text-white border-slate-600 shadow-2xs'
-                                  : 'bg-white hover:bg-slate-100 text-slate-700 hover:text-slate-900 border-slate-300'
+                                !isAdmin
+                                  ? 'bg-slate-100 hover:bg-slate-200 text-slate-500 border-slate-300'
+                                  : isStarred
+                                    ? 'bg-slate-200 hover:bg-slate-300 text-slate-800 border-slate-300 shadow-2xs'
+                                    : 'bg-white hover:bg-slate-100 text-slate-600 hover:text-slate-900 border-slate-300'
                               }`}
                             >
-                              <span
-                                className={`w-3 h-3 rounded-xs border flex items-center justify-center text-[9px] font-bold ${
-                                  isCompared
-                                    ? 'bg-white/20 border-white/70 text-white'
-                                    : 'border-slate-400 bg-white'
-                                }`}
-                              >
-                                {isCompared ? (compareIdx === 0 ? 'A' : 'B') : ''}
-                              </span>
-                              <span>{isCompared ? `Slot ${compareIdx === 0 ? 'A' : 'B'}` : 'Compare'}</span>
-                            </button>
-                            <button
-                              type="button"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                toggleStarRepoProject(proj.id);
-                              }}
-                              aria-label={isStarred ? `Unpin ${proj.title} from Storyboard` : `Star to pin ${proj.title} to Storyboard`}
-                              title={isStarred ? 'Pinned to Storyboard (Click to unstar)' : 'Star to pin to Storyboard'}
-                              className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-lg border text-[11px] font-sans font-semibold transition-all ${
-                                isStarred
-                                  ? 'bg-slate-200 hover:bg-slate-300 text-slate-800 border-slate-300 shadow-2xs'
-                                  : 'bg-white hover:bg-slate-100 text-slate-600 hover:text-slate-900 border-slate-300'
-                              }`}
-                            >
+                              {!isAdmin && <Lock className="w-3 h-3 text-slate-500" />}
                               <Star className={`w-3.5 h-3.5 ${isStarred ? 'fill-amber-400 text-amber-500' : 'text-slate-400'}`} />
                               <span>{isStarred ? 'Pinned' : 'Star'}</span>
                             </button>
@@ -2746,93 +2849,6 @@ export default function App() {
                   );
                 })}
                     </div>
-
-                    {/* Floating Sticky Telemetry Comparison Dock */}
-                    {compareSelectedIds.length > 0 && (
-                      <div className="sticky bottom-4 z-30 bg-white/95 backdrop-blur-md border-2 border-indigo-900/25 rounded-2xl p-3.5 shadow-xl flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-                        <div className="flex flex-wrap items-center gap-2.5 flex-1 min-w-0">
-                          <div className="flex items-center gap-1.5 text-xs font-bold text-indigo-950 shrink-0">
-                            <GitCompareArrows className="w-4 h-4 text-indigo-900" />
-                            <span>Telemetry Compare:</span>
-                          </div>
-
-                          {/* Slot A */}
-                          {compareProjectA && (
-                            <div className="inline-flex items-center gap-2 bg-indigo-50 border border-indigo-300 text-indigo-950 rounded-xl px-2.5 py-1.5 text-xs max-w-[280px]">
-                              <span className="px-1.5 py-0.5 rounded bg-indigo-900 text-white font-mono text-[10px] font-bold shrink-0">
-                                A
-                              </span>
-                              <span className="font-semibold truncate">{compareProjectA.title}</span>
-                              <button
-                                type="button"
-                                onClick={() => toggleCompareProject(compareProjectA.id)}
-                                className="text-indigo-700 hover:text-rose-700 shrink-0 cursor-pointer"
-                                aria-label={`Remove ${compareProjectA.title}`}
-                              >
-                                <X className="w-3.5 h-3.5" />
-                              </button>
-                            </div>
-                          )}
-
-                          <span className="text-[11px] font-mono font-bold text-slate-400">VS</span>
-
-                          {/* Slot B */}
-                          {compareProjectB ? (
-                            <div className="inline-flex items-center gap-2 bg-emerald-50 border border-emerald-300 text-emerald-950 rounded-xl px-2.5 py-1.5 text-xs max-w-[280px]">
-                              <span className="px-1.5 py-0.5 rounded bg-emerald-800 text-white font-mono text-[10px] font-bold shrink-0">
-                                B
-                              </span>
-                              <span className="font-semibold truncate">{compareProjectB.title}</span>
-                              <button
-                                type="button"
-                                onClick={() => toggleCompareProject(compareProjectB.id)}
-                                className="text-emerald-700 hover:text-rose-700 shrink-0 cursor-pointer"
-                                aria-label={`Remove ${compareProjectB.title}`}
-                              >
-                                <X className="w-3.5 h-3.5" />
-                              </button>
-                            </div>
-                          ) : (
-                            <div className="inline-flex items-center gap-1.5 border border-dashed border-slate-400 bg-slate-50 text-slate-600 rounded-xl px-3 py-1.5 text-xs font-medium">
-                              <span>Select 1 more project card to enable split-view</span>
-                            </div>
-                          )}
-                        </div>
-
-                        <div className="flex items-center gap-2 shrink-0">
-                          {compareSelectedIds.length === 2 && (
-                            <button
-                              type="button"
-                              onClick={swapCompareProjects}
-                              className="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
-                            >
-                              <ArrowLeftRight className="w-3.5 h-3.5 text-indigo-900" />
-                              <span>Swap</span>
-                            </button>
-                          )}
-                          <button
-                            type="button"
-                            onClick={() => setCompareSelectedIds([])}
-                            className="px-2.5 py-1.5 rounded-lg bg-white hover:bg-rose-50 text-slate-700 hover:text-rose-900 border border-slate-300 text-xs font-semibold transition-colors cursor-pointer"
-                          >
-                            Clear
-                          </button>
-                          <button
-                            type="button"
-                            disabled={!compareProjectA || !compareProjectB}
-                            onClick={() => setShowCompareModal(true)}
-                            className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-colors shadow-2xs ${
-                              compareProjectA && compareProjectB
-                                ? 'bg-slate-700 hover:bg-slate-600 text-white cursor-pointer'
-                                : 'bg-slate-200 text-slate-500 cursor-not-allowed'
-                            }`}
-                          >
-                            <GitCompareArrows className="w-3.5 h-3.5" />
-                            <span>Open Split-View Telemetry Comparison</span>
-                          </button>
-                        </div>
-                      </div>
-                    )}
                   </div>
                 );
               })()}
@@ -3110,7 +3126,15 @@ export default function App() {
                     </div>
                   ) : (
                     <div>
-                      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3.5 mb-4">
+                      <div
+                        className={`grid gap-3.5 mb-4 ${
+                          researchProjects.length === 1
+                            ? 'grid-cols-1'
+                            : researchProjects.length === 2
+                              ? 'grid-cols-1 md:grid-cols-2'
+                              : 'grid-cols-1 md:grid-cols-2 xl:grid-cols-3'
+                        }`}
+                      >
                         {researchProjects.map(proj => (
                           <div 
                             key={proj.id}
@@ -3128,18 +3152,19 @@ export default function App() {
                                     type="button"
                                     onClick={(e) => {
                                       e.stopPropagation();
-                                      toggleStarRepoProject(proj.id);
+                                      void toggleStarRepoProject(proj.id);
                                     }}
-                                    title="Unstar to remove from Storyboard"
+                                    title={isAdmin ? 'Unstar to remove from Storyboard' : 'Admin access required to unpin'}
                                     className="inline-flex items-center gap-1 px-1.5 py-0.2 rounded bg-slate-200 hover:bg-slate-300 text-slate-800 border border-slate-300 text-[10.5px] font-sans font-semibold transition-colors cursor-pointer"
                                   >
+                                    {!isAdmin && <Lock className="w-2.5 h-2.5 text-slate-600" />}
                                     <Star className="w-3 h-3 fill-slate-500 text-slate-600" />
                                     <span>Pinned</span>
                                   </button>
                                 </div>
                               </div>
                               <h3 className="text-base font-bold text-slate-900 mb-1 leading-snug">{proj.title}</h3>
-                              <p className="text-slate-700 text-xs mb-3 line-clamp-2 leading-relaxed">{proj.description}</p>
+                              <p className={`text-slate-700 text-xs mb-3 leading-relaxed ${researchProjects.length === 1 ? '' : 'line-clamp-2'}`}>{proj.description}</p>
                             </div>
                             
                             <div className="space-y-2.5">
@@ -4137,7 +4162,7 @@ export default function App() {
                 </div>
 
                 <p className="text-sm text-slate-700 leading-relaxed">
-                  Rigorous engineering breakdowns, scale considerations, failure modes, and interview talking points for the five core projects pinned in your active storyboard:
+                  Rigorous engineering breakdowns, scale considerations, failure modes, and interview talking points covering your pinned UIDAI DPI &amp; CIDR security Storyboard architectures:
                 </p>
 
                 <div className="space-y-6">
@@ -4382,15 +4407,72 @@ export default function App() {
         </div>
       )}
 
-      {/* SPLIT-VIEW TELEMETRY COMPARISON MODAL */}
-      {showCompareModal && compareProjectA && compareProjectB && (
-        <TelemetryComparisonModal
-          projectA={compareProjectA}
-          projectB={compareProjectB}
-          onSwapProjects={swapCompareProjects}
-          onClose={() => setShowCompareModal(false)}
-        />
+      {/* ADMIN ACCESS MODAL FOR PROJECT PINNING */}
+      {showAdminAccessModal && (
+        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white border border-slate-300 rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4">
+            <div className="flex items-start justify-between gap-3">
+              <div className="flex items-center gap-2.5">
+                <div className="w-9 h-9 rounded-xl bg-slate-100 border border-slate-300 flex items-center justify-center text-slate-700 shrink-0">
+                  <Lock className="w-4 h-4" />
+                </div>
+                <div>
+                  <h3 className="text-base font-bold text-slate-900">Admin Access Required</h3>
+                  <p className="text-xs text-slate-600">ML Case Studies Pinning Control</p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowAdminAccessModal(false)}
+                className="text-slate-400 hover:text-slate-700 p-1 rounded-lg cursor-pointer"
+                aria-label="Close admin access modal"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <p className="text-xs text-slate-700 leading-relaxed">
+              Pinning or unpinning projects between <strong>ML Case Studies</strong> and the <strong>Storyboard</strong> is restricted to verified admin access (<span className="font-mono text-slate-900">{ADMIN_EMAIL}</span>).
+            </p>
+
+            {adminAuthError && (
+              <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-900 leading-relaxed">
+                {adminAuthError}
+              </div>
+            )}
+
+            <div className="flex flex-wrap items-center justify-end gap-2 pt-2 border-t border-slate-200">
+              <button
+                type="button"
+                onClick={() => setShowAdminAccessModal(false)}
+                className="px-3 py-1.5 rounded-lg bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-xs font-semibold cursor-pointer"
+              >
+                Cancel
+              </button>
+              {adminUser && !isAdmin && (
+                <button
+                  type="button"
+                  onClick={handleAdminSignOut}
+                  className="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+                >
+                  <LogOut className="w-3.5 h-3.5" />
+                  <span>Sign Out</span>
+                </button>
+              )}
+              <button
+                type="button"
+                disabled={isSigningInAdmin}
+                onClick={handleAdminSignIn}
+                className="px-3.5 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 disabled:bg-slate-400 text-white text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+              >
+                <LogIn className="w-3.5 h-3.5" />
+                <span>{isSigningInAdmin ? 'Signing in...' : 'Sign In as Admin'}</span>
+              </button>
+            </div>
+          </div>
+        </div>
       )}
+
     </div>
   );
 }
