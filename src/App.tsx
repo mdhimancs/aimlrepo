@@ -75,6 +75,10 @@ import ProjectSyntheticDatasetPanel from './components/SyntheticDataset';
 import GoogleScholarWhitePaper from './components/WhitePaper';
 import ProjectEconomicsPanel from './components/Economics';
 import MLTrainingSimulatorTab, { SimConfigState, TrainingLogEntry } from './components/Simulator';
+import ApiPlayground from './components/ApiPlayground';
+import ComplianceExporter from './components/ComplianceExporter';
+import ShardTelemetryDashboard from './components/ShardTelemetryDashboard';
+import { PWAInstallButton } from './components/PWAInstallButton';
 import { buildColabPercentScript, downloadProjectGitZip, downloadProjectNotebook } from './utils/repoBuilder';
 import { computeProjectEconomics, formatRsOnly, formatUsdOnly } from './utils/economics';
 import {
@@ -1689,7 +1693,7 @@ const DEFAULT_STARRED_REPO_IDS: string[] = [
 ];
 
 export default function App() {
-  const [activeTab, setActiveTab] = useState<'showcase' | 'repository' | 'whitepapers' | 'learning' | 'coderepo' | 'training' | 'archives' | 'builder' | 'copilot' | 'roadmap'>('showcase');
+  const [activeTab, setActiveTab] = useState<'showcase' | 'repository' | 'whitepapers' | 'learning' | 'coderepo' | 'training' | 'archives' | 'builder' | 'copilot' | 'roadmap' | 'playground' | 'compliance' | 'telemetry'>('showcase');
   const [archivesOpen, setArchivesOpen] = useState(false);
 
   const [starredRepoIds, setStarredRepoIds] = useState<string[]>(() => {
@@ -2371,6 +2375,33 @@ export default function App() {
             {!sidebarCollapsed && <span className="truncate">Learning</span>}
           </button>
 
+          <button 
+            onClick={() => setActiveTab('playground')}
+            className={`w-full flex items-center gap-2.5 py-2 rounded-lg text-[12px] font-medium transition-all ${sidebarCollapsed ? 'justify-center px-1 py-2.5' : 'pl-5 pr-2'} ${activeTab === 'playground' ? 'bg-slate-200/90 text-slate-900 border border-slate-300 shadow-2xs font-semibold' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'}`}
+            title="API Playground"
+          >
+            <Terminal className="w-4 h-4 shrink-0" />
+            {!sidebarCollapsed && <span className="truncate">API Playground</span>}
+          </button>
+
+          <button 
+            onClick={() => setActiveTab('compliance')}
+            className={`w-full flex items-center gap-2.5 py-2 rounded-lg text-[12px] font-medium transition-all ${sidebarCollapsed ? 'justify-center px-1 py-2.5' : 'pl-5 pr-2'} ${activeTab === 'compliance' ? 'bg-slate-200/90 text-slate-900 border border-slate-300 shadow-2xs font-semibold' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'}`}
+            title="Compliance"
+          >
+            <ShieldCheck className="w-4 h-4 shrink-0" />
+            {!sidebarCollapsed && <span className="truncate">Compliance</span>}
+          </button>
+
+          <button 
+            onClick={() => setActiveTab('telemetry')}
+            className={`w-full flex items-center gap-2.5 py-2 rounded-lg text-[12px] font-medium transition-all ${sidebarCollapsed ? 'justify-center px-1 py-2.5' : 'pl-5 pr-2'} ${activeTab === 'telemetry' ? 'bg-slate-200/90 text-slate-900 border border-slate-300 shadow-2xs font-semibold' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'}`}
+            title="Shard Telemetry"
+          >
+            <Server className="w-4 h-4 shrink-0" />
+            {!sidebarCollapsed && <span className="truncate">Shard Telemetry</span>}
+          </button>
+
           {/* Archives Section (Project Builder, AI ML Copilot, MLOps Roadmap) */}
           <div className="pt-3 mt-3 border-t border-slate-200 space-y-2 pb-1">
             <button
@@ -2489,10 +2520,17 @@ export default function App() {
                               ? 'White Papers'
                               : activeTab === 'learning'
                                 ? 'Learning'
-                                : 'Archives'}
+                                : activeTab === 'playground'
+                                  ? 'API Playground'
+                                  : activeTab === 'compliance'
+                                    ? 'Compliance Exporter'
+                                    : activeTab === 'telemetry'
+                                      ? 'Shard Telemetry'
+                                      : 'Archives'}
             </span>
           </div>
           <div className="flex items-center gap-3">
+            <PWAInstallButton />
             <div className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
             <span className="text-xs text-slate-600 font-mono">Gemini 4 Hydrogen Online</span>
           </div>
@@ -4317,6 +4355,15 @@ export default function App() {
 
           {/* TAB: LEARNING (YOUTUBE DATA SCIENCE, AI & ML CURRICULUM) */}
           {activeTab === 'learning' && <LearningSectionTab />}
+
+          {/* TAB: API PLAYGROUND */}
+          {activeTab === 'playground' && <ApiPlayground projects={FLAGSHIP_PROJECTS} />}
+
+          {/* TAB: COMPLIANCE EXPORTER */}
+          {activeTab === 'compliance' && <ComplianceExporter project={FLAGSHIP_PROJECTS[0]} />}
+
+          {/* TAB: SHARD TELEMETRY DASHBOARD */}
+          {activeTab === 'telemetry' && <ShardTelemetryDashboard project={FLAGSHIP_PROJECTS[0]} />}
         </main>
         {/* Footer */}
         <footer className="border-t border-slate-200 py-3.5 pl-[33px] pr-8 ml-[-230px] text-center text-xs text-slate-600 bg-white shadow-inner">
