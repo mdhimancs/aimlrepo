@@ -3218,29 +3218,6 @@ export default function App() {
                                 </div>
                               </div>
 
-                              {/* CapEx & 20-Yr YoY OpEx Financial Preview */}
-                              {(() => {
-                                const econ = computeProjectEconomics(proj);
-                                return (
-                                  <div className="grid grid-cols-3 gap-1 bg-white p-1.5 rounded-lg border border-slate-300 text-[10.5px] font-mono tabular-nums">
-                                    <div>
-                                      <span className="text-slate-500 block text-[9px]">Total CapEx</span>
-                                      <span className="text-blue-950 font-bold block">{formatUsdOnly(econ.totalCapExUsd)}</span>
-                                      <span className="text-slate-500 text-[8.5px] block">{formatRsOnly(econ.totalCapExUsd)}</span>
-                                    </div>
-                                    <div>
-                                      <span className="text-slate-500 block text-[9px]">OpEx YoY (Y1)</span>
-                                      <span className="text-emerald-900 font-bold block">{formatUsdOnly(econ.opExYear1Usd)}</span>
-                                      <span className="text-slate-500 text-[8.5px] block">{formatRsOnly(econ.opExYear1Usd)}</span>
-                                    </div>
-                                    <div>
-                                      <span className="text-slate-500 block text-[9px]">20-Yr OpEx</span>
-                                      <span className="text-indigo-950 font-bold block">{formatUsdOnly(econ.totalOpEx20YrUsd)}</span>
-                                      <span className="text-slate-500 text-[8.5px] block">{formatRsOnly(econ.totalOpEx20YrUsd)}</span>
-                                    </div>
-                                  </div>
-                                );
-                              })()}
 
                               <div className="flex flex-wrap gap-1">
                                 {proj.techStack.slice(0, 3).map((tech, i) => (
