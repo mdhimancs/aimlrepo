@@ -1682,14 +1682,14 @@ const ALL_REPOSITORY_PROJECTS: FlagshipProject[] = [
 
 const STARRED_REPO_STORAGE_KEY = 'ml_studio_starred_repo_ids_v3';
 
-// Top 6 projects pinned by default in Storyboard for UIDAI interview showcase (4 UIDAI DPI + 2 CIDR Security)
+// Top 6 projects pinned by default in Storyboard for Goldman Sachs VP role (Infrastructure, Security, Identity, Secrets, Telemetry & Observability)
 const DEFAULT_STARRED_REPO_IDS: string[] = [
+  'uidai-dpi-payment-integration',
   'uidai-multimodal-biometric-pad',
   'uidai-ekyc-fraud-prevention',
-  'uidai-dpi-payment-integration',
-  'uidai-financial-crime-money-trail',
+  'world-cbdc-iso20022-aml-settlement',
   'cyber-cagn-gat-ids',
-  'cyber-rust-pe-malware'
+  'world-smartgrid-vpp-frequency-stabilizer'
 ];
 
 export default function App() {
@@ -2295,26 +2295,26 @@ export default function App() {
     <div className="min-h-screen bg-slate-50 text-slate-900 flex font-sans selection:bg-indigo-500 selection:text-white">
       
       {/* Left Hand Side Vertical Sidebar Menu */}
-      <aside className={`relative bg-white border-r border-slate-200 flex flex-col shrink-0 fixed inset-y-0 left-0 z-40 shadow-sm transition-all duration-200 ${sidebarCollapsed ? 'w-[64px]' : 'w-[230px]'}`}>
+      <aside className={`relative bg-slate-700 border-r border-slate-600 flex flex-col shrink-0 fixed inset-y-0 left-0 z-40 shadow-xl transition-all duration-200 ${sidebarCollapsed ? 'w-[64px]' : 'w-[230px]'}`}>
         {/* Collapse / Expand Toggle Tab (> / <) */}
         <button
           type="button"
           onClick={() => setSidebarCollapsed(prev => !prev)}
-          className="absolute -right-3.5 top-5 w-7 h-7 bg-white border border-slate-300 rounded-full flex items-center justify-center text-slate-700 hover:text-slate-900 shadow-md transition-transform hover:scale-105 cursor-pointer z-50 font-mono text-xs font-bold"
+          className="absolute -right-3.5 top-5 w-7 h-7 bg-slate-600 border border-slate-500 rounded-full flex items-center justify-center text-white hover:bg-slate-500 shadow-md transition-transform hover:scale-105 cursor-pointer z-50 font-mono text-xs font-bold"
           title={sidebarCollapsed ? "Expand Navigation Panel (<)" : "Collapse Navigation Panel (>)"}
         >
           {sidebarCollapsed ? '›' : '‹'}
         </button>
 
         {/* Brand Header */}
-        <div className="p-4 border-b border-slate-200 flex items-center gap-2.5 overflow-hidden">
-          <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-700 flex items-center justify-center shadow-md shadow-indigo-600/20 shrink-0">
+        <div className="p-4 border-b border-slate-600 flex items-center gap-2.5 overflow-hidden">
+          <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 flex items-center justify-center shadow-md shadow-indigo-600/30 shrink-0">
             <Cpu className="w-4 h-4 text-white" />
           </div>
           {!sidebarCollapsed && (
             <div className="min-w-0">
-              <span className="text-xs font-bold tracking-tight text-slate-900 block truncate">MLResearch Studio</span>
-              <span className="text-[10px] text-indigo-600 font-medium truncate block">Enterprise AI &amp; Research</span>
+              <span className="text-xs font-bold tracking-tight text-white block truncate">MLResearch Studio</span>
+              <span className="text-[10px] text-indigo-300 font-medium truncate block">Enterprise AI &amp; Research</span>
             </div>
           )}
         </div>
@@ -2323,87 +2323,87 @@ export default function App() {
         <nav className={`flex-1 py-4 space-y-2 overflow-y-auto ${sidebarCollapsed ? 'px-2 space-y-2.5' : 'px-2.5'}`}>
           <button 
             onClick={() => setActiveTab('showcase')}
-            className={`w-full flex items-center gap-2.5 py-2 rounded-lg text-[12px] font-medium transition-all ${sidebarCollapsed ? 'justify-center px-1 py-2.5' : 'pl-5 pr-2'} ${activeTab === 'showcase' ? 'bg-slate-200/90 text-slate-900 border border-slate-300 shadow-2xs font-semibold' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'}`}
+            className={`w-full flex items-center gap-2.5 py-2 rounded-lg text-[12px] font-medium transition-all ${sidebarCollapsed ? 'justify-center px-1 py-2.5' : 'pl-5 pr-2'} ${activeTab === 'showcase' ? 'bg-indigo-600 text-white border border-indigo-500 shadow-sm font-semibold' : 'text-slate-200 hover:text-white hover:bg-slate-600'}`}
             title="Storyboard"
           >
-            <LayoutDashboard className="w-4 h-4 shrink-0" />
+            <LayoutDashboard className="w-4 h-4 shrink-0 text-indigo-300" />
             {!sidebarCollapsed && <span className="truncate">Storyboard</span>}
           </button>
 
           <button 
             onClick={() => setActiveTab('coderepo')}
-            className={`w-full flex items-center gap-2.5 py-2 rounded-lg text-[12px] font-medium transition-all ${sidebarCollapsed ? 'justify-center px-1 py-2.5' : 'pl-5 pr-2'} ${activeTab === 'coderepo' ? 'bg-slate-200/90 text-slate-900 border border-slate-300 shadow-2xs font-semibold' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'}`}
+            className={`w-full flex items-center gap-2.5 py-2 rounded-lg text-[12px] font-medium transition-all ${sidebarCollapsed ? 'justify-center px-1 py-2.5' : 'pl-5 pr-2'} ${activeTab === 'coderepo' ? 'bg-indigo-600 text-white border border-indigo-500 shadow-sm font-semibold' : 'text-slate-200 hover:text-white hover:bg-slate-600'}`}
             title="Code Repo"
           >
-            <FolderGit2 className="w-4 h-4 shrink-0" />
+            <FolderGit2 className="w-4 h-4 shrink-0 text-indigo-300" />
             {!sidebarCollapsed && <span className="truncate">Code Repo</span>}
           </button>
 
           <button 
             onClick={() => setActiveTab('training')}
-            className={`w-full flex items-center gap-2.5 py-2 rounded-lg text-[12px] font-medium transition-all ${sidebarCollapsed ? 'justify-center px-1 py-2.5' : 'pl-5 pr-2'} ${activeTab === 'training' ? 'bg-slate-200/90 text-slate-900 border border-slate-300 shadow-2xs font-semibold' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'}`}
+            className={`w-full flex items-center gap-2.5 py-2 rounded-lg text-[12px] font-medium transition-all ${sidebarCollapsed ? 'justify-center px-1 py-2.5' : 'pl-5 pr-2'} ${activeTab === 'training' ? 'bg-indigo-600 text-white border border-indigo-500 shadow-sm font-semibold' : 'text-slate-200 hover:text-white hover:bg-slate-600'}`}
             title="ML Simulator"
           >
-            <LineChart className="w-4 h-4 shrink-0" />
+            <LineChart className="w-4 h-4 shrink-0 text-indigo-300" />
             {!sidebarCollapsed && <span className="truncate">ML Simulator</span>}
           </button>
 
           <button 
             onClick={() => setActiveTab('repository')}
-            className={`w-full flex items-center gap-2.5 py-2 rounded-lg text-[12px] font-medium transition-all ${sidebarCollapsed ? 'justify-center px-1 py-2.5' : 'pl-5 pr-2'} ${activeTab === 'repository' ? 'bg-slate-200/90 text-slate-900 border border-slate-300 shadow-2xs font-semibold' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'}`}
+            className={`w-full flex items-center gap-2.5 py-2 rounded-lg text-[12px] font-medium transition-all ${sidebarCollapsed ? 'justify-center px-1 py-2.5' : 'pl-5 pr-2'} ${activeTab === 'repository' ? 'bg-indigo-600 text-white border border-indigo-500 shadow-sm font-semibold' : 'text-slate-200 hover:text-white hover:bg-slate-600'}`}
             title="ML Case Studies"
           >
-            <Database className="w-4 h-4 shrink-0" />
+            <Database className="w-4 h-4 shrink-0 text-indigo-300" />
             {!sidebarCollapsed && <span className="truncate">ML Case Studies</span>}
           </button>
 
           <button 
             onClick={() => setActiveTab('whitepapers')}
-            className={`w-full flex items-center gap-2.5 py-2 rounded-lg text-[12px] font-medium transition-all ${sidebarCollapsed ? 'justify-center px-1 py-2.5' : 'pl-5 pr-2'} ${activeTab === 'whitepapers' ? 'bg-slate-200/90 text-slate-900 border border-slate-300 shadow-2xs font-semibold' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'}`}
+            className={`w-full flex items-center gap-2.5 py-2 rounded-lg text-[12px] font-medium transition-all ${sidebarCollapsed ? 'justify-center px-1 py-2.5' : 'pl-5 pr-2'} ${activeTab === 'whitepapers' ? 'bg-indigo-600 text-white border border-indigo-500 shadow-sm font-semibold' : 'text-slate-200 hover:text-white hover:bg-slate-600'}`}
             title="White Papers"
           >
-            <Newspaper className="w-4 h-4 shrink-0" />
+            <Newspaper className="w-4 h-4 shrink-0 text-indigo-300" />
             {!sidebarCollapsed && <span className="truncate">White Papers</span>}
           </button>
 
           <button 
             onClick={() => setActiveTab('learning')}
-            className={`w-full flex items-center gap-2.5 py-2 rounded-lg text-[12px] font-medium transition-all ${sidebarCollapsed ? 'justify-center px-1 py-2.5' : 'pl-5 pr-2'} ${activeTab === 'learning' ? 'bg-slate-200/90 text-slate-900 border border-slate-300 shadow-2xs font-semibold' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'}`}
+            className={`w-full flex items-center gap-2.5 py-2 rounded-lg text-[12px] font-medium transition-all ${sidebarCollapsed ? 'justify-center px-1 py-2.5' : 'pl-5 pr-2'} ${activeTab === 'learning' ? 'bg-indigo-600 text-white border border-indigo-500 shadow-sm font-semibold' : 'text-slate-200 hover:text-white hover:bg-slate-600'}`}
             title="Learning"
           >
-            <GraduationCap className="w-4 h-4 shrink-0" />
+            <GraduationCap className="w-4 h-4 shrink-0 text-indigo-300" />
             {!sidebarCollapsed && <span className="truncate">Learning</span>}
           </button>
 
           <button 
             onClick={() => setActiveTab('playground')}
-            className={`w-full flex items-center gap-2.5 py-2 rounded-lg text-[12px] font-medium transition-all ${sidebarCollapsed ? 'justify-center px-1 py-2.5' : 'pl-5 pr-2'} ${activeTab === 'playground' ? 'bg-slate-200/90 text-slate-900 border border-slate-300 shadow-2xs font-semibold' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'}`}
+            className={`w-full flex items-center gap-2.5 py-2 rounded-lg text-[12px] font-medium transition-all ${sidebarCollapsed ? 'justify-center px-1 py-2.5' : 'pl-5 pr-2'} ${activeTab === 'playground' ? 'bg-indigo-600 text-white border border-indigo-500 shadow-sm font-semibold' : 'text-slate-200 hover:text-white hover:bg-slate-600'}`}
             title="API Playground"
           >
-            <Terminal className="w-4 h-4 shrink-0" />
+            <Terminal className="w-4 h-4 shrink-0 text-indigo-300" />
             {!sidebarCollapsed && <span className="truncate">API Playground</span>}
           </button>
 
           <button 
             onClick={() => setActiveTab('compliance')}
-            className={`w-full flex items-center gap-2.5 py-2 rounded-lg text-[12px] font-medium transition-all ${sidebarCollapsed ? 'justify-center px-1 py-2.5' : 'pl-5 pr-2'} ${activeTab === 'compliance' ? 'bg-slate-200/90 text-slate-900 border border-slate-300 shadow-2xs font-semibold' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'}`}
+            className={`w-full flex items-center gap-2.5 py-2 rounded-lg text-[12px] font-medium transition-all ${sidebarCollapsed ? 'justify-center px-1 py-2.5' : 'pl-5 pr-2'} ${activeTab === 'compliance' ? 'bg-indigo-600 text-white border border-indigo-500 shadow-sm font-semibold' : 'text-slate-200 hover:text-white hover:bg-slate-600'}`}
             title="Compliance"
           >
-            <ShieldCheck className="w-4 h-4 shrink-0" />
+            <ShieldCheck className="w-4 h-4 shrink-0 text-indigo-300" />
             {!sidebarCollapsed && <span className="truncate">Compliance</span>}
           </button>
 
           <button 
             onClick={() => setActiveTab('telemetry')}
-            className={`w-full flex items-center gap-2.5 py-2 rounded-lg text-[12px] font-medium transition-all ${sidebarCollapsed ? 'justify-center px-1 py-2.5' : 'pl-5 pr-2'} ${activeTab === 'telemetry' ? 'bg-slate-200/90 text-slate-900 border border-slate-300 shadow-2xs font-semibold' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'}`}
+            className={`w-full flex items-center gap-2.5 py-2 rounded-lg text-[12px] font-medium transition-all ${sidebarCollapsed ? 'justify-center px-1 py-2.5' : 'pl-5 pr-2'} ${activeTab === 'telemetry' ? 'bg-indigo-600 text-white border border-indigo-500 shadow-sm font-semibold' : 'text-slate-200 hover:text-white hover:bg-slate-600'}`}
             title="Shard Telemetry"
           >
-            <Server className="w-4 h-4 shrink-0" />
+            <Server className="w-4 h-4 shrink-0 text-indigo-300" />
             {!sidebarCollapsed && <span className="truncate">Shard Telemetry</span>}
           </button>
 
           {/* Archives Section (Project Builder, AI ML Copilot, MLOps Roadmap) */}
-          <div className="pt-3 mt-3 border-t border-slate-200 space-y-2 pb-1">
+          <div className="pt-3 mt-3 border-t border-slate-600 space-y-2 pb-1">
             <button
               onClick={() => {
                 if (activeTab === 'archives') {
@@ -2415,21 +2415,21 @@ export default function App() {
               }}
               className={`w-full flex items-center justify-between py-2 rounded-lg text-[12px] font-medium transition-all ${sidebarCollapsed ? 'justify-center px-1 py-2.5' : 'pl-5 pr-2'} ${
                 activeTab === 'archives'
-                  ? 'bg-slate-200/90 text-slate-900 border border-slate-300 shadow-2xs font-semibold'
+                  ? 'bg-indigo-600 text-white border border-indigo-500 shadow-sm font-semibold'
                   : (activeTab === 'builder' || activeTab === 'copilot' || activeTab === 'roadmap')
-                    ? 'bg-slate-100 text-slate-900 font-semibold'
-                    : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+                    ? 'bg-slate-600 text-white font-semibold border border-slate-500'
+                    : 'text-slate-200 hover:text-white hover:bg-slate-600'
               }`}
               title="Archives"
             >
               <span className="flex items-center gap-2.5 truncate">
-                <Archive className="w-4 h-4 shrink-0" />
+                <Archive className="w-4 h-4 shrink-0 text-indigo-300" />
                 {!sidebarCollapsed && <span className="truncate">Archives</span>}
               </span>
               {!sidebarCollapsed && (
                 <span className="flex items-center gap-1 shrink-0">
                   <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded-md ${
-                    activeTab === 'archives' ? 'bg-slate-300 text-slate-900' : 'bg-slate-200 text-slate-700'
+                    activeTab === 'archives' ? 'bg-indigo-700 text-white' : 'bg-slate-600 text-slate-200'
                   }`}>
                     3
                   </span>
@@ -2442,25 +2442,25 @@ export default function App() {
               <div className="pl-2 pr-1 space-y-1.5 pt-1.5 pb-1">
                 <button 
                   onClick={() => setActiveTab('builder')}
-                  className={`w-full flex items-center gap-2 pl-4 pr-1.5 py-1.5 rounded-md text-[11px] font-medium transition-all ${activeTab === 'builder' ? 'bg-slate-200/90 text-slate-900 border border-slate-300 shadow-2xs font-semibold' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'}`}
+                  className={`w-full flex items-center gap-2 pl-4 pr-1.5 py-1.5 rounded-md text-[11px] font-medium transition-all ${activeTab === 'builder' ? 'bg-indigo-600 text-white border border-indigo-500 shadow-sm font-semibold' : 'text-slate-200 hover:text-white hover:bg-slate-600'}`}
                 >
-                  <Wand2 className="w-3.5 h-3.5 shrink-0" />
+                  <Wand2 className="w-3.5 h-3.5 shrink-0 text-indigo-300" />
                   <span className="truncate">Project Builder</span>
                 </button>
 
                 <button 
                   onClick={() => setActiveTab('copilot')}
-                  className={`w-full flex items-center gap-2 pl-4 pr-1.5 py-1.5 rounded-md text-[11px] font-medium transition-all ${activeTab === 'copilot' ? 'bg-slate-200/90 text-slate-900 border border-slate-300 shadow-2xs font-semibold' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'}`}
+                  className={`w-full flex items-center gap-2 pl-4 pr-1.5 py-1.5 rounded-md text-[11px] font-medium transition-all ${activeTab === 'copilot' ? 'bg-indigo-600 text-white border border-indigo-500 shadow-sm font-semibold' : 'text-slate-200 hover:text-white hover:bg-slate-600'}`}
                 >
-                  <Bot className="w-3.5 h-3.5 shrink-0" />
+                  <Bot className="w-3.5 h-3.5 shrink-0 text-indigo-300" />
                   <span className="truncate">AI ML Copilot</span>
                 </button>
 
                 <button 
                   onClick={() => setActiveTab('roadmap')}
-                  className={`w-full flex items-center gap-2 pl-4 pr-1.5 py-1.5 rounded-md text-[11px] font-medium transition-all ${activeTab === 'roadmap' ? 'bg-slate-200/90 text-slate-900 border border-slate-300 shadow-2xs font-semibold' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'}`}
+                  className={`w-full flex items-center gap-2 pl-4 pr-1.5 py-1.5 rounded-md text-[11px] font-medium transition-all ${activeTab === 'roadmap' ? 'bg-indigo-600 text-white border border-indigo-500 shadow-sm font-semibold' : 'text-slate-200 hover:text-white hover:bg-slate-600'}`}
                 >
-                  <Workflow className="w-3.5 h-3.5 shrink-0" />
+                  <Workflow className="w-3.5 h-3.5 shrink-0 text-indigo-300" />
                   <span className="truncate">MLOps Roadmap</span>
                 </button>
               </div>
@@ -2469,15 +2469,15 @@ export default function App() {
         </nav>
 
         {/* Bottom Trademark Info & Horizontal Bar */}
-        <div className="mt-auto border-t border-slate-200 bg-slate-50/80">
-          <div className="p-2.5 text-[10px] font-mono text-slate-500 text-center">
+        <div className="mt-auto border-t border-slate-600 bg-slate-700/90">
+          <div className="p-2.5 text-[10px] font-mono text-slate-300 text-center">
             {!sidebarCollapsed ? (
               <div className="space-y-0.5">
-                <div className="font-semibold text-slate-700">© 2026 MLResearch™</div>
-                <div className="text-[9px] text-slate-400">All Rights Reserved</div>
+                <div className="font-semibold text-white">© 2026 MLResearch™</div>
+                <div className="text-[9px] text-slate-300">All Rights Reserved</div>
               </div>
             ) : (
-              <div className="font-bold text-slate-700" title="MLResearch™ Studio © 2026">™</div>
+              <div className="font-bold text-white" title="MLResearch™ Studio © 2026">™</div>
             )}
           </div>
         </div>
@@ -2488,20 +2488,20 @@ export default function App() {
       <div className={`flex-1 flex flex-col min-h-screen min-w-0 transition-all duration-200 ${sidebarCollapsed ? 'pl-[64px]' : 'pl-[230px]'}`}>
         
         {/* Top Header Bar */}
-        <header className="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-slate-200 -ml-[230px] px-6 py-2.5 flex items-center justify-between shadow-2xs">
+        <header className="sticky top-0 z-30 bg-slate-500/95 backdrop-blur-md border-b border-slate-400 -ml-[230px] px-6 py-2.5 flex items-center justify-between shadow-md text-white">
           <div className="flex items-center gap-2">
-            <span className="text-xs uppercase tracking-wider font-semibold text-slate-500">Workspace /</span>
+            <span className="text-xs uppercase tracking-wider font-semibold text-slate-100">Workspace /</span>
             {(activeTab === 'builder' || activeTab === 'copilot' || activeTab === 'roadmap') && (
               <>
                 <button
                   onClick={() => setActiveTab('archives')}
-                  className="text-xs uppercase tracking-wider font-semibold text-slate-500 hover:text-slate-900 transition-colors cursor-pointer"
+                  className="text-xs uppercase tracking-wider font-semibold text-slate-100 hover:text-white transition-colors cursor-pointer"
                 >
                   Archives /
                 </button>
               </>
             )}
-            <span className="text-xs font-bold text-slate-900 capitalize">
+            <span className="text-xs font-bold text-white capitalize">
               {activeTab === 'showcase'
                 ? 'Storyboard'
                 : activeTab === 'repository'
@@ -2531,8 +2531,8 @@ export default function App() {
           </div>
           <div className="flex items-center gap-3">
             <PWAInstallButton />
-            <div className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-            <span className="text-xs text-slate-600 font-mono">Gemini 4 Hydrogen Online</span>
+            <div className="w-2 h-2 rounded-full bg-emerald-300 animate-pulse" />
+            <span className="text-xs text-slate-100 font-mono">Gemini 4 Hydrogen Online</span>
           </div>
         </header>
 
@@ -4159,161 +4159,53 @@ export default function App() {
                 </div>
               </div>
 
-              {/* Senior MLOps Interview Keynotes — Pinned Storyboard Projects */}
-              <div className="mt-10 bg-white border border-slate-300 rounded-2xl p-6 md:p-8 shadow-sm space-y-6">
-                <div className="flex items-center justify-between border-b border-slate-200 pb-4">
-                  <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-xl bg-indigo-50 border border-indigo-200 flex items-center justify-center text-indigo-900">
-                      <GraduationCap className="w-6 h-6 text-indigo-900" />
-                    </div>
-                    <div>
-                      <div className="text-xs font-mono font-bold text-indigo-900 uppercase">Senior MLOps Interview Masterclass</div>
-                      <h3 className="text-xl font-bold text-slate-900">Keynotes &amp; Architecture Talking Points for Pinned Storyboard Projects</h3>
-                    </div>
+              {/* Goldman Sachs & Senior MLOps Architecture Masterclass */}
+              <div className="mt-8 bg-slate-900 text-white border border-slate-800 rounded-2xl p-6 shadow-lg space-y-4">
+                <div className="flex items-center justify-between border-b border-slate-800 pb-3">
+                  <div>
+                    <span className="text-[11px] font-mono font-bold text-indigo-400 uppercase tracking-wider">Executive Architecture &amp; Interview Brief</span>
+                    <h3 className="text-lg font-bold text-white">Core Engineering Talking Points (Infra, Security, Identity, Secrets &amp; Telemetry)</h3>
                   </div>
-                  <span className="px-3 py-1 bg-indigo-50 text-indigo-900 border border-indigo-200 rounded-lg text-xs font-mono font-semibold">
-                    5 Flagship Reference Projects
+                  <span className="px-2.5 py-1 bg-indigo-600/20 text-indigo-300 border border-indigo-500/30 rounded-lg text-xs font-mono font-semibold">
+                    VP &amp; MLOps Ready
                   </span>
                 </div>
 
-                <p className="text-sm text-slate-700 leading-relaxed">
-                  Rigorous engineering breakdowns, scale considerations, failure modes, and interview talking points covering your pinned UIDAI DPI &amp; CIDR security Storyboard architectures:
-                </p>
-
-                <div className="space-y-6">
-                  {/* Project 1 */}
-                  <div className="bg-slate-50 border border-slate-300 rounded-xl p-5 space-y-3">
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-200 pb-3">
-                      <div className="flex items-center gap-2">
-                        <span className="px-2 py-0.5 rounded bg-indigo-900 text-white text-xs font-mono font-bold">01</span>
-                        <h4 className="font-bold text-slate-900 text-base">UIDAI Multimodal Biometric Recognition &amp; Spoof Liveness Detection</h4>
-                      </div>
-                      <span className="text-xs font-mono text-emerald-900 bg-emerald-50 px-2.5 py-1 rounded border border-emerald-200 font-bold">
-                        1.50B → 2.41B Population · P99 2.9ms
-                      </span>
-                    </div>
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs text-slate-700">
-                      <div className="bg-white p-3 rounded-lg border border-slate-200 space-y-1">
-                        <span className="font-bold text-indigo-900 block font-mono">Architecture Stack:</span>
-                        <p>PyTorch ArcFace, Rust Rayon parallel Hamming matcher, 3DMM aging simulation, ZK-SNARKs, ML-KEM-1024 PQC.</p>
-                      </div>
-                      <div className="bg-white p-3 rounded-lg border border-slate-200 space-y-1">
-                        <span className="font-bold text-rose-900 block font-mono">Production Bottleneck:</span>
-                        <p>20-year biological aging drift &amp; 1.50B gallery search latency without memory leaks or GIL locks.</p>
-                      </div>
-                      <div className="bg-white p-3 rounded-lg border border-slate-200 space-y-1">
-                        <span className="font-bold text-emerald-900 block font-mono">Interview Talking Point:</span>
-                        <p>&quot;Decouple embedding generation from fractional Hamming distance search using SIMD-accelerated Rust sharding over 1.50B galleries with sub-3ms P99 latency.&quot;</p>
-                      </div>
-                    </div>
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                  <div className="bg-slate-800/80 border border-slate-700 p-4 rounded-xl space-y-2">
+                    <span className="text-xs font-mono font-bold text-indigo-400">01. Biometrics &amp; Identity</span>
+                    <h4 className="text-sm font-bold text-white">1.50B Scale Hamming Matcher</h4>
+                    <p className="text-xs text-slate-300 leading-relaxed">&quot;Decouple embedding generation from fractional Hamming distance search using SIMD-accelerated Rust sharding over 1.50B galleries with sub-3ms P99 latency.&quot;</p>
                   </div>
 
-                  {/* Project 2 */}
-                  <div className="bg-slate-50 border border-slate-300 rounded-xl p-5 space-y-3">
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-200 pb-3">
-                      <div className="flex items-center gap-2">
-                        <span className="px-2 py-0.5 rounded bg-indigo-900 text-white text-xs font-mono font-bold">02</span>
-                        <h4 className="font-bold text-slate-900 text-base">UIDAI AEPS &amp; e-KYC Real-Time Fraud Ring Detection</h4>
-                      </div>
-                      <span className="text-xs font-mono text-emerald-900 bg-emerald-50 px-2.5 py-1 rounded border border-emerald-200 font-bold">
-                        GraphSAGE · 3.1ms Latency
-                      </span>
-                    </div>
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs text-slate-700">
-                      <div className="bg-white p-3 rounded-lg border border-slate-200 space-y-1">
-                        <span className="font-bold text-indigo-900 block font-mono">Architecture Stack:</span>
-                        <p>GraphSAGE GNN, PyTorch Geometric, temporal contrastive loss, Redis/Kafka real-time feature store.</p>
-                      </div>
-                      <div className="bg-white p-3 rounded-lg border border-slate-200 space-y-1">
-                        <span className="font-bold text-rose-900 block font-mono">Production Bottleneck:</span>
-                        <p>Real-time graph hop computation at 120,000 transactions/sec under 5ms SLAs.</p>
-                      </div>
-                      <div className="bg-white p-3 rounded-lg border border-slate-200 space-y-1">
-                        <span className="font-bold text-emerald-900 block font-mono">Interview Talking Point:</span>
-                        <p>&quot;Perform incremental 2-hop neighborhood updates via pre-aggregated feature caches to score micro-ATM transactions in real time under 5ms.&quot;</p>
-                      </div>
-                    </div>
+                  <div className="bg-slate-800/80 border border-slate-700 p-4 rounded-xl space-y-2">
+                    <span className="text-xs font-mono font-bold text-indigo-400">02. Fraud &amp; Graph Analytics</span>
+                    <h4 className="text-sm font-bold text-white">Real-Time GraphSAGE Scoring</h4>
+                    <p className="text-xs text-slate-300 leading-relaxed">&quot;Perform incremental 2-hop neighborhood updates via pre-aggregated feature caches to score micro-ATM transactions in real time under 5ms.&quot;</p>
                   </div>
 
-                  {/* Project 3 */}
-                  <div className="bg-slate-50 border border-slate-300 rounded-xl p-5 space-y-3">
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-200 pb-3">
-                      <div className="flex items-center gap-2">
-                        <span className="px-2 py-0.5 rounded bg-indigo-900 text-white text-xs font-mono font-bold">03</span>
-                        <h4 className="font-bold text-slate-900 text-base">Context-Aware Graph Attention Network (GAT) for Intrusion Detection</h4>
-                      </div>
-                      <span className="text-xs font-mono text-emerald-900 bg-emerald-50 px-2.5 py-1 rounded border border-emerald-200 font-bold">
-                        eBPF · ClickHouse · GAT
-                      </span>
-                    </div>
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs text-slate-700">
-                      <div className="bg-white p-3 rounded-lg border border-slate-200 space-y-1">
-                        <span className="font-bold text-indigo-900 block font-mono">Architecture Stack:</span>
-                        <p>Graph Attention Networks (GAT), eBPF kernel probes, Kafka telemetry stream, ClickHouse.</p>
-                      </div>
-                      <div className="bg-white p-3 rounded-lg border border-slate-200 space-y-1">
-                        <span className="font-bold text-rose-900 block font-mono">Production Bottleneck:</span>
-                        <p>100,000:1 class imbalance between normal system telemetry and malicious zero-day exploits.</p>
-                      </div>
-                      <div className="bg-white p-3 rounded-lg border border-slate-200 space-y-1">
-                        <span className="font-bold text-emerald-900 block font-mono">Interview Talking Point:</span>
-                        <p>&quot;Combine unsupervised autoencoders with supervised GAT and Focal Loss to suppress benign noise while capturing multi-hop lateral movement.&quot;</p>
-                      </div>
-                    </div>
+                  <div className="bg-slate-800/80 border border-slate-700 p-4 rounded-xl space-y-2">
+                    <span className="text-xs font-mono font-bold text-indigo-400">03. Network Security &amp; eBPF</span>
+                    <h4 className="text-sm font-bold text-white">Graph Attention IDS</h4>
+                    <p className="text-xs text-slate-300 leading-relaxed">&quot;Combine unsupervised autoencoders with supervised GAT and Focal Loss to suppress benign noise while capturing multi-hop lateral movement.&quot;</p>
                   </div>
 
-                  {/* Project 4 */}
-                  <div className="bg-slate-50 border border-slate-300 rounded-xl p-5 space-y-3">
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-200 pb-3">
-                      <div className="flex items-center gap-2">
-                        <span className="px-2 py-0.5 rounded bg-indigo-900 text-white text-xs font-mono font-bold">04</span>
-                        <h4 className="font-bold text-slate-900 text-base">Zero-Day PE Malware Detection via Rust Emulation &amp; XGBoost</h4>
-                      </div>
-                      <span className="text-xs font-mono text-emerald-900 bg-emerald-50 px-2.5 py-1 rounded border border-emerald-200 font-bold">
-                        WASM Sandbox · XGBoost · PE Parser
-                      </span>
-                    </div>
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs text-slate-700">
-                      <div className="bg-white p-3 rounded-lg border border-slate-200 space-y-1">
-                        <span className="font-bold text-indigo-900 block font-mono">Architecture Stack:</span>
-                        <p>Rust sandboxed PE parser, opcode histogram entropy, XGBoost gradient booster, FastAPI.</p>
-                      </div>
-                      <div className="bg-white p-3 rounded-lg border border-slate-200 space-y-1">
-                        <span className="font-bold text-rose-900 block font-mono">Production Bottleneck:</span>
-                        <p>Safe execution of untrusted executable binaries without host contamination.</p>
-                      </div>
-                      <div className="bg-white p-3 rounded-lg border border-slate-200 space-y-1">
-                        <span className="font-bold text-emerald-900 block font-mono">Interview Talking Point:</span>
-                        <p>&quot;Run deterministic Rust bytecode emulation in an isolated sandbox to extract API call dependency graphs safely before classification.&quot;</p>
-                      </div>
-                    </div>
+                  <div className="bg-slate-800/80 border border-slate-700 p-4 rounded-xl space-y-2">
+                    <span className="text-xs font-mono font-bold text-indigo-400">04. Telemetry &amp; Observability</span>
+                    <h4 className="text-sm font-bold text-white">HFT eBPF Metrics Mesh</h4>
+                    <p className="text-xs text-slate-300 leading-relaxed">&quot;Engineered zero-copy eBPF kernel tracing pipeline coupled with sharded ClickHouse column storage for sub-ms p99 latency across 50M EPS.&quot;</p>
                   </div>
 
-                  {/* Project 5 */}
-                  <div className="bg-slate-50 border border-slate-300 rounded-xl p-5 space-y-3">
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-200 pb-3">
-                      <div className="flex items-center gap-2">
-                        <span className="px-2 py-0.5 rounded bg-indigo-900 text-white text-xs font-mono font-bold">05</span>
-                        <h4 className="font-bold text-slate-900 text-base">Diffusion Transformer for Medical Knowledge Graph Completion</h4>
-                      </div>
-                      <span className="text-xs font-mono text-emerald-900 bg-emerald-50 px-2.5 py-1 rounded border border-emerald-200 font-bold">
-                        DiT · Neo4j · UMLS Ontologies
-                      </span>
-                    </div>
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs text-slate-700">
-                      <div className="bg-white p-3 rounded-lg border border-slate-200 space-y-1">
-                        <span className="font-bold text-indigo-900 block font-mono">Architecture Stack:</span>
-                        <p>Diffusion Transformers (DiT), PyTorch, Neo4j knowledge graph, UMLS/MeSH ontological filters.</p>
-                      </div>
-                      <div className="bg-white p-3 rounded-lg border border-slate-200 space-y-1">
-                        <span className="font-bold text-rose-900 block font-mono">Production Bottleneck:</span>
-                        <p>Generative graph hallucination of biologically invalid drug-target links.</p>
-                      </div>
-                      <div className="bg-white p-3 rounded-lg border border-slate-200 space-y-1">
-                        <span className="font-bold text-emerald-900 block font-mono">Interview Talking Point:</span>
-                        <p>&quot;Enforce ontological semantic constraint layers on generative diffusion predictions to eliminate graph completion hallucinations before commit.&quot;</p>
-                      </div>
-                    </div>
+                  <div className="bg-slate-800/80 border border-slate-700 p-4 rounded-xl space-y-2">
+                    <span className="text-xs font-mono font-bold text-indigo-400">05. Secrets &amp; Cryptography</span>
+                    <h4 className="text-sm font-bold text-white">PKCS#11 HSM Vault Rotation</h4>
+                    <p className="text-xs text-slate-300 leading-relaxed">&quot;Implemented dynamic short-lived credentials backed by multi-region HSM clusters, eliminating static DB passwords across 10k+ workloads.&quot;</p>
+                  </div>
+
+                  <div className="bg-slate-800/80 border border-slate-700 p-4 rounded-xl space-y-2">
+                    <span className="text-xs font-mono font-bold text-indigo-400">06. Resilient Infrastructure</span>
+                    <h4 className="text-sm font-bold text-white">Multi-Region Arrow Flight Mesh</h4>
+                    <p className="text-xs text-slate-300 leading-relaxed">&quot;Designed active-active multi-region financial data mesh with sub-3.5s automated failover and zero-deserialization Arrow Flight IPC.&quot;</p>
                   </div>
                 </div>
               </div>
