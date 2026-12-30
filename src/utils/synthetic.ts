@@ -1196,10 +1196,10 @@ export function getDataSourceInfo(
   let benchmarkCitation = "Reference Open-Access Benchmark & Technical Specification (arXiv SOTA Peer-Reviewed)";
   let sourceUrl = project.sourceUrl || "https://arxiv.org";
   
-  if (domainLower.includes('uidai') || domainLower.includes('biometric') || domainLower.includes('identity')) {
-    benchmarkOrigin = "UIDAI Central Identities Data Repository (CIDR) Biometrics & NPCI Switch Rail";
+  if (domainLower.includes('uidai') || domainLower.includes('biometric') || domainLower.includes('identity') || domainLower.includes('fdi')) {
+    benchmarkOrigin = "Federated Digital Identity (FDI) Trust Mesh & Payment Switch Rail";
     benchmarkCitation = "NIST SP 800-76-2 Biometric Standards & ISO/IEC 19794-5 (Face/Iris/Minutiae Interoperability)";
-    sourceUrl = project.sourceUrl || "https://uidai.gov.in";
+    sourceUrl = project.sourceUrl || "https://csrc.nist.gov/publications/detail/sp/800-76/2/final";
   } else if (domainLower.includes('medical') || domainLower.includes('swin') || domainLower.includes('pathology') || domainLower.includes('xray') || domainLower.includes('imaging')) {
     benchmarkOrigin = "NIH Clinical Center ChestX-ray14 & PhysioNet MIMIC-IV Multimodal Database";
     benchmarkCitation = "Wang et al., CVPR 2017 & Johnson et al., 'MIMIC-IV', PhysioNet 2023 (doi:10.13026/rrgf-xw32)";

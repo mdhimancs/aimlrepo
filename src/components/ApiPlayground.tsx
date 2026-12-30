@@ -125,7 +125,7 @@ export default function ApiPlayground({ projects }: ApiPlaygroundProps) {
             <span>Interactive API Swagger Playground</span>
           </h3>
           <p className="text-xs text-slate-600 mt-0.5">
-            Test live REST endpoints, inspect request/response payloads, and evaluate low-latency model inference across UIDAI, AML, and climate MRV services.
+            Test live REST endpoints, inspect request/response payloads, and evaluate low-latency model inference across FDI, AML, and climate MRV services.
           </p>
         </div>
 
@@ -136,7 +136,7 @@ export default function ApiPlayground({ projects }: ApiPlaygroundProps) {
             className="bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs font-semibold text-slate-900 shadow-xs"
           >
             <option value="inference">POST /api/v1/inference/evaluate</option>
-            <option value="pad_verify">POST /api/v1/uidai/pad-verify</option>
+            <option value="pad_verify">POST /api/v1/fdi/pad-verify</option>
             <option value="aml_score">POST /api/v1/fintech/aml-score</option>
             <option value="carbon_mrv">POST /api/v1/climate/carbon-mrv</option>
           </select>

@@ -12,7 +12,7 @@ export default function ShardTelemetryDashboard({ project }: ShardTelemetryDashb
 
   const nodes = [
     { id: 'shard-node-01', ip: '10.142.18.92', region: 'Mumbai (CIDR-Primary)', hbmUsed: '3.85 GB', hbmTotal: '80.0 GB (H100)', qps: '18,420 /s', p99: '1.42ms', status: 'Healthy' },
-    { id: 'shard-node-02', ip: '10.142.18.93', region: 'Bengaluru (UIDAI-Edge)', hbmUsed: '3.62 GB', hbmTotal: '80.0 GB (H100)', qps: '17,910 /s', p99: '1.58ms', status: 'Healthy' },
+    { id: 'shard-node-02', ip: '10.142.18.93', region: 'Bengaluru (FDI-Edge)', hbmUsed: '3.62 GB', hbmTotal: '80.0 GB (H100)', qps: '17,910 /s', p99: '1.58ms', status: 'Healthy' },
     { id: 'shard-node-03', ip: '10.142.18.94', region: 'Hyderabad (NPCI-Switch)', hbmUsed: '4.12 GB', hbmTotal: '80.0 GB (H100)', qps: '19,250 /s', p99: '1.35ms', status: 'Healthy' },
     { id: 'shard-node-04', ip: '10.142.18.95', region: 'Delhi (SEV-SNP-TEE)', hbmUsed: '4.45 GB', hbmTotal: '80.0 GB (H100)', qps: '16,840 /s', p99: '1.84ms', status: 'Healthy' },
     { id: 'shard-node-05', ip: '10.142.18.96', region: 'Chennai (Cloud-Backup)', hbmUsed: '3.40 GB', hbmTotal: '80.0 GB (H100)', qps: '15,120 /s', p99: '1.92ms', status: 'Healthy' },

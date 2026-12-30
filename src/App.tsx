@@ -1682,6 +1682,18 @@ const ALL_REPOSITORY_PROJECTS: FlagshipProject[] = [
 
 const STARRED_REPO_STORAGE_KEY = 'ml_studio_starred_repo_ids_v3';
 
+// Helper to format technology tags with # prefix cleanly (e.g., #PyTorch, #Rust, #ZK-SNARKs(Circom/Arkworks))
+const formatTechHashtag = (tech: string): string => {
+  const cleaned = tech
+    .trim()
+    .replace(/^#+/, '')
+    .replace(/\s*\(\s*/g, '(')
+    .replace(/\s*\/\s*/g, '/')
+    .replace(/\s*\+\s*/g, '+')
+    .replace(/\s+/g, '-');
+  return `#${cleaned}`;
+};
+
 // Top 6 projects pinned by default in Storyboard for Goldman Sachs VP role (Infrastructure, Security, Identity, Secrets, Telemetry & Observability)
 const DEFAULT_STARRED_REPO_IDS: string[] = [
   'uidai-dpi-payment-integration',
@@ -2320,90 +2332,90 @@ export default function App() {
         </div>
 
         {/* Vertical Navigation Links */}
-        <nav className={`flex-1 py-4 space-y-2 overflow-y-auto ${sidebarCollapsed ? 'px-2 space-y-2.5' : 'px-2.5'}`}>
+        <nav className={`flex-1 py-4 space-y-3 overflow-y-auto ${sidebarCollapsed ? 'px-2 space-y-3' : 'px-3'}`}>
           <button 
             onClick={() => setActiveTab('showcase')}
-            className={`w-full flex items-center gap-2.5 py-2 rounded-lg text-[12px] font-medium transition-all ${sidebarCollapsed ? 'justify-center px-1 py-2.5' : 'pl-5 pr-2'} ${activeTab === 'showcase' ? 'bg-indigo-600 text-white border border-indigo-500 shadow-sm font-semibold' : 'text-slate-200 hover:text-white hover:bg-slate-600'}`}
+            className={`w-[92%] mx-auto flex items-center gap-2 py-1 rounded-md text-[11px] font-medium transition-all ${sidebarCollapsed ? 'justify-center px-1 py-1.5' : 'pl-3.5 pr-2'} ${activeTab === 'showcase' ? 'bg-indigo-400/35 text-white border border-indigo-300/60 shadow-2xs font-semibold' : 'text-slate-200 hover:text-white hover:bg-slate-600/70'}`}
             title="Storyboard"
           >
-            <LayoutDashboard className="w-4 h-4 shrink-0 text-indigo-300" />
+            <LayoutDashboard className="w-3.5 h-3.5 shrink-0 text-indigo-200" />
             {!sidebarCollapsed && <span className="truncate">Storyboard</span>}
           </button>
 
           <button 
             onClick={() => setActiveTab('coderepo')}
-            className={`w-full flex items-center gap-2.5 py-2 rounded-lg text-[12px] font-medium transition-all ${sidebarCollapsed ? 'justify-center px-1 py-2.5' : 'pl-5 pr-2'} ${activeTab === 'coderepo' ? 'bg-indigo-600 text-white border border-indigo-500 shadow-sm font-semibold' : 'text-slate-200 hover:text-white hover:bg-slate-600'}`}
+            className={`w-[92%] mx-auto flex items-center gap-2 py-1 rounded-md text-[11px] font-medium transition-all ${sidebarCollapsed ? 'justify-center px-1 py-1.5' : 'pl-3.5 pr-2'} ${activeTab === 'coderepo' ? 'bg-indigo-400/35 text-white border border-indigo-300/60 shadow-2xs font-semibold' : 'text-slate-200 hover:text-white hover:bg-slate-600/70'}`}
             title="Code Repo"
           >
-            <FolderGit2 className="w-4 h-4 shrink-0 text-indigo-300" />
+            <FolderGit2 className="w-3.5 h-3.5 shrink-0 text-indigo-200" />
             {!sidebarCollapsed && <span className="truncate">Code Repo</span>}
           </button>
 
           <button 
             onClick={() => setActiveTab('training')}
-            className={`w-full flex items-center gap-2.5 py-2 rounded-lg text-[12px] font-medium transition-all ${sidebarCollapsed ? 'justify-center px-1 py-2.5' : 'pl-5 pr-2'} ${activeTab === 'training' ? 'bg-indigo-600 text-white border border-indigo-500 shadow-sm font-semibold' : 'text-slate-200 hover:text-white hover:bg-slate-600'}`}
+            className={`w-[92%] mx-auto flex items-center gap-2 py-1 rounded-md text-[11px] font-medium transition-all ${sidebarCollapsed ? 'justify-center px-1 py-1.5' : 'pl-3.5 pr-2'} ${activeTab === 'training' ? 'bg-indigo-400/35 text-white border border-indigo-300/60 shadow-2xs font-semibold' : 'text-slate-200 hover:text-white hover:bg-slate-600/70'}`}
             title="ML Simulator"
           >
-            <LineChart className="w-4 h-4 shrink-0 text-indigo-300" />
+            <LineChart className="w-3.5 h-3.5 shrink-0 text-indigo-200" />
             {!sidebarCollapsed && <span className="truncate">ML Simulator</span>}
           </button>
 
           <button 
             onClick={() => setActiveTab('repository')}
-            className={`w-full flex items-center gap-2.5 py-2 rounded-lg text-[12px] font-medium transition-all ${sidebarCollapsed ? 'justify-center px-1 py-2.5' : 'pl-5 pr-2'} ${activeTab === 'repository' ? 'bg-indigo-600 text-white border border-indigo-500 shadow-sm font-semibold' : 'text-slate-200 hover:text-white hover:bg-slate-600'}`}
+            className={`w-[92%] mx-auto flex items-center gap-2 py-1 rounded-md text-[11px] font-medium transition-all ${sidebarCollapsed ? 'justify-center px-1 py-1.5' : 'pl-3.5 pr-2'} ${activeTab === 'repository' ? 'bg-indigo-400/35 text-white border border-indigo-300/60 shadow-2xs font-semibold' : 'text-slate-200 hover:text-white hover:bg-slate-600/70'}`}
             title="ML Case Studies"
           >
-            <Database className="w-4 h-4 shrink-0 text-indigo-300" />
+            <Database className="w-3.5 h-3.5 shrink-0 text-indigo-200" />
             {!sidebarCollapsed && <span className="truncate">ML Case Studies</span>}
           </button>
 
           <button 
             onClick={() => setActiveTab('whitepapers')}
-            className={`w-full flex items-center gap-2.5 py-2 rounded-lg text-[12px] font-medium transition-all ${sidebarCollapsed ? 'justify-center px-1 py-2.5' : 'pl-5 pr-2'} ${activeTab === 'whitepapers' ? 'bg-indigo-600 text-white border border-indigo-500 shadow-sm font-semibold' : 'text-slate-200 hover:text-white hover:bg-slate-600'}`}
+            className={`w-[92%] mx-auto flex items-center gap-2 py-1 rounded-md text-[11px] font-medium transition-all ${sidebarCollapsed ? 'justify-center px-1 py-1.5' : 'pl-3.5 pr-2'} ${activeTab === 'whitepapers' ? 'bg-indigo-400/35 text-white border border-indigo-300/60 shadow-2xs font-semibold' : 'text-slate-200 hover:text-white hover:bg-slate-600/70'}`}
             title="White Papers"
           >
-            <Newspaper className="w-4 h-4 shrink-0 text-indigo-300" />
+            <Newspaper className="w-3.5 h-3.5 shrink-0 text-indigo-200" />
             {!sidebarCollapsed && <span className="truncate">White Papers</span>}
           </button>
 
           <button 
             onClick={() => setActiveTab('learning')}
-            className={`w-full flex items-center gap-2.5 py-2 rounded-lg text-[12px] font-medium transition-all ${sidebarCollapsed ? 'justify-center px-1 py-2.5' : 'pl-5 pr-2'} ${activeTab === 'learning' ? 'bg-indigo-600 text-white border border-indigo-500 shadow-sm font-semibold' : 'text-slate-200 hover:text-white hover:bg-slate-600'}`}
+            className={`w-[92%] mx-auto flex items-center gap-2 py-1 rounded-md text-[11px] font-medium transition-all ${sidebarCollapsed ? 'justify-center px-1 py-1.5' : 'pl-3.5 pr-2'} ${activeTab === 'learning' ? 'bg-indigo-400/35 text-white border border-indigo-300/60 shadow-2xs font-semibold' : 'text-slate-200 hover:text-white hover:bg-slate-600/70'}`}
             title="Learning"
           >
-            <GraduationCap className="w-4 h-4 shrink-0 text-indigo-300" />
+            <GraduationCap className="w-3.5 h-3.5 shrink-0 text-indigo-200" />
             {!sidebarCollapsed && <span className="truncate">Learning</span>}
           </button>
 
           <button 
             onClick={() => setActiveTab('playground')}
-            className={`w-full flex items-center gap-2.5 py-2 rounded-lg text-[12px] font-medium transition-all ${sidebarCollapsed ? 'justify-center px-1 py-2.5' : 'pl-5 pr-2'} ${activeTab === 'playground' ? 'bg-indigo-600 text-white border border-indigo-500 shadow-sm font-semibold' : 'text-slate-200 hover:text-white hover:bg-slate-600'}`}
+            className={`w-[92%] mx-auto flex items-center gap-2 py-1 rounded-md text-[11px] font-medium transition-all ${sidebarCollapsed ? 'justify-center px-1 py-1.5' : 'pl-3.5 pr-2'} ${activeTab === 'playground' ? 'bg-indigo-400/35 text-white border border-indigo-300/60 shadow-2xs font-semibold' : 'text-slate-200 hover:text-white hover:bg-slate-600/70'}`}
             title="API Playground"
           >
-            <Terminal className="w-4 h-4 shrink-0 text-indigo-300" />
+            <Terminal className="w-3.5 h-3.5 shrink-0 text-indigo-200" />
             {!sidebarCollapsed && <span className="truncate">API Playground</span>}
           </button>
 
           <button 
             onClick={() => setActiveTab('compliance')}
-            className={`w-full flex items-center gap-2.5 py-2 rounded-lg text-[12px] font-medium transition-all ${sidebarCollapsed ? 'justify-center px-1 py-2.5' : 'pl-5 pr-2'} ${activeTab === 'compliance' ? 'bg-indigo-600 text-white border border-indigo-500 shadow-sm font-semibold' : 'text-slate-200 hover:text-white hover:bg-slate-600'}`}
+            className={`w-[92%] mx-auto flex items-center gap-2 py-1 rounded-md text-[11px] font-medium transition-all ${sidebarCollapsed ? 'justify-center px-1 py-1.5' : 'pl-3.5 pr-2'} ${activeTab === 'compliance' ? 'bg-indigo-400/35 text-white border border-indigo-300/60 shadow-2xs font-semibold' : 'text-slate-200 hover:text-white hover:bg-slate-600/70'}`}
             title="Compliance"
           >
-            <ShieldCheck className="w-4 h-4 shrink-0 text-indigo-300" />
+            <ShieldCheck className="w-3.5 h-3.5 shrink-0 text-indigo-200" />
             {!sidebarCollapsed && <span className="truncate">Compliance</span>}
           </button>
 
           <button 
             onClick={() => setActiveTab('telemetry')}
-            className={`w-full flex items-center gap-2.5 py-2 rounded-lg text-[12px] font-medium transition-all ${sidebarCollapsed ? 'justify-center px-1 py-2.5' : 'pl-5 pr-2'} ${activeTab === 'telemetry' ? 'bg-indigo-600 text-white border border-indigo-500 shadow-sm font-semibold' : 'text-slate-200 hover:text-white hover:bg-slate-600'}`}
+            className={`w-[92%] mx-auto flex items-center gap-2 py-1 rounded-md text-[11px] font-medium transition-all ${sidebarCollapsed ? 'justify-center px-1 py-1.5' : 'pl-3.5 pr-2'} ${activeTab === 'telemetry' ? 'bg-indigo-400/35 text-white border border-indigo-300/60 shadow-2xs font-semibold' : 'text-slate-200 hover:text-white hover:bg-slate-600/70'}`}
             title="Shard Telemetry"
           >
-            <Server className="w-4 h-4 shrink-0 text-indigo-300" />
+            <Server className="w-3.5 h-3.5 shrink-0 text-indigo-200" />
             {!sidebarCollapsed && <span className="truncate">Shard Telemetry</span>}
           </button>
 
           {/* Archives Section (Project Builder, AI ML Copilot, MLOps Roadmap) */}
-          <div className="pt-3 mt-3 border-t border-slate-600 space-y-2 pb-1">
+          <div className="pt-3.5 mt-3.5 border-t border-slate-600 space-y-2.5 pb-1">
             <button
               onClick={() => {
                 if (activeTab === 'archives') {
@@ -2413,54 +2425,54 @@ export default function App() {
                   setArchivesOpen(true);
                 }
               }}
-              className={`w-full flex items-center justify-between py-2 rounded-lg text-[12px] font-medium transition-all ${sidebarCollapsed ? 'justify-center px-1 py-2.5' : 'pl-5 pr-2'} ${
+              className={`w-[92%] mx-auto flex items-center justify-between py-1 rounded-md text-[11px] font-medium transition-all ${sidebarCollapsed ? 'justify-center px-1 py-1.5' : 'pl-3.5 pr-2'} ${
                 activeTab === 'archives'
-                  ? 'bg-indigo-600 text-white border border-indigo-500 shadow-sm font-semibold'
+                  ? 'bg-indigo-400/35 text-white border border-indigo-300/60 shadow-2xs font-semibold'
                   : (activeTab === 'builder' || activeTab === 'copilot' || activeTab === 'roadmap')
-                    ? 'bg-slate-600 text-white font-semibold border border-slate-500'
-                    : 'text-slate-200 hover:text-white hover:bg-slate-600'
+                    ? 'bg-slate-500/70 text-white font-semibold border border-slate-400/60'
+                    : 'text-slate-200 hover:text-white hover:bg-slate-600/70'
               }`}
               title="Archives"
             >
-              <span className="flex items-center gap-2.5 truncate">
-                <Archive className="w-4 h-4 shrink-0 text-indigo-300" />
+              <span className="flex items-center gap-2 truncate">
+                <Archive className="w-3.5 h-3.5 shrink-0 text-indigo-200" />
                 {!sidebarCollapsed && <span className="truncate">Archives</span>}
               </span>
               {!sidebarCollapsed && (
                 <span className="flex items-center gap-1 shrink-0">
-                  <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded-md ${
-                    activeTab === 'archives' ? 'bg-indigo-700 text-white' : 'bg-slate-600 text-slate-200'
+                  <span className={`text-[9.5px] font-bold px-1.5 py-0.2 rounded-md ${
+                    activeTab === 'archives' ? 'bg-indigo-300/30 text-white' : 'bg-slate-600 text-slate-200'
                   }`}>
                     3
                   </span>
-                  <ChevronDown className={`w-3.5 h-3.5 transition-transform duration-200 ${archivesOpen ? 'rotate-180' : ''}`} />
+                  <ChevronDown className={`w-3 h-3 transition-transform duration-200 ${archivesOpen ? 'rotate-180' : ''}`} />
                 </span>
               )}
             </button>
 
             {archivesOpen && !sidebarCollapsed && (
-              <div className="pl-2 pr-1 space-y-1.5 pt-1.5 pb-1">
+              <div className="pl-2 pr-1 space-y-2 pt-1.5 pb-1">
                 <button 
                   onClick={() => setActiveTab('builder')}
-                  className={`w-full flex items-center gap-2 pl-4 pr-1.5 py-1.5 rounded-md text-[11px] font-medium transition-all ${activeTab === 'builder' ? 'bg-indigo-600 text-white border border-indigo-500 shadow-sm font-semibold' : 'text-slate-200 hover:text-white hover:bg-slate-600'}`}
+                  className={`w-[92%] mx-auto flex items-center gap-2 pl-3 pr-1.5 py-1 rounded-md text-[10.5px] font-medium transition-all ${activeTab === 'builder' ? 'bg-indigo-400/35 text-white border border-indigo-300/60 shadow-2xs font-semibold' : 'text-slate-200 hover:text-white hover:bg-slate-600/70'}`}
                 >
-                  <Wand2 className="w-3.5 h-3.5 shrink-0 text-indigo-300" />
+                  <Wand2 className="w-3 h-3 shrink-0 text-indigo-200" />
                   <span className="truncate">Project Builder</span>
                 </button>
 
                 <button 
                   onClick={() => setActiveTab('copilot')}
-                  className={`w-full flex items-center gap-2 pl-4 pr-1.5 py-1.5 rounded-md text-[11px] font-medium transition-all ${activeTab === 'copilot' ? 'bg-indigo-600 text-white border border-indigo-500 shadow-sm font-semibold' : 'text-slate-200 hover:text-white hover:bg-slate-600'}`}
+                  className={`w-[92%] mx-auto flex items-center gap-2 pl-3 pr-1.5 py-1 rounded-md text-[10.5px] font-medium transition-all ${activeTab === 'copilot' ? 'bg-indigo-400/35 text-white border border-indigo-300/60 shadow-2xs font-semibold' : 'text-slate-200 hover:text-white hover:bg-slate-600/70'}`}
                 >
-                  <Bot className="w-3.5 h-3.5 shrink-0 text-indigo-300" />
+                  <Bot className="w-3 h-3 shrink-0 text-indigo-200" />
                   <span className="truncate">AI ML Copilot</span>
                 </button>
 
                 <button 
                   onClick={() => setActiveTab('roadmap')}
-                  className={`w-full flex items-center gap-2 pl-4 pr-1.5 py-1.5 rounded-md text-[11px] font-medium transition-all ${activeTab === 'roadmap' ? 'bg-indigo-600 text-white border border-indigo-500 shadow-sm font-semibold' : 'text-slate-200 hover:text-white hover:bg-slate-600'}`}
+                  className={`w-[92%] mx-auto flex items-center gap-2 pl-3 pr-1.5 py-1 rounded-md text-[10.5px] font-medium transition-all ${activeTab === 'roadmap' ? 'bg-indigo-400/35 text-white border border-indigo-300/60 shadow-2xs font-semibold' : 'text-slate-200 hover:text-white hover:bg-slate-600/70'}`}
                 >
-                  <Workflow className="w-3.5 h-3.5 shrink-0 text-indigo-300" />
+                  <Workflow className="w-3 h-3 shrink-0 text-indigo-200" />
                   <span className="truncate">MLOps Roadmap</span>
                 </button>
               </div>
@@ -2851,10 +2863,10 @@ export default function App() {
                           );
                         })()}
 
-                        <div className="flex flex-wrap gap-1.5">
+                        <div className="flex flex-wrap gap-x-2.5 gap-y-1">
                           {proj.techStack.map((tech, i) => (
-                            <span key={i} className="text-xs px-2 py-0.5 rounded font-mono bg-slate-200 text-slate-800 border border-slate-300">
-                              {tech}
+                            <span key={i} className="text-xs font-mono text-slate-700 font-medium">
+                              {formatTechHashtag(tech)}
                             </span>
                           ))}
                         </div>
@@ -3219,10 +3231,10 @@ export default function App() {
                               </div>
 
 
-                              <div className="flex flex-wrap gap-1">
+                              <div className="flex flex-wrap gap-x-2 gap-y-1">
                                 {proj.techStack.slice(0, 3).map((tech, i) => (
-                                  <span key={i} className={`text-[11px] px-1.5 py-0.2 rounded font-mono ${tech === 'Rust' ? 'bg-amber-100 text-amber-900 border border-amber-300 font-semibold' : 'bg-slate-200 text-slate-800 border border-slate-300'}`}>
-                                    {tech}
+                                  <span key={i} className={`text-[11px] font-mono ${tech === 'Rust' ? 'text-amber-800 font-semibold' : 'text-slate-700 font-medium'}`}>
+                                    {formatTechHashtag(tech)}
                                   </span>
                                 ))}
                               </div>
@@ -4039,7 +4051,7 @@ export default function App() {
                 </button>
               </div>
 
-              {/* UIDAI Biometric Security & DPI Architecture Specification */}
+              {/* Federated Identity & Trust Mesh Biometric Security Specification */}
               <div className="mt-10 bg-white border border-slate-300 rounded-2xl p-6 md:p-8 shadow-sm space-y-6">
                 <div className="flex items-center justify-between border-b border-slate-200 pb-4">
                   <div className="flex items-center gap-3">
@@ -4047,17 +4059,17 @@ export default function App() {
                       <ShieldCheck className="w-6 h-6 text-blue-900" />
                     </div>
                     <div>
-                      <div className="text-xs font-mono font-bold text-blue-900 uppercase">UIDAI National DPI Specification</div>
-                      <h3 className="text-xl font-bold text-slate-900">Scholarly Architecture & Biometric Verification Standard</h3>
+                      <div className="text-xs font-mono font-bold text-blue-900 uppercase">Federated Digital Identity (FDI) Specification</div>
+                      <h3 className="text-xl font-bold text-slate-900">Federated Identity &amp; Trust Mesh Standard</h3>
                     </div>
                   </div>
                   <span className="px-3 py-1 bg-slate-100 text-slate-800 border border-slate-300 rounded-lg text-xs font-mono font-semibold">
-                    CIDR Specification · 5-Pillar Standard
+                    Trust Mesh · 5-Pillar Standard
                   </span>
                 </div>
 
                 <p className="text-sm text-slate-700 leading-relaxed">
-                  Formal engineering specification governing how external authentication and payment systems interact with UIDAI infrastructure under strict authoritative, cryptographic, biometric, privacy, and SLA constraints:
+                  Formal engineering specification governing how external authentication and payment systems interact with Federated Digital Identity (FDI) infrastructure under strict authoritative, cryptographic, biometric, privacy, and SLA constraints:
                 </p>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
@@ -4073,10 +4085,10 @@ export default function App() {
                         CIDR serves as the single immutable root of truth for demographic and biometric records. All edge captures originate from cryptographically certified L0/L1 Registered Devices.
                       </p>
                     </div>
-                    <div className="pt-2 border-t border-slate-200 flex flex-wrap gap-1">
-                      <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-white border border-slate-300 text-slate-700">#CIDR</span>
-                      <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-white border border-slate-300 text-slate-700">#L1-RegisteredDevice</span>
-                      <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-white border border-slate-300 text-slate-700">#RootOfTrust</span>
+                    <div className="pt-2 border-t border-slate-200 flex flex-wrap gap-x-2.5 gap-y-1 text-[10.5px] font-mono text-slate-600">
+                      <span>#CIDR</span>
+                      <span>#L1-RegisteredDevice</span>
+                      <span>#RootOfTrust</span>
                     </div>
                   </div>
 
@@ -4092,10 +4104,10 @@ export default function App() {
                         PID payloads are envelope-encrypted at edge capture devices via Hybrid ML-KEM-1024 + AES-256-GCM over mTLS 1.3 / WireGuard 0-RTT tunnels and unwrapped exclusively inside FIPS 140-3 Level 3 HSMs &amp; AMD SEV-SNP enclaves.
                       </p>
                     </div>
-                    <div className="pt-2 border-t border-slate-200 flex flex-wrap gap-1">
-                      <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-white border border-slate-300 text-slate-700">#ML-KEM-1024</span>
-                      <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-white border border-slate-300 text-slate-700">#mTLS-1.3</span>
-                      <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-white border border-slate-300 text-slate-700">#FIPS-140-3</span>
+                    <div className="pt-2 border-t border-slate-200 flex flex-wrap gap-x-2.5 gap-y-1 text-[10.5px] font-mono text-slate-600">
+                      <span>#ML-KEM-1024</span>
+                      <span>#mTLS-1.3</span>
+                      <span>#FIPS-140-3</span>
                     </div>
                   </div>
 
@@ -4111,10 +4123,10 @@ export default function App() {
                         Fuzzy biometric matching evaluates fingerprint minutiae constellation vectors and Normalized IrisCode Hamming distance (&lt; 0.32 threshold) across 1.50B–2.41B galleries to suppress false error rates.
                       </p>
                     </div>
-                    <div className="pt-2 border-t border-slate-200 flex flex-wrap gap-1">
-                      <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-white border border-slate-300 text-slate-700">#HammingDistance</span>
-                      <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-white border border-slate-300 text-slate-700">#MinutiaeMatching</span>
-                      <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-white border border-slate-300 text-slate-700">#ISO-30107-PAD</span>
+                    <div className="pt-2 border-t border-slate-200 flex flex-wrap gap-x-2.5 gap-y-1 text-[10.5px] font-mono text-slate-600">
+                      <span>#HammingDistance</span>
+                      <span>#MinutiaeMatching</span>
+                      <span>#ISO-30107-PAD</span>
                     </div>
                   </div>
 
@@ -4130,10 +4142,10 @@ export default function App() {
                         Raw IDs are abstracted via NIST FF3-1 Format-Preserving &amp; 16-digit VID tokens. Shards at rest are encrypted using AES-256-XTS / AES-256-GCM-SIV with Argon2id key derivation and 90-day KMS rotation over the 20-year lifecycle.
                       </p>
                     </div>
-                    <div className="pt-2 border-t border-slate-200 flex flex-wrap gap-1">
-                      <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-white border border-slate-300 text-slate-700">#AES-256-XTS</span>
-                      <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-white border border-slate-300 text-slate-700">#FF3-1-FPE</span>
-                      <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-white border border-slate-300 text-slate-700">#DataVault</span>
+                    <div className="pt-2 border-t border-slate-200 flex flex-wrap gap-x-2.5 gap-y-1 text-[10.5px] font-mono text-slate-600">
+                      <span>#AES-256-XTS</span>
+                      <span>#FF3-1-FPE</span>
+                      <span>#DataVault</span>
                     </div>
                   </div>
 
@@ -4149,11 +4161,11 @@ export default function App() {
                         CIDR achieves sub-200ms end-to-end latency SLAs through distributed lock-free Rust/C++ indexing, non-blocking asynchronous gateway routing, and circuit breakers for AEPS micro-ATM rails.
                       </p>
                     </div>
-                    <div className="pt-2 border-t border-slate-200 flex flex-wrap gap-1">
-                      <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-white border border-slate-300 text-slate-700">#Sub200msSLA</span>
-                      <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-white border border-slate-300 text-slate-700">#LockFreeRust</span>
-                      <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-white border border-slate-300 text-slate-700">#AsyncRouting</span>
-                      <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-white border border-slate-300 text-slate-700">#AEPS-Rails</span>
+                    <div className="pt-2 border-t border-slate-200 flex flex-wrap gap-x-2.5 gap-y-1 text-[10.5px] font-mono text-slate-600">
+                      <span>#Sub200msSLA</span>
+                      <span>#LockFreeRust</span>
+                      <span>#AsyncRouting</span>
+                      <span>#AEPS-Rails</span>
                     </div>
                   </div>
                 </div>
@@ -4176,36 +4188,70 @@ export default function App() {
                     <span className="text-xs font-mono font-bold text-indigo-400">01. Biometrics &amp; Identity</span>
                     <h4 className="text-sm font-bold text-white">1.50B Scale Hamming Matcher</h4>
                     <p className="text-xs text-slate-300 leading-relaxed">&quot;Decouple embedding generation from fractional Hamming distance search using SIMD-accelerated Rust sharding over 1.50B galleries with sub-3ms P99 latency.&quot;</p>
+                    <div className="pt-1 flex flex-wrap gap-1 text-[10px] font-mono text-indigo-300">
+                      <span>#PyTorch</span>
+                      <span>#Rust</span>
+                      <span>#ZK-SNARKs(Circom/Arkworks)</span>
+                    </div>
                   </div>
 
                   <div className="bg-slate-800/80 border border-slate-700 p-4 rounded-xl space-y-2">
                     <span className="text-xs font-mono font-bold text-indigo-400">02. Fraud &amp; Graph Analytics</span>
                     <h4 className="text-sm font-bold text-white">Real-Time GraphSAGE Scoring</h4>
                     <p className="text-xs text-slate-300 leading-relaxed">&quot;Perform incremental 2-hop neighborhood updates via pre-aggregated feature caches to score micro-ATM transactions in real time under 5ms.&quot;</p>
+                    <div className="pt-1 flex flex-wrap gap-1 text-[10px] font-mono text-indigo-300">
+                      <span>#GraphSAGE</span>
+                      <span>#PyTorch-Geometric</span>
+                      <span>#Kafka</span>
+                      <span>#Redis</span>
+                    </div>
                   </div>
 
                   <div className="bg-slate-800/80 border border-slate-700 p-4 rounded-xl space-y-2">
                     <span className="text-xs font-mono font-bold text-indigo-400">03. Network Security &amp; eBPF</span>
                     <h4 className="text-sm font-bold text-white">Graph Attention IDS</h4>
                     <p className="text-xs text-slate-300 leading-relaxed">&quot;Combine unsupervised autoencoders with supervised GAT and Focal Loss to suppress benign noise while capturing multi-hop lateral movement.&quot;</p>
+                    <div className="pt-1 flex flex-wrap gap-1 text-[10px] font-mono text-indigo-300">
+                      <span>#PyTorch</span>
+                      <span>#GATv2</span>
+                      <span>#eBPF</span>
+                      <span>#ClickHouse</span>
+                    </div>
                   </div>
 
                   <div className="bg-slate-800/80 border border-slate-700 p-4 rounded-xl space-y-2">
                     <span className="text-xs font-mono font-bold text-indigo-400">04. Telemetry &amp; Observability</span>
                     <h4 className="text-sm font-bold text-white">HFT eBPF Metrics Mesh</h4>
                     <p className="text-xs text-slate-300 leading-relaxed">&quot;Engineered zero-copy eBPF kernel tracing pipeline coupled with sharded ClickHouse column storage for sub-ms p99 latency across 50M EPS.&quot;</p>
+                    <div className="pt-1 flex flex-wrap gap-1 text-[10px] font-mono text-indigo-300">
+                      <span>#eBPF</span>
+                      <span>#OpenTelemetry</span>
+                      <span>#ClickHouse</span>
+                      <span>#gRPC</span>
+                    </div>
                   </div>
 
                   <div className="bg-slate-800/80 border border-slate-700 p-4 rounded-xl space-y-2">
                     <span className="text-xs font-mono font-bold text-indigo-400">05. Secrets &amp; Cryptography</span>
                     <h4 className="text-sm font-bold text-white">PKCS#11 HSM Vault Rotation</h4>
                     <p className="text-xs text-slate-300 leading-relaxed">&quot;Implemented dynamic short-lived credentials backed by multi-region HSM clusters, eliminating static DB passwords across 10k+ workloads.&quot;</p>
+                    <div className="pt-1 flex flex-wrap gap-1 text-[10px] font-mono text-indigo-300">
+                      <span>#HashiCorp-Vault</span>
+                      <span>#PKCS#11-HSM</span>
+                      <span>#AES-256-GCM</span>
+                    </div>
                   </div>
 
                   <div className="bg-slate-800/80 border border-slate-700 p-4 rounded-xl space-y-2">
                     <span className="text-xs font-mono font-bold text-indigo-400">06. Resilient Infrastructure</span>
                     <h4 className="text-sm font-bold text-white">Multi-Region Arrow Flight Mesh</h4>
                     <p className="text-xs text-slate-300 leading-relaxed">&quot;Designed active-active multi-region financial data mesh with sub-3.5s automated failover and zero-deserialization Arrow Flight IPC.&quot;</p>
+                    <div className="pt-1 flex flex-wrap gap-1 text-[10px] font-mono text-indigo-300">
+                      <span>#Arrow-Flight</span>
+                      <span>#Kafka</span>
+                      <span>#Raft</span>
+                      <span>#Rust</span>
+                    </div>
                   </div>
                 </div>
               </div>

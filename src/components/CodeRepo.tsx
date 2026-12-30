@@ -660,7 +660,7 @@ export default function CodeRepoStructureTab({
                   </span>
                 </div>
 
-                <div className="space-y-0.5 text-xs font-mono">
+                <div className="space-y-0 text-[11px] font-mono leading-tight">
                   {(['docs', 'metadata', 'notebooks', 'github', 'vscode', 'devcontainer', 'configs', 'src', 'tests'] as const).map((folderKey) => {
                     const displayName =
                       folderKey === 'github'
@@ -674,10 +674,10 @@ export default function CodeRepoStructureTab({
                     if (!folderFiles || folderFiles.length === 0) return null;
 
                     return (
-                      <div key={folderKey} className="space-y-0.5">
+                      <div key={folderKey} className="space-y-0">
                         <button
                           onClick={() => toggleFolder(folderKey)}
-                          className="w-full flex items-center gap-1.5 px-1.5 py-1 rounded-md text-slate-800 hover:bg-slate-200 font-semibold transition-colors text-left"
+                          className="w-full flex items-center gap-1 px-1 py-0.5 rounded text-slate-800 hover:bg-slate-200 font-semibold transition-colors text-left"
                         >
                           {expandedFolders[folderKey] ? (
                             <ChevronDown className="w-3 h-3 text-slate-500 shrink-0" />
@@ -693,7 +693,7 @@ export default function CodeRepoStructureTab({
                         </button>
 
                         {expandedFolders[folderKey] && (
-                          <div className="pl-3 space-y-0.5 border-l border-slate-300 ml-2 my-0.5">
+                          <div className="pl-2 space-y-0 border-l border-slate-300 ml-1.5">
                             {folderFiles.map((file, fIdx) => {
                               const isSelected = activeFile?.path === file.path;
                               const isLast = fIdx === folderFiles.length - 1;
@@ -701,13 +701,13 @@ export default function CodeRepoStructureTab({
                                 <button
                                   key={file.path}
                                   onClick={() => setSelectedFilePath(file.path)}
-                                  className={`w-full flex items-center gap-1.5 px-2 py-1 rounded-md text-left transition-colors ${
+                                  className={`w-full flex items-center gap-1 px-1.5 py-0.5 rounded text-left transition-colors ${
                                     isSelected
                                       ? 'bg-slate-700 text-white font-bold shadow-xs'
                                       : 'text-slate-700 hover:bg-slate-200'
                                   }`}
                                 >
-                                  <span className="text-slate-400 font-mono select-none text-[11px]">
+                                  <span className="text-slate-400 font-mono select-none text-[10px]">
                                     {isLast ? '└──' : '├──'}
                                   </span>
                                   <FileCode
@@ -726,11 +726,11 @@ export default function CodeRepoStructureTab({
                   })}
 
                   {/* Root Directory Files */}
-                  <div className="pt-2 mt-2 border-t border-slate-300 space-y-0.5">
-                    <span className="text-[10px] uppercase font-bold text-slate-500 px-1.5 block mb-1">
+                  <div className="pt-1.5 mt-1.5 border-t border-slate-300 space-y-0">
+                    <span className="text-[10px] uppercase font-bold text-slate-500 px-1 block mb-0.5">
                       Root Files ({folders.root.length})
                     </span>
-                    <div className="pl-1.5 space-y-0.5 border-l border-slate-300 ml-1.5">
+                    <div className="pl-1.5 space-y-0 border-l border-slate-300 ml-1.5">
                       {folders.root.map((file, rIdx) => {
                         const isSelected = activeFile?.path === file.path;
                         const isLast = rIdx === folders.root.length - 1;
@@ -738,13 +738,13 @@ export default function CodeRepoStructureTab({
                           <button
                             key={file.path}
                             onClick={() => setSelectedFilePath(file.path)}
-                            className={`w-full flex items-center gap-1.5 px-2 py-1 rounded-md text-left transition-colors ${
+                            className={`w-full flex items-center gap-1 px-1.5 py-0.5 rounded text-left transition-colors ${
                               isSelected
                                 ? 'bg-slate-700 text-white font-bold shadow-xs'
                                 : 'text-slate-700 hover:bg-slate-200'
                             }`}
                           >
-                            <span className="text-slate-400 font-mono select-none text-[11px]">
+                            <span className="text-slate-400 font-mono select-none text-[10px]">
                               {isLast ? '└──' : '├──'}
                             </span>
                             <FileText
@@ -762,11 +762,11 @@ export default function CodeRepoStructureTab({
               </div>
             ) : (
               <div>
-                <div className="flex items-center gap-2 text-xs font-bold text-slate-900 mb-2.5">
+                <div className="flex items-center gap-2 text-xs font-bold text-slate-900 mb-2">
                   <Layers className="w-4 h-4 text-rose-900" />
                   <span>Repository Topology (ASCII Map)</span>
                 </div>
-                <pre className="p-3.5 bg-white border border-slate-300 rounded-xl text-[11px] font-mono text-slate-800 overflow-x-auto whitespace-pre-wrap break-words leading-relaxed">
+                <pre className="p-3 bg-white border border-slate-300 rounded-xl text-[11px] font-mono text-slate-800 overflow-x-auto whitespace-pre-wrap break-words leading-snug">
                   {asciiTree}
                 </pre>
               </div>

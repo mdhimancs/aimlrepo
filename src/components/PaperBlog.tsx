@@ -420,13 +420,10 @@ export default function WhitePaperBlogTab({
                   {activeEntry.article.title}
                 </h1>
                 <p className="text-xs font-mono text-slate-600 mb-4">By {activeEntry.article.authors}</p>
-                <div className="flex flex-wrap gap-1.5">
+                <div className="flex flex-wrap gap-x-3 gap-y-1 text-xs font-mono text-slate-700">
                   {activeEntry.article.tags.map((tag, idx) => (
-                    <span
-                      key={idx}
-                      className="text-xs px-2.5 py-0.5 rounded-md font-mono bg-slate-100 text-slate-800 border border-slate-300"
-                    >
-                      #{tag}
+                    <span key={idx}>
+                      #{tag.replace(/\s+/g, '-')}
                     </span>
                   ))}
                 </div>

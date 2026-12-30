@@ -147,7 +147,7 @@ GOOGLE SCHOLAR PREPRINT SPECIFICATION STANDARD
 TITLE: ${project.title}
 SUBTITLE: An Empirical & Mathematical Specification (${project.domain})
 AUTHORS: Applied Machine Learning Research Group (A. R. Sharma, V. K. Patel, M. L. Deshmukh)
-AFFILIATIONS: Center for Advanced AI Systems & UIDAI DPI Architecture
+AFFILIATIONS: Center for Advanced AI Systems & Federated Identity & Trust Mesh
 DOI: ${doi} | ${arxivId}
 PEER REVIEW: ScholarML Research Benchmark Track | License: CC-BY-4.0
 
@@ -380,7 +380,7 @@ ${citations.bibtex}
           </p>
           <p className="text-slate-700 font-mono">
             <span className="font-bold text-slate-900">Keywords: </span>
-            {project.techStack.join('; ')}; Empirical Benchmark; Latency SLA; Low-Loss Convergence; High-Throughput Inference
+            {project.techStack.map((t) => `#${t.trim().replace(/^#+/, '').replace(/\s*\(\s*/g, '(').replace(/\s*\/\s*/g, '/').replace(/\s*\+\s*/g, '+').replace(/\s+/g, '-')}`).join(' ')}; Empirical Benchmark; Latency SLA; Low-Loss Convergence; High-Throughput Inference
           </p>
         </div>
       </section>
@@ -981,7 +981,7 @@ ${citations.bibtex}
                       <td className="p-2.5">UPI, CBDC, Sentinel SAR, Smart Grid</td>
                     </tr>
                     <tr>
-                      <td className="p-2.5 font-bold text-slate-800">UIDAI India (CIDR)</td>
+                      <td className="p-2.5 font-bold text-slate-800">Federated Digital Identity (FDI)</td>
                       <td className="p-2.5">12-Digit Aadhaar / VID</td>
                       <td className="p-2.5">&gt; 1.38 Billion</td>
                       <td className="p-2.5">Virtual ID Tokenization &amp; ADV</td>

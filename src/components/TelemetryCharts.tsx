@@ -50,6 +50,8 @@ function buildComparisons(project: FlagshipProject): ComparisonRow[] {
   const domainLower = project.domain.toLowerCase();
   const isUidai =
     domainLower.includes('uidai') ||
+    domainLower.includes('fdi') ||
+    domainLower.includes('federated') ||
     domainLower.includes('biometric') ||
     domainLower.includes('payment');
   const isCyberSec =
@@ -932,7 +934,7 @@ export default function ProjectTelemetryCharts({
 
 function getPros(project: FlagshipProject): string[] {
   const d = project.domain.toLowerCase();
-  if (d.includes('uidai') || d.includes('biometric') || d.includes('payment')) {
+  if (d.includes('uidai') || d.includes('fdi') || d.includes('federated') || d.includes('biometric') || d.includes('payment')) {
     return [
       'Multimodal fusion (Fingerprint + Iris + Face) reduces False Rejection Rate (FRR) under worn-ridge field conditions.',
       'Lock-free Rust Hamming distance and cryptographic VID tokenization guarantee deterministic sub-5ms p99 latency.',
@@ -955,7 +957,7 @@ function getPros(project: FlagshipProject): string[] {
 
 function getCons(project: FlagshipProject): string[] {
   const d = project.domain.toLowerCase();
-  if (d.includes('uidai') || d.includes('biometric') || d.includes('payment')) {
+  if (d.includes('uidai') || d.includes('fdi') || d.includes('federated') || d.includes('biometric') || d.includes('payment')) {
     return [
       'Requires certified Registered Devices (RD) with secure hardware execution enclaves.',
       'High initial enrollment storage footprint for encrypted multibiometric templates.'

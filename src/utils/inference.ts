@@ -517,7 +517,7 @@ function getDomainClassNames(project: FlagshipProject, dataType: SyntheticDataTy
   if (hay.includes('fraud') || hay.includes('money trail') || hay.includes('financial crime') || hay.includes('aml')) {
     return { pos: 'High-Risk / Illicit Flag', neg: 'Nominal Settlement' };
   }
-  if (hay.includes('uidai') || hay.includes('biometric') || hay.includes('auth') || hay.includes('face')) {
+  if (hay.includes('uidai') || hay.includes('fdi') || hay.includes('biometric') || hay.includes('auth') || hay.includes('face')) {
     return { pos: 'Biometric / Identity Mismatch Risk', neg: 'Verified Match (Authentic)' };
   }
   if (hay.includes('credit') || hay.includes('loan') || hay.includes('churn') || hay.includes('default')) {
@@ -1266,7 +1266,7 @@ PE_GIT_RUNNER_770,5.30,0.09,0.12,0.06,0.89,0`
     ];
   }
 
-  if (hay.includes('uidai') || hay.includes('fraud') || hay.includes('money trail') || hay.includes('upi') || hay.includes('financial crime') || hay.includes('credit')) {
+  if (hay.includes('uidai') || hay.includes('fdi') || hay.includes('fraud') || hay.includes('money trail') || hay.includes('upi') || hay.includes('financial crime') || hay.includes('credit')) {
     return [
       {
         id: 'dpi_labeled_csv',

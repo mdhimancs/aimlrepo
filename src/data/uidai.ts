@@ -3,11 +3,11 @@ import { FlagshipProject } from '../types';
 export const UIDAI_DPI_PROJECTS: FlagshipProject[] = [
   {
     id: 'uidai-multimodal-biometric-pad',
-    title: 'UIDAI Multimodal Biometric Recognition & Spoof Liveness Detection (1.50B Population, 20-Year Horizon)',
-    domain: 'UIDAI Biometric Modalities Recognition & PAD',
+    title: 'FDI Multimodal Biometric Recognition & Spoof Liveness Detection (1.50B Population, 20-Year Horizon)',
+    domain: 'Federated Identity & Trust Mesh · Biometric PAD',
     difficulty: 'Research Grade',
-    sourceName: 'UIDAI DPI Lab & NavIC Telemetry',
-    sourceUrl: 'https://uidai.gov.in/en/ecosystem/authentication-devices-documents/biometric-devices.html',
+    sourceName: 'FDI Trust Mesh Lab & NavIC Telemetry',
+    sourceUrl: 'https://csrc.nist.gov/publications/detail/sp/800-76/2/final',
     description:
       'Curated for a baseline sample population of 1.50 billion citizens with a 20-year operational horizon (2026–2046) tracking annual demographic delta (±2.4% growth/aging up to 2.41B), this multimodal identity verification gateway fuses Fingerprint Minutiae, Iris Gabor-Phase Codes, and Face ArcFace embeddings with ISO/IEC 30107 passive Presentation Attack Detection (PAD), 3D Morphable Model (3DMM) generative aging simulation, Zero-Knowledge Biometric Proofs (ZK-SNARKs), acoustic-behavioral liveness, NavIC/GPS verification, and Hybrid PQC (ML-KEM-1024 + AES-256-XTS at rest / mTLS 1.3 in transit).',
     objective:
@@ -130,11 +130,11 @@ class QualityWeightedBiometricFusion(nn.Module):
   },
   {
     id: 'uidai-ekyc-fraud-prevention',
-    title: 'UIDAI AEPS & e-KYC Real-Time Fraud Ring Detection (1.50B Population, 20-Year Horizon)',
-    domain: 'UIDAI Fraud Detection, Graph Risk & Prevention',
+    title: 'FDI Micro-Branch & e-KYC Real-Time Fraud Ring Detection (1.50B Population, 20-Year Horizon)',
+    domain: 'Federated Digital Identity (FDI) · Fraud & Graph Risk',
     difficulty: 'Research Grade',
-    sourceName: 'UIDAI DPI Lab & NavIC Telemetry',
-    sourceUrl: 'https://uidai.gov.in/en/ecosystem/authentication-devices-documents/authentication.html',
+    sourceName: 'FDI Trust Mesh Lab & NavIC Telemetry',
+    sourceUrl: 'https://openid.net/specs/openid-connect-ekyc-1_0.html',
     description:
       'Curated for a 1.50-billion citizen sample population across a 20-year operational horizon (2026–2046, Δ ±2.4%/yr up to 2.41B), this real-time heterogeneous GraphSAGE + NavIC/GPS velocity fraud prevention engine stops micro-ATM cloned-thumb withdrawals and mule rings over WireGuard/QUIC encrypted edge tunnels and AES-256-GCM-SIV risk stores.',
     objective:
@@ -214,11 +214,11 @@ def navic_haversine_km(lat1: float, lon1: float, lat2: float, lon2: float) -> fl
   },
   {
     id: 'uidai-dpi-payment-integration',
-    title: 'UIDAI Privacy-Preserving Payment Gateway (1.50B Population, 20-Year Horizon)',
-    domain: 'UIDAI Payment Rails & Federated DPI Systems Integration',
+    title: 'FDI Privacy-Preserving Payment Gateway (1.50B Population, 20-Year Horizon)',
+    domain: 'Federated Identity & Trust Mesh · Instant Payment Rails',
     difficulty: 'Research Grade',
-    sourceName: 'UIDAI DPI Lab & NPCI Switch',
-    sourceUrl: 'https://uidai.gov.in/en/ecosystem/authentication-devices-documents/about-aadhaar-paperless-offline-e-kyc.html',
+    sourceName: 'FDI Trust Mesh Lab & Payment Switch',
+    sourceUrl: 'https://openid.net/specs/openid-4-verifiable-presentations-1_0.html',
     description:
       'Curated for a 1.50-billion citizen sample population across a 20-year operational horizon (2026–2046, Δ ±2.4%/yr up to 2.41B), this interoperable gateway bridges Virtual ID tokenization, NPCI/UPI payment rails, and DBT welfare distribution under AES-256-GCM-SIV at-rest vault encryption and mTLS 1.3 + HTTP/3 QUIC transport.',
     objective:
@@ -263,7 +263,7 @@ def navic_haversine_km(lat1: float, lon1: float, lat2: float, lon2: float) -> fl
     ],
     pipeline: [
       {
-        title: '01. Sector-Specific UIDAI VID Cryptographic Tokenizer (Rust)',
+        title: '01. Sector-Specific FDI VID Cryptographic Tokenizer (Rust)',
         desc: 'Derives deterministic, sector-scoped unlinkable token hashes for 1.50B citizens across NPCI payment and DBT welfare rails.',
         code: `use std::collections::hash_map::DefaultHasher;
 use std::hash::{Hash, Hasher};
@@ -287,7 +287,7 @@ pub fn derive_sector_scoped_token(vid_16digit: &str, sector_salt: &str) -> Strin
       functionality:
         '1. 1.50B scale sector VID tokenizer.\n2. Cross-rail temperature meta risk.\n3. 20-year demographic adjustment & dual-layer rest/transit encryption.',
       abstract:
-        'Presents a federated UIDAI payment integration architecture for 1.50B users across a 20-year timeline, lifting fraud capture by +14.8%.',
+        'Presents a Federated Digital Identity (FDI) payment integration architecture for 1.50B users across a 20-year timeline, lifting fraud capture by +14.8%.',
       methodology:
         'Tokenized VID keys for 1.50B profiles, federated risk logits across UPI/AEPS/DBT adapters, and temperature-calibrated decision boundaries.',
       architecture: 'Rust VID Tokenizer -> DEPA Consent Gate (mTLS 1.3) -> FederatedPaymentMetaRisk -> Payment Switch.',
@@ -298,11 +298,11 @@ pub fn derive_sector_scoped_token(vid_16digit: &str, sector_salt: &str) -> Strin
   },
   {
     id: 'uidai-financial-crime-money-trail',
-    title: 'UIDAI Entity Resolution & Financial Crime Gateway (1.50B Population, 20-Year Horizon)',
-    domain: 'UIDAI Entity Resolution, Financial Crime Mapping & Black Money Trails',
+    title: 'FDI Entity Resolution & Financial Crime Gateway (1.50B Population, 20-Year Horizon)',
+    domain: 'Federated Digital Identity (FDI) · Entity Resolution & AML',
     difficulty: 'Research Grade',
-    sourceName: 'UIDAI DPI Lab & FIU-India',
-    sourceUrl: 'https://uidai.gov.in/en/ecosystem/authentication-devices-documents/about-aadhaar-paperless-offline-e-kyc.html',
+    sourceName: 'FDI Trust Mesh Lab & AML Intelligence',
+    sourceUrl: 'https://www.fatf-gafi.org/en/publications/Digitaltransformation/Digital-identity.html',
     description:
       'Curated for a 1.50-billion citizen sample population across a 20-year operational horizon (2026–2046, Δ ±2.4%/yr up to 2.41B), this advanced entity resolution gateway links physical fingerprint impressions, telephone numbers, addresses, NavIC/GPS geolocation pings, UPI/card transactions, and DBT welfare allocations inside AMD SEV-SNP confidential compute TEE enclaves + NIST FF3-1 FPE at rest and RA-TLS 1.3 in transit to trace illicit black money trails.',
     objective:
